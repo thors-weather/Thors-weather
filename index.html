@@ -2304,6 +2304,7 @@ checkRoadWatchRouteRain();
   });
 }
 });
+ 
 </script>
 <!-- END THOR'S ROAD WATCH MAP INITIALIZATION -->
   <!-- THOR'S ROAD WATCH - EXPAND AND COLLAPSE -->
@@ -2349,9 +2350,22 @@ if (gpsButton && gpsButton.textContent.includes("Start Live GPS Tracking")) {
       toggle.textContent = "⚡ Open Thor's Road Watch";
     });
   }
+  // OPEN THOR'S ROAD WATCH FROM THE GOLD WIDGET
+if (window.location.hash === "#road-watch") {
+  const roadWatchButton = document.getElementById("roadWatchToggle");
+
+  if (roadWatchButton) {
+    roadWatchButton.click();
+  }
+}
+// END GOLD WIDGET DIRECT LAUNCH
+   
 });
+ 
 </script>
 <!-- END THOR'S ROAD WATCH - EXPAND AND COLLAPSE -->
 </body>
 </html>
  
+
+
