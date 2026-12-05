@@ -526,6 +526,16 @@ input {
     GPS tracking is not active.
   </p>
   
+    <!-- THOR'S ROAD WATCH - START A JOURNEY (ONE-TAP SETUP) -->
+<button
+  type="button"
+  id="roadWatchStartJourneyButton"
+  style="display:block;width:90%;max-width:340px;margin:16px auto;padding:18px;background:#243b55;color:#ffd76a;border:2px solid #ffd76a;border-radius:12px;cursor:pointer;font-weight:bold;font-size:19px;"
+>
+  🏍️ Start a Journey
+</button>
+<p style="text-align:center;font-size:13px;color:#8fd3ff;margin:0 10px 6px;">One tap: turns on GPS, keeps your screen awake, and takes you straight to entering your destination.</p>
+<!-- END THOR'S ROAD WATCH - START A JOURNEY -->
     <!-- THOR'S ROAD WATCH - JOURNEY PLANNER -->
 <div id="roadWatchJourneyPlanner" style="text-align:center;margin:20px 0;">
   <h3>🛡️ Plan My Journey</h3>
@@ -2491,6 +2501,25 @@ document.getElementById("roadWatchWazeNavButton").addEventListener("click", func
       "&navigate=yes",
     "_blank"
   );
+});
+
+// THOR'S ROAD WATCH: one-tap journey setup
+document.getElementById("roadWatchStartJourneyButton").addEventListener("click", function () {
+  if (navigator.wakeLock) {
+    navigator.wakeLock.request("screen").catch(function () {});
+  }
+  var gpsButton = document.getElementById("roadWatchGpsButton");
+  if (gpsButton && gpsButton.textContent.includes("Start")) {
+    gpsButton.click();
+  }
+  var journeyDestination = document.getElementById("roadWatchDestination");
+  if (journeyDestination) {
+    journeyDestination.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(function () { journeyDestination.focus(); }, 400);
+  }
+  if (typeof window.roadWatchSpeak === "function") {
+    window.roadWatchSpeak("Journey mode on. Enter your destination, traveler, and I will watch the skies along your road.");
+  }
 });
 
 // THOR WIDGETS: tap to expand / collapse
