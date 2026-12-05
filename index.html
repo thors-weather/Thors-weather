@@ -176,7 +176,53 @@ input {
 
 #lightningPanel.open {
   transform: translateX(0);
-} 
+}
+
+/* THOR WIDGETS — clean + gold, tap to expand (WeatherBug style) */
+.thor-widget {
+  background: rgba(10,20,35,0.85);
+  border: 2px solid #c9a227;
+  border-radius: 12px;
+  margin: 12px auto;
+  max-width: 600px;
+  overflow: hidden;
+  text-align: left;
+}
+.thor-widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 12px 14px 0;
+  color: #ffd76a;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 0.3px;
+}
+.thor-widget-chevron { transition: transform 0.3s ease; }
+.thor-widget.open .thor-widget-chevron { transform: rotate(180deg); }
+.thor-widget-summary { padding: 2px 14px 12px; color: #ffffff; }
+.thor-widget-summary h2 { margin: 2px 0; font-size: 20px; }
+.thor-widget-temp { font-size: 44px; font-weight: bold; color: #ffd76a; line-height: 1.05; }
+.thor-widget-cond { margin: 4px 0 0; font-size: 16px; }
+.thor-widget-tap { margin: 6px 0 0; font-size: 12px; color: #8fd3ff; }
+.thor-widget-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.thor-widget-body > div { overflow: hidden; }
+.thor-widget.open .thor-widget-body { grid-template-rows: 1fr; }
+.thor-widget-details { padding: 0 14px; }
+.thor-widget.open .thor-widget-details { padding-bottom: 12px; }
+.thor-widget-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid rgba(201,162,39,0.35);
+  color: #ffffff;
+  font-size: 15px;
+}
+.thor-widget-row span:first-child { color: #8fd3ff; }
 </style>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -294,10 +340,29 @@ input {
   📍 Follow My Weather
 </button>
 <!-- END FOLLOW MY WEATHER BUTTON -->
-    <h2 id="location" style="scroll-margin-top:20px;">Current Weather</h2>
-    <div id="temperature">--°F</div>
-    <p id="conditions"></p>
-    <p id="wind"></p>
+    <!-- THOR WIDGET: CURRENT CONDITIONS (tap to expand) -->
+    <div class="thor-widget" id="ccWidget">
+      <button type="button" class="thor-widget-head" id="ccWidgetToggle" aria-expanded="false">
+        <span>⚡ CURRENT CONDITIONS</span>
+        <span class="thor-widget-chevron">▾</span>
+      </button>
+      <div class="thor-widget-summary">
+        <h2 id="location" style="scroll-margin-top:20px;">Current Weather</h2>
+        <div class="thor-widget-temp" id="temperature">--°F</div>
+        <p class="thor-widget-cond" id="conditions"></p>
+        <p class="thor-widget-tap">Tap the gold bar for details ▾</p>
+      </div>
+      <div class="thor-widget-body">
+        <div>
+          <div class="thor-widget-details">
+            <div class="thor-widget-row"><span>Feels Like</span><span id="feelsLike">--</span></div>
+            <div class="thor-widget-row"><span>Humidity</span><span id="humidity">--</span></div>
+            <div class="thor-widget-row"><span>Wind</span><span id="wind">--</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- END THOR WIDGET: CURRENT CONDITIONS -->
   </div>
 <div class="card" style="background:rgba(10,20,35,0.50);border:1px solid rgba(143,211,255,0.25);">
   <h2>⚡ 5-Day Weather Forecast</h2>
@@ -850,14 +915,16 @@ if (
       Math.round(c.temperature_2m) + "°F";
 
     $("conditions").textContent =
-      (descriptions[c.weather_code] || "Conditions unavailable") +
-      " · Feels like " +
-      Math.round(c.apparent_temperature) +
-      "°F · Humidity " +
+      descriptions[c.weather_code] || "Conditions unavailable";
+
+    $("feelsLike").textContent =
+      Math.round(c.apparent_temperature) + "°F";
+
+    $("humidity").textContent =
       c.relative_humidity_2m + "%";
 
     $("wind").textContent =
-      "Wind: " + Math.round(c.wind_speed_10m) + " mph";
+      Math.round(c.wind_speed_10m) + " mph";
 const forecast = $("forecast");
 forecast.replaceChildren();
 
@@ -2364,6 +2431,14 @@ if (window.location.hash === "#road-watch") {
  
 </script>
 <!-- END THOR'S ROAD WATCH - EXPAND AND COLLAPSE -->
+<script>
+// THOR WIDGET: tap to expand / collapse
+document.getElementById("ccWidgetToggle").addEventListener("click", function () {
+  var widget = document.getElementById("ccWidget");
+  var isOpen = widget.classList.toggle("open");
+  this.setAttribute("aria-expanded", isOpen ? "true" : "false");
+});
+</script>
 </body>
 </html>
  
