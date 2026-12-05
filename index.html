@@ -383,7 +383,7 @@ input {
   </div>
 </div>
 <!-- END THOR WIDGET: 5-DAY FORECAST -->
-  <div class="card">
+  <div class="card" style="padding:0;margin:0;border:none;background:transparent;">
     <h2 style="display:none;">⚠️ Official Weather Alerts</h2>
    <div id="alertDetails" style="display:none;position:fixed;inset:0;background:#101820;color:white;z-index:9999;overflow-y:auto;padding:20px;">
    <button onclick="document.getElementById('alertDetails').style.display='none';" style="background:#8b2029;color:white;border:none;border-radius:8px;padding:12px 18px;font-weight:bold;font-size:16px;cursor:pointer;margin-bottom:20px;">← Back to Weather</button>
@@ -960,9 +960,9 @@ for (let i = 0; i < days.time.length; i++) {
 
  const item = document.createElement("div");
 
-item.style.background = "#f0f4f8";
-item.style.color = "#222";
-item.style.border = "1px solid #b8c7d9";
+item.style.background = "#16283f";
+item.style.color = "#ffffff";
+item.style.border = "1px solid rgba(201,162,39,0.45)";
 item.style.borderRadius = "10px";
 item.style.padding = "12px";
 item.style.marginBottom = "10px";
@@ -1252,9 +1252,9 @@ function showLightningLocations() {
 
 item.textContent = "📍 " + location + " ";
 item.style.cursor = "pointer";
-item.style.background = "#f0f4f8";
-item.style.color = "#222";
-item.style.border = "1px solid #b8c7d9";
+item.style.background = "#16283f";
+item.style.color = "#ffffff";
+item.style.border = "1px solid rgba(201,162,39,0.45)";
 item.style.borderRadius = "10px";
 item.style.padding = "12px";
 item.style.marginBottom = "10px";
