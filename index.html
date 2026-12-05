@@ -544,6 +544,24 @@ input {
 >
   ⚡ Plan My Route
 </button>
+  <!-- THOR'S ROAD WATCH - NAVIGATE WITH GOOGLE MAPS / WAZE -->
+  <div id="roadWatchNavButtons" style="display:none;">
+    <button
+      type="button"
+      id="roadWatchGoogleNavButton"
+      style="display:block;width:280px;max-width:100%;margin:10px auto;padding:12px;background:#243b55;color:#ffd76a;border:1px solid #ffd76a;border-radius:8px;cursor:pointer;font-weight:bold;"
+    >
+      🧭 Navigate with Google Maps
+    </button>
+    <button
+      type="button"
+      id="roadWatchWazeNavButton"
+      style="display:block;width:280px;max-width:100%;margin:10px auto;padding:12px;background:#243b55;color:#ffd76a;border:1px solid #ffd76a;border-radius:8px;cursor:pointer;font-weight:bold;"
+    >
+      🚗 Navigate with Waze
+    </button>
+  </div>
+  <!-- END THOR'S ROAD WATCH - NAVIGATE BUTTONS -->
 </div>
     <!-- THOR'S ROAD WATCH - ROUTE WEATHER DISPLAY -->
 <div
@@ -2275,6 +2293,14 @@ const routeData = await routeResponse.json();
 window.roadWatchRouteCoordinates =
   routeData.routes[0].geometry.coordinates;
 
+window.roadWatchDestinationLat = destinationLat;
+window.roadWatchDestinationLon = destinationLon;
+
+var roadWatchNavButtons = document.getElementById("roadWatchNavButtons");
+if (roadWatchNavButtons) {
+  roadWatchNavButtons.style.display = "block";
+}
+
 window.roadWatchRouteDurationSeconds =
   routeData.routes[0].duration;
 // END THOR'S ROAD WATCH - STORE ROUTE
@@ -2447,6 +2473,26 @@ if (window.location.hash === "#road-watch") {
 </script>
 <!-- END THOR'S ROAD WATCH - EXPAND AND COLLAPSE -->
 <script>
+// THOR'S ROAD WATCH: navigate with Google Maps / Waze
+document.getElementById("roadWatchGoogleNavButton").addEventListener("click", function () {
+  if (window.roadWatchDestinationLat == null) return;
+  window.open(
+    "https://www.google.com/maps/dir/?api=1&destination=" +
+      window.roadWatchDestinationLat + "," + window.roadWatchDestinationLon +
+      "&travelmode=driving",
+    "_blank"
+  );
+});
+document.getElementById("roadWatchWazeNavButton").addEventListener("click", function () {
+  if (window.roadWatchDestinationLat == null) return;
+  window.open(
+    "https://waze.com/ul?ll=" +
+      window.roadWatchDestinationLat + "," + window.roadWatchDestinationLon +
+      "&navigate=yes",
+    "_blank"
+  );
+});
+
 // THOR WIDGETS: tap to expand / collapse
 [["ccWidgetToggle", "ccWidget"], ["forecastWidgetToggle", "forecastWidget"]].forEach(function (pair) {
   var toggle = document.getElementById(pair[0]);
