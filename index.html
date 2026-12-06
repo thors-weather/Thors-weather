@@ -516,6 +516,35 @@ body.app-mode #appHero.has-data + .search-card { margin-top: 12px !important; }
   font-size: 12.5px;
   white-space: nowrap;
 }
+/* 1b) DEDUPE (APP MODE): the hero replaces the Current Conditions
+   widget on the NOW tab — the same weather was showing twice. The
+   widget (#ccWidget) stays in the DOM (page scripts still write into
+   it on every load) but never displays in app mode. It carries no
+   data-thor-tab attribute, so showThorTab never sets its display and
+   this rule always wins — for that widget only; the forecast widget
+   (#forecastWidget) is untouched and stays on the 10 DAY tab. */
+body.app-mode #ccWidget { display: none !important; }
+/* The hero is tappable in app mode: tapping toggles a detail panel
+   under the chips that mirrors the hidden widget's expanded rows
+   (Feels Like / Humidity / Wind), in the widget's own row style, with
+   a hint line in the widget's own .thor-widget-tap style. */
+body.app-mode #appHero.has-data { cursor: pointer; }
+.app-hero-tap {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #8fd3ff;
+}
+.app-hero-details { display: none; text-align: left; margin-top: 4px; }
+body.app-mode #appHero.open .app-hero-details { display: block; }
+.app-hero-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid rgba(201, 162, 39, 0.35);
+  color: #ffffff;
+  font-size: 15px;
+}
+.app-hero-row span:first-child { color: #8fd3ff; }
 /* 2) HOURLY CHART — gold line over the next 24 hours; tapping a point
    fills the detail box under the chart. */
 .app-hourly-chart { display: none; }
@@ -903,6 +932,12 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
       <span class="app-hero-chip" id="appHeroFeels"></span>
       <span class="app-hero-chip" id="appHeroHiLo"></span>
       <span class="app-hero-chip" id="appHeroWind"></span>
+    </div>
+    <p class="app-hero-tap" id="appHeroTapHint">Tap for details ▾</p>
+    <div class="app-hero-details" id="appHeroDetails">
+      <div class="app-hero-row"><span>Feels Like</span><span id="appHeroDetFeels">--</span></div>
+      <div class="app-hero-row"><span>Humidity</span><span id="appHeroDetHumidity">--</span></div>
+      <div class="app-hero-row"><span>Wind</span><span id="appHeroDetWind">--</span></div>
     </div>
   </div>
   <!-- END STEP 3: NOW HERO -->
@@ -1672,7 +1707,14 @@ if (typeof window.thorRenderAppHero === "function" &&
     feels: Math.round(c.apparent_temperature),
     hi: Math.round(days.temperature_2m_max[0]),
     lo: Math.round(days.temperature_2m_min[0]),
-    wind: Math.round(c.wind_speed_10m) + " MPH"
+    wind: Math.round(c.wind_speed_10m) + " MPH",
+    // DEDUPE (APP MODE): the hero's tap-to-open detail rows mirror the
+    // Current Conditions widget's expanded rows — same fields, same
+    // formatting, same `current` values the widget itself renders from
+    // just above (no new API params were needed).
+    dFeels: Math.round(c.apparent_temperature) + "°F",
+    dHumidity: c.relative_humidity_2m + "%",
+    dWind: Math.round(c.wind_speed_10m) + " mph"
   });
 }
 
@@ -4250,8 +4292,31 @@ window.thorRenderAppHero = function (info) {
   feels.textContent = "Feels like " + info.feels + "°";
   hiLo.textContent = "Hi " + info.hi + "° · Lo " + info.lo + "°";
   wind.textContent = "Wind " + info.wind;
+  // DEDUPE (APP MODE): fill the tap-to-open detail rows (mirrors of the
+  // Current Conditions widget's expanded Feels Like / Humidity / Wind).
+  var dFeels = document.getElementById("appHeroDetFeels");
+  var dHumidity = document.getElementById("appHeroDetHumidity");
+  var dWind = document.getElementById("appHeroDetWind");
+  if (dFeels && info.dFeels != null) dFeels.textContent = info.dFeels;
+  if (dHumidity && info.dHumidity != null) dHumidity.textContent = info.dHumidity;
+  if (dWind && info.dWind != null) dWind.textContent = info.dWind;
   hero.classList.add("has-data");
 };
+
+// DEDUPE (APP MODE): tapping the hero toggles its detail panel — the
+// same rows the hidden Current Conditions widget expands to. The hero
+// never displays outside app mode (and the handler double-checks the
+// body class), so the website is untouched. Panel starts closed.
+(function () {
+  var hero = document.getElementById("appHero");
+  var hint = document.getElementById("appHeroTapHint");
+  if (!hero) return;
+  hero.addEventListener("click", function () {
+    if (!document.body.classList.contains("app-mode")) return;
+    var open = hero.classList.toggle("open");
+    if (hint) hint.textContent = open ? "Tap to close ▴" : "Tap for details ▾";
+  });
+})();
 
 window.thorRenderHourlyChart = function (points) {
   if (!document.body.classList.contains("app-mode")) return;
