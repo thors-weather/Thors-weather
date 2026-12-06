@@ -545,6 +545,17 @@ body.app-mode #roadWatchNavButtons button {
   padding: 13px !important;
   font-size: 16px !important;
 }
+/* …except the driving-app switch link, which stays a small text link. */
+body.app-mode #roadWatchNavButtons #roadWatchNavSwitch {
+  width: auto !important;
+  margin: 6px auto 0 !important;
+  padding: 4px 8px !important;
+  font-size: 13px !important;
+  background: none !important;
+  border: none !important;
+  color: #8fd3ff !important;
+  text-decoration: underline;
+}
 /* The map takes every pixel the other rows do not use. */
 body.app-mode #roadWatchMap {
   order: 2;
@@ -1041,6 +1052,22 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
       style="display:block;width:280px;max-width:100%;margin:10px auto;padding:12px;background:#243b55;color:#ffd76a;border:1px solid #ffd76a;border-radius:8px;cursor:pointer;font-weight:bold;"
     >
       🚗 Navigate with Waze
+    </button>
+    <!-- APP MODE ONLY (shown/hidden by the auto-open script at the
+         end of the page; both stay hidden on the website): the
+         first-tap hint, and the saved-driving-app switch link. -->
+    <p
+      id="roadWatchNavHint"
+      style="display:none;margin:8px auto 0;max-width:280px;font-size:13px;color:#8fd3ff;text-align:center;"
+    >
+      Tap your driving app once — I'll remember it.
+    </p>
+    <button
+      type="button"
+      id="roadWatchNavSwitch"
+      style="display:none;margin:6px auto 0;padding:4px 8px;background:none;border:none;color:#8fd3ff;font-size:13px;text-decoration:underline;cursor:pointer;"
+    >
+      Driving app: Google Maps — tap to switch
     </button>
   </div>
   <!-- END THOR'S ROAD WATCH - NAVIGATE BUTTONS -->
@@ -3543,6 +3570,13 @@ showRoadWatchTripWeather(
 );
 // END TRIP WEATHER CARD
     roadWatchSetStatus("✅ Trip planned to " + destinationLabel + " — your route and its weather are on the map.");
+    // APP MODE: a plan just succeeded — if the traveler already
+    // picked a driving app, open it now (one flow, no extra taps).
+    // The hook guards itself: no-op on the website, no-op when no
+    // driving app has been remembered yet.
+    if (typeof window.roadWatchAfterPlanSuccess === "function") {
+      window.roadWatchAfterPlanSuccess();
+    }
   } catch (planError) {
     console.error("Road Watch plan error:", planError);
     roadWatchSetStatus("Something went wrong planning your trip — check your connection and try again.");
@@ -3635,23 +3669,40 @@ if (window.location.hash === "#road-watch") {
 <!-- END THOR'S ROAD WATCH - EXPAND AND COLLAPSE -->
 <script>
 // THOR'S ROAD WATCH: navigate with Google Maps / Waze
+// The URL building lives in one place so the two buttons and the
+// app-mode auto-open (script at the end of the page) fire the exact
+// same navigation.
+window.roadWatchNavUrl = function (app) {
+  if (window.roadWatchDestinationLat == null) return null;
+  if (app === "waze") {
+    return "https://waze.com/ul?ll=" +
+      window.roadWatchDestinationLat + "," + window.roadWatchDestinationLon +
+      "&navigate=yes";
+  }
+  return "https://www.google.com/maps/dir/?api=1&destination=" +
+    window.roadWatchDestinationLat + "," + window.roadWatchDestinationLon +
+    "&travelmode=driving";
+};
+window.roadWatchOpenNavApp = function (app) {
+  var url = window.roadWatchNavUrl(app);
+  if (url) window.open(url, "_blank");
+};
 document.getElementById("roadWatchGoogleNavButton").addEventListener("click", function () {
   if (window.roadWatchDestinationLat == null) return;
-  window.open(
-    "https://www.google.com/maps/dir/?api=1&destination=" +
-      window.roadWatchDestinationLat + "," + window.roadWatchDestinationLon +
-      "&travelmode=driving",
-    "_blank"
-  );
+  // APP MODE: this tap is also the remembered driving-app choice —
+  // saved BEFORE navigating (the remember call is a no-op on the
+  // website, so website behavior is unchanged).
+  if (typeof window.roadWatchRememberNavApp === "function") {
+    window.roadWatchRememberNavApp("google");
+  }
+  window.roadWatchOpenNavApp("google");
 });
 document.getElementById("roadWatchWazeNavButton").addEventListener("click", function () {
   if (window.roadWatchDestinationLat == null) return;
-  window.open(
-    "https://waze.com/ul?ll=" +
-      window.roadWatchDestinationLat + "," + window.roadWatchDestinationLon +
-      "&navigate=yes",
-    "_blank"
-  );
+  if (typeof window.roadWatchRememberNavApp === "function") {
+    window.roadWatchRememberNavApp("waze");
+  }
+  window.roadWatchOpenNavApp("waze");
 });
 
 // THOR'S ROAD WATCH: ONE BUTTON — Start a Journey does it all.
@@ -4023,6 +4074,121 @@ window.showThorTab("now");
   }
 })();
 // END THOR'S ROAD — ONE SCREEN (APP MODE ONLY)
+</script>
+<script>
+// THOR'S ROAD — AUTO-OPEN DRIVING APP (APP MODE ONLY)
+// Rob's ask: too many taps. Type the address, tap Start a Journey,
+// and the driving app should open BY ITSELF with the trip (the
+// floating bubble then rides on top of it). The first time, he taps
+// Google Maps or Waze once and the choice is remembered in
+// localStorage ("thorsNavApp"); after that, every successful plan
+// opens the saved app on its own. The two nav buttons always stay
+// visible after a plan as the manual fallback — nothing here ever
+// hides them. On the website none of this runs: the hint and the
+// switch link stay hidden and the buttons keep their old behavior.
+(function () {
+  var hint = document.getElementById("roadWatchNavHint");
+  var switchLink = document.getElementById("roadWatchNavSwitch");
+  var navBox = document.getElementById("roadWatchNavButtons");
+
+  function isAppMode() {
+    return document.body.classList.contains("app-mode");
+  }
+
+  function savedChoice() {
+    try {
+      var v = localStorage.getItem("thorsNavApp");
+      return v === "google" || v === "waze" ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function appName(choice) {
+    return choice === "waze" ? "Waze" : "Google Maps";
+  }
+
+  // No remembered app yet → show the hint. App remembered → show
+  // the switch link naming it. Website → both stay hidden.
+  window.roadWatchRefreshNavChoiceUI = function () {
+    if (!hint || !switchLink) return;
+    if (!isAppMode()) {
+      hint.style.display = "none";
+      switchLink.style.display = "none";
+      return;
+    }
+    var choice = savedChoice();
+    if (choice) {
+      hint.style.display = "none";
+      switchLink.textContent =
+        "Driving app: " + appName(choice) + " — tap to switch";
+      switchLink.style.display = "block";
+    } else {
+      switchLink.style.display = "none";
+      hint.style.display = "block";
+    }
+  };
+
+  // Called by the nav buttons (in their own script) BEFORE they
+  // navigate: in app mode the tap becomes the remembered choice.
+  window.roadWatchRememberNavApp = function (app) {
+    if (!isAppMode()) return;
+    try {
+      localStorage.setItem("thorsNavApp", app);
+    } catch (e) {}
+    window.roadWatchRefreshNavChoiceUI();
+  };
+
+  if (switchLink) {
+    switchLink.addEventListener("click", function () {
+      try {
+        localStorage.removeItem("thorsNavApp");
+      } catch (e) {}
+      // Forget the pick and re-show the two driving-app buttons so
+      // he can choose the other one; the next tap is remembered
+      // the same way.
+      if (navBox) navBox.style.display = "block";
+      window.roadWatchRefreshNavChoiceUI();
+    });
+  }
+
+  // Called exactly once by roadWatchPlanRoute() right after a plan
+  // succeeds. (It is never called on failure, and never called from
+  // any observer — the stamp below is a second guard against a
+  // duplicate invocation for the same destination.)
+  var lastAutoOpenKey = null;
+  var lastAutoOpenAt = 0;
+  window.roadWatchAfterPlanSuccess = function () {
+    if (!isAppMode()) return;
+    window.roadWatchRefreshNavChoiceUI();
+    var choice = savedChoice();
+    if (!choice) return; // No pick yet: the buttons + hint are the path.
+    if (window.roadWatchDestinationLat == null) return;
+
+    var key =
+      choice + ":" +
+      window.roadWatchDestinationLat + "," + window.roadWatchDestinationLon;
+    var now = Date.now();
+    if (key === lastAutoOpenKey && now - lastAutoOpenAt < 5000) return;
+    lastAutoOpenKey = key;
+    lastAutoOpenAt = now;
+
+    // Say what is about to happen, so the jump is never a surprise.
+    var statusEl = document.getElementById("roadWatchStatus");
+    if (statusEl) {
+      statusEl.textContent =
+        "✅ Trip planned — opening " + appName(choice) + "…";
+    }
+    // The exact same navigation the nav buttons fire. If it is
+    // somehow blocked, the buttons remain on screen as the way in.
+    if (typeof window.roadWatchOpenNavApp === "function") {
+      window.roadWatchOpenNavApp(choice);
+    }
+  };
+
+  window.roadWatchRefreshNavChoiceUI();
+})();
+// END THOR'S ROAD — AUTO-OPEN DRIVING APP (APP MODE ONLY)
 </script>
 <script>
 // THOR'S ROAD WATCH - ADDRESS SUGGESTIONS
