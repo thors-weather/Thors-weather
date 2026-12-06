@@ -334,7 +334,63 @@ input {
 }
 body.app-mode .app-header { display: flex; }
 body.app-mode { padding-top: 48px; }
-body.app-mode .thor-tabbar { top: 48px; }
+/* APP MODE: the "Weather Wielders of Asgard" title art is the top band of
+   the body background image. The fixed app header (48px) painted over its
+   top strip (and the old sticky tab bar covered the next strip), so only
+   "ASGARD" peeked out. The tab bar is now hidden in app mode (bottom bar
+   instead), and here the background art itself is shifted down by the
+   header height so the full title sits below the header, uncovered.
+   body.app-mode (0,1,1) outranks the plain body background-position rules
+   in the media queries above, and this rule only applies in app mode. */
+body.app-mode { background-position: center 48px; }
+/* APP MODE: the top tab bar is replaced by the fixed bottom bar below —
+   it could not be swiped on phones, so the other tabs were unreachable. */
+body.app-mode .thor-tabbar { display: none; }
+/* APP MODE: clear space so page content is never hidden behind the
+   fixed bottom bar (bar height + gesture-phone safe area). */
+body.app-mode { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.app-bottom-bar { display: none; }
+body.app-mode .app-bottom-bar {
+  display: flex;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 650;
+  background: #0d1a2e;
+  border-top: 2px solid #c9a227;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+.app-bottom-btn {
+  flex: 1 1 0;
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: inherit;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-bottom-icon { font-size: 22px; line-height: 1.1; }
+.app-bottom-label {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.app-bottom-btn.active {
+  color: #ffd76a;
+  background: rgba(255, 215, 106, 0.12);
+}
 #appHeaderLocation {
   color: #ffd76a;
   font-size: 16px;
@@ -483,6 +539,19 @@ body.app-mode .search-card h2 {
   <span id="appHeaderAlerts" class="app-header-badge" style="display:none;">⚠ 0</span>
 </div>
 <!-- END APP MODE HEADER -->
+
+<!-- APP MODE: fixed bottom tab bar, WeatherBug-style (app only, hidden
+     on the website). Its buttons share data-thor-tab-btn with the top
+     bar, so showThorTab lights the active tab in BOTH bars and the same
+     click wiring drives them. -->
+<nav id="appBottomBar" class="app-bottom-bar" aria-label="Weather sections">
+  <button type="button" class="app-bottom-btn active" data-thor-tab-btn="now" aria-selected="true"><span class="app-bottom-icon">⚡</span><span class="app-bottom-label">NOW</span></button>
+  <button type="button" class="app-bottom-btn" data-thor-tab-btn="hourly" aria-selected="false"><span class="app-bottom-icon">🕐</span><span class="app-bottom-label">HOURLY</span></button>
+  <button type="button" class="app-bottom-btn" data-thor-tab-btn="tenday" aria-selected="false"><span class="app-bottom-icon">📅</span><span class="app-bottom-label">10 DAY</span></button>
+  <button type="button" class="app-bottom-btn" data-thor-tab-btn="maps" aria-selected="false"><span class="app-bottom-icon">🗺️</span><span class="app-bottom-label">MAPS</span></button>
+  <button type="button" class="app-bottom-btn" data-thor-tab-btn="roadwatch" aria-selected="false"><span class="app-bottom-icon">🏍️</span><span class="app-bottom-label">ROAD</span></button>
+</nav>
+<!-- END APP MODE BOTTOM BAR -->
 
 <main>
 <!-- THOR TABS: WeatherBug-style tab bar -->
@@ -3373,6 +3442,9 @@ document.getElementById("roadWatchStartJourneyButton").addEventListener("click",
 // END THOR SCENE
 
 // THOR TABS: WeatherBug-style tab bar (NOW / HOURLY / 10 DAY / MAPS / ROAD WATCH)
+// The app-mode bottom bar (#appBottomBar) uses the same data-thor-tab-btn
+// attribute, so the sync loop inside showThorTab and the click wiring below
+// drive BOTH bars — the active tab lights in the top bar and the bottom bar.
 window.showThorTab = function (name) {
   document.querySelectorAll("[data-thor-tab]").forEach(function (el) {
     if (el.id === "alertBanner") {
