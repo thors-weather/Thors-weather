@@ -545,6 +545,25 @@ body.app-mode #appHero.open .app-hero-details { display: block; }
   font-size: 15px;
 }
 .app-hero-row span:first-child { color: #8fd3ff; }
+/* 1c) FOLLOW MY WEATHER — MOVED UP (APP MODE): the GPS button starts
+   life inside the scene card, under the full-screen Yggdrasil picture.
+   The Step 3 script lifts the node out of that card and parks it
+   directly under the search card, above the picture; this rule gives
+   it its deliberate styling in that new home: full column width (the
+   !important flags beat the button's inline width/margin, which were
+   written for its old in-card spot), a comfortable 52px tap height,
+   and even 12px of breathing room above and below. The button keeps
+   its own gold/navy inline colors. On the website the node never
+   moves, the body never carries .app-mode, and this rule never
+   applies — the button stays in the card, styled by its inline
+   styles alone. */
+body.app-mode #followMyWeatherButton {
+  display: block;
+  width: 100% !important;
+  min-height: 52px;
+  margin: 12px 0 !important;
+  box-sizing: border-box;
+}
 /* 2) HOURLY CHART — gold line over the next 24 hours; tapping a point
    fills the detail box under the chart. */
 .app-hourly-chart { display: none; }
@@ -4316,6 +4335,33 @@ window.thorRenderAppHero = function (info) {
     var open = hero.classList.toggle("open");
     if (hint) hint.textContent = open ? "Tap to close ▴" : "Tap for details ▾";
   });
+})();
+
+// FOLLOW MY WEATHER — MOVED UP (APP MODE): Rob had to scroll past a
+// full screen of Yggdrasil art to reach this working GPS button, which
+// sat inside the scene card under the picture. Following the road
+// screen's Start a Journey pattern, this lifts the SAME node out of
+// that card and parks it directly under the Find Your Weather search
+// card — hero, search, Follow, then the picture. Only its place in
+// the DOM changes: the button keeps its id, and its click handler
+// (bound by getElementById) and its label updates move with the node.
+// On the website nothing runs and the button stays in the card.
+(function () {
+  if (!document.body.classList.contains("app-mode")) return;
+  var btn = document.getElementById("followMyWeatherButton");
+  var searchCard = document.querySelector(".search-card");
+  if (!btn || !searchCard || !searchCard.parentNode) return;
+  var oldCard = btn.parentNode;
+  // Out of the card, the button is no longer covered by the card's
+  // data-thor-tab="now" — it needs the attribute itself, or
+  // showThorTab would leave it showing on every tab.
+  btn.setAttribute("data-thor-tab", "now");
+  searchCard.parentNode.insertBefore(btn, searchCard.nextSibling);
+  // If the old card happened to be hidden at move time, stay hidden
+  // until showThorTab says otherwise.
+  if (oldCard && oldCard.style.display === "none") {
+    btn.style.display = "none";
+  }
 })();
 
 window.thorRenderHourlyChart = function (points) {
