@@ -228,6 +228,39 @@ input {
 }
 .thor-widget-row span:first-child { color: #8fd3ff; }
 
+/* STAY SAFE CARDS — accordion rows inside the STAY SAFE widget.
+   Same grid-rows trick as .thor-widget-body: one row open at a time. */
+.safety-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  border-top: 1px solid rgba(201,162,39,0.35);
+  cursor: pointer;
+  padding: 11px 14px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: left;
+}
+.safety-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.safety-body > div { overflow: hidden; }
+.safety-item.open .safety-body { grid-template-rows: 1fr; }
+.safety-item.open .thor-widget-chevron { transform: rotate(180deg); }
+.safety-do { margin: 0; padding: 3px 14px; color: #ffffff; font-size: 15px; line-height: 1.45; }
+.safety-never {
+  margin: 8px 14px 14px;
+  background: rgba(139,32,41,0.4);
+  border: 1px solid #e5484d;
+  border-radius: 10px;
+  padding: 9px 11px;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 /* THOR TABS — WeatherBug-style tab bar (NOW / HOURLY / 10 DAY / MAPS / ROAD WATCH) */
 .thor-tabbar {
   display: flex;
@@ -310,7 +343,7 @@ input {
 }
 @media (prefers-reduced-motion: reduce) {
   .thor-scene-media { transition: none; }
-  .thor-widget-body, .thor-widget-chevron { transition: none; }
+  .thor-widget-body, .thor-widget-chevron, .safety-body { transition: none; }
 }
 
 /* APP MODE — the Android app loads with ?app=1 and gets a slim header
@@ -967,6 +1000,14 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
     </div>
   </div>
   <!-- END STEP 3: NOW HERO -->
+  <!-- STAY SAFE: LIVE WARNING SHORTCUT (NOW) — hidden until getWeather
+       finds an active warning that matches a safety card; then it reads
+       "⚠ <Event> till <time> — What to do ›" and a tap jumps to the
+       STAY SAFE card and opens the matching danger. Visibility is
+       managed by thorSafetyStripUpdate + a showThorTab special case,
+       exactly like #alertBanner. -->
+  <div id="safetyStrip" data-thor-tab="now" role="alert" style="display:none;background:#8b2029;color:white;padding:16px;border-radius:10px;margin:12px 0;font-weight:bold;cursor:pointer;"></div>
+  <!-- END STAY SAFE: LIVE WARNING SHORTCUT -->
   <div class="card search-card" data-thor-tab="now">
     <h2 style="text-align:center;">Find Your Weather</h2>
     <div style="display:flex; align-items:center; width:240px; max-width:100%; margin:0 auto; border:1px solid #8fd3ff; border-radius:8px; overflow:hidden; background:white;">
@@ -1028,6 +1069,113 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
     </div>
     <!-- END APP MODE: NEXT DAYS LIST -->
   </div>
+<!-- STAY SAFE CARDS (NOW) — static teaching content, same on the
+     website and in the app. Tap a danger to open its card; one card
+     open at a time, tap again to close. Wording is plain-language
+     standard safety guidance — do not paraphrase. -->
+<div class="thor-widget" id="staySafeCard" data-thor-tab="now">
+  <div class="thor-widget-head" style="cursor:default;">
+    <span>🛡️ STAY SAFE</span>
+  </div>
+  <p class="thor-widget-tap" style="margin:2px 0 10px;padding:0 14px;">Tap a danger. Learn the moves before you need them.</p>
+  <div class="safety-item" data-safety="tornado">
+    <button type="button" class="safety-row" aria-expanded="false">
+      <span>🌪 Tornado</span>
+      <span class="thor-widget-chevron">▾</span>
+    </button>
+    <div class="safety-body">
+      <div>
+        <p class="safety-do">✓ Go to the lowest floor.</p>
+        <p class="safety-do">✓ Pick the smallest room — bathroom or closet, no windows.</p>
+        <p class="safety-do">✓ Cover your head — blanket, helmet, or mattress.</p>
+        <p class="safety-do">✓ Shoes on. Phone in your pocket.</p>
+        <p class="safety-do">✓ In a mobile home? Leave for strong shelter.</p>
+        <div class="safety-never">Never hide under a highway bridge. Never stay in a car — find shelter, or lie flat in a ditch and cover your head.</div>
+      </div>
+    </div>
+  </div>
+  <div class="safety-item" data-safety="storm">
+    <button type="button" class="safety-row" aria-expanded="false">
+      <span>⛈ Severe Storm</span>
+      <span class="thor-widget-chevron">▾</span>
+    </button>
+    <div class="safety-body">
+      <div>
+        <p class="safety-do">✓ Get inside a strong building.</p>
+        <p class="safety-do">✓ Stay away from windows.</p>
+        <p class="safety-do">✓ Bring pets inside before it hits.</p>
+        <p class="safety-do">✓ Stay inside till the storm has passed.</p>
+        <p class="safety-do">✓ Watch for falling limbs and rising water.</p>
+        <div class="safety-never">Never stand under a lone tree. Never keep driving through blinding rain — pull over somewhere safe, away from trees and power lines.</div>
+      </div>
+    </div>
+  </div>
+  <div class="safety-item" data-safety="flood">
+    <button type="button" class="safety-row" aria-expanded="false">
+      <span>🌊 Flood</span>
+      <span class="thor-widget-chevron">▾</span>
+    </button>
+    <div class="safety-body">
+      <div>
+        <p class="safety-do">✓ Move to high ground, fast.</p>
+        <p class="safety-do">✓ Watch creeks, ditches, and low crossings.</p>
+        <p class="safety-do">✓ If water rises in your home, go up — higher floor or roof.</p>
+        <p class="safety-do">✓ Keep kids away from ditches and culverts.</p>
+        <p class="safety-do">✓ Listen for warnings and be ready to leave.</p>
+        <div class="safety-never">Never drive through water on a road. Six inches can knock you down. One foot of moving water can carry a car. Turn around — don't drown.</div>
+      </div>
+    </div>
+  </div>
+  <div class="safety-item" data-safety="lightning">
+    <button type="button" class="safety-row" aria-expanded="false">
+      <span>⚡ Lightning</span>
+      <span class="thor-widget-chevron">▾</span>
+    </button>
+    <div class="safety-body">
+      <div>
+        <p class="safety-do">✓ When thunder roars, go indoors.</p>
+        <p class="safety-do">✓ Wait 30 minutes after the last thunder before going back out.</p>
+        <p class="safety-do">✓ Get off the water and off high ground.</p>
+        <p class="safety-do">✓ Stay off showers and corded phones till it passes.</p>
+        <p class="safety-do">✓ Caught outside with no shelter? Crouch low, feet together — last choice only.</p>
+        <div class="safety-never">Never shelter under a lone tree. Never stay in the water.</div>
+      </div>
+    </div>
+  </div>
+  <div class="safety-item" data-safety="heat">
+    <button type="button" class="safety-row" aria-expanded="false">
+      <span>🌡️ Heat</span>
+      <span class="thor-widget-chevron">▾</span>
+    </button>
+    <div class="safety-body">
+      <div>
+        <p class="safety-do">✓ Drink water often — don't wait till you're thirsty.</p>
+        <p class="safety-do">✓ Rest in the shade.</p>
+        <p class="safety-do">✓ Wear light, loose clothes and a hat.</p>
+        <p class="safety-do">✓ Check on old folks and neighbors.</p>
+        <p class="safety-do">✓ Danger signs: hot dry skin, confusion, passing out — call 911 and cool them fast with wet cloths and fanning.</p>
+        <div class="safety-never">Never leave a kid or a dog in a parked car. Not even for a minute.</div>
+      </div>
+    </div>
+  </div>
+  <div class="safety-item" data-safety="freeze">
+    <button type="button" class="safety-row" aria-expanded="false">
+      <span>❄️ Freeze</span>
+      <span class="thor-widget-chevron">▾</span>
+    </button>
+    <div class="safety-body">
+      <div>
+        <p class="safety-do">✓ Wrap outside pipes and let faucets drip a thin stream.</p>
+        <p class="safety-do">✓ Open the cabinet doors under sinks.</p>
+        <p class="safety-do">✓ Bring pets inside.</p>
+        <p class="safety-do">✓ Check on your neighbors.</p>
+        <p class="safety-do">✓ Keep space heaters 3 feet from anything that can burn.</p>
+        <div class="safety-never">Never run a generator or a grill inside the house or garage. The gas you can't smell kills.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- END STAY SAFE CARDS -->
 <!-- HOURLY FORECAST (THOR TABS) -->
 <div class="card" data-thor-tab="hourly" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
   <h2 style="text-align:center;">⏰ Hourly Forecast</h2>
@@ -1424,6 +1572,7 @@ async function getWeather(autoLoad = false, gpsPlace = null) {
   $("status").textContent = "Searching for your location...";
   $("alerts").textContent = "Checking official alerts...";
 $("alertBanner").style.display = "none";
+if (typeof window.thorSafetyStripUpdate === "function") window.thorSafetyStripUpdate([]);
    try {
     let place = gpsPlace;
 
@@ -2020,6 +2169,9 @@ $("alertBanner").style.display = features.length ? "block" : "none"; $("alertBan
           appHeaderAlerts.style.display = "none";
         }
       }
+      // STAY SAFE: feed the live-warning shortcut strip the same NWS
+      // features the banner and alerts list just rendered from.
+      if (typeof window.thorSafetyStripUpdate === "function") window.thorSafetyStripUpdate(features);
       $("alerts").replaceChildren();
 
       if (!features.length) {
@@ -2045,6 +2197,7 @@ $("alertBanner").style.display = features.length ? "block" : "none"; $("alertBan
     } catch {
       $("alerts").textContent =
         "Alerts unavailable. Check https://weather.gov";
+      if (typeof window.thorSafetyStripUpdate === "function") window.thorSafetyStripUpdate([]);
       var appHeaderAlertsErr = document.getElementById("appHeaderAlerts");
       if (appHeaderAlertsErr) {
         appHeaderAlertsErr.style.display = "none";
@@ -4282,6 +4435,14 @@ window.showThorTab = function (name) {
         name === "now" && el.textContent.trim() ? "block" : "none";
       return;
     }
+    if (el.id === "safetyStrip") {
+      // The safety strip manages its own visibility in
+      // thorSafetyStripUpdate; only restore it on the NOW tab when a
+      // matching warning is active (data-active="1").
+      el.style.display =
+        name === "now" && el.getAttribute("data-active") === "1" ? "block" : "none";
+      return;
+    }
     var tabs = (el.getAttribute("data-thor-tab") || "").split(/\s+/);
     el.style.display = tabs.indexOf(name) !== -1 ? "" : "none";
   });
@@ -4313,6 +4474,108 @@ document.querySelectorAll("[data-thor-tab-btn]").forEach(function (btn) {
 });
 window.showThorTab("now");
 // END THOR TABS
+</script>
+<script>
+// STAY SAFE CARDS (NOW) — tap-to-expand accordion (one card open at a
+// time, tap again to close) plus the live-warning shortcut strip.
+// Static teaching content: identical on the website and in app mode.
+// getWeather feeds the strip through window.thorSafetyStripUpdate,
+// always behind a typeof guard, so nothing here can break a lookup.
+window.thorSafetyStripCard = null;
+
+window.thorSafetyOpenCard = function (key) {
+  document.querySelectorAll("#staySafeCard .safety-item").forEach(function (item) {
+    var isTarget = item.getAttribute("data-safety") === key;
+    item.classList.toggle("open", isTarget);
+    var btn = item.querySelector(".safety-row");
+    if (btn) btn.setAttribute("aria-expanded", isTarget ? "true" : "false");
+  });
+};
+
+window.thorSafetyToggle = function (key) {
+  var item = document.querySelector('#staySafeCard .safety-item[data-safety="' + key + '"]');
+  if (!item) return;
+  if (item.classList.contains("open")) {
+    item.classList.remove("open");
+    var btn = item.querySelector(".safety-row");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  } else {
+    window.thorSafetyOpenCard(key);
+  }
+};
+
+(function () {
+  document.querySelectorAll("#staySafeCard .safety-row").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var item = btn.closest(".safety-item");
+      if (item) window.thorSafetyToggle(item.getAttribute("data-safety"));
+    });
+  });
+  var strip = document.getElementById("safetyStrip");
+  if (strip) {
+    strip.addEventListener("click", function () {
+      var key = window.thorSafetyStripCard;
+      if (!key) return;
+      if (typeof window.showThorTab === "function") window.showThorTab("now");
+      window.thorSafetyOpenCard(key);
+      var card = document.getElementById("staySafeCard");
+      if (card) {
+        // showThorTab scrolls to the top first; scroll to the card
+        // just after, so the tap lands the reader on the open card.
+        setTimeout(function () {
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+      }
+    });
+  }
+})();
+
+// Called by getWeather with the freshly fetched NWS alert features
+// (and with [] on reset or fetch failure). Shows the red strip only
+// when an active WARNING matches a safety card; highest priority wins
+// in the order Tornado, Severe Storm, Flood.
+window.thorSafetyStripUpdate = function (features) {
+  var strip = document.getElementById("safetyStrip");
+  if (!strip) return;
+  var matchers = [
+    { card: "tornado", events: ["tornado warning"] },
+    { card: "storm", events: ["severe thunderstorm warning"] },
+    { card: "flood", events: ["flash flood warning", "flood warning"] }
+  ];
+  var best = null;
+  (features || []).forEach(function (feature) {
+    var p = (feature && feature.properties) || {};
+    var ev = (p.event || "").toLowerCase();
+    matchers.forEach(function (m, rank) {
+      if (m.events.indexOf(ev) !== -1 && (!best || rank < best.rank)) {
+        best = { rank: rank, card: m.card, event: p.event, ends: p.ends || p.expires || "" };
+      }
+    });
+  });
+  if (!best) {
+    window.thorSafetyStripCard = null;
+    strip.setAttribute("data-active", "0");
+    strip.style.display = "none";
+    strip.textContent = "";
+    return;
+  }
+  window.thorSafetyStripCard = best.card;
+  var till = "";
+  if (best.ends) {
+    var d = new Date(best.ends);
+    if (!isNaN(d.getTime())) {
+      till = " till " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+  }
+  strip.textContent = "⚠ " + best.event + till + " — What to do ›";
+  strip.setAttribute("data-active", "1");
+  // Only paint it now if NOW is the tab on screen; showThorTab restores
+  // it from data-active when the reader switches back to NOW.
+  var nowBtn = document.querySelector('[data-thor-tab-btn="now"]');
+  var onNow = !nowBtn || nowBtn.classList.contains("active");
+  strip.style.display = onNow ? "block" : "none";
+};
+// END STAY SAFE CARDS
 </script>
 <script>
 // STEP 3 APP PAGES (APP MODE ONLY)
