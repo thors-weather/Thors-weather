@@ -2926,6 +2926,17 @@ gpsButton.addEventListener("click", function() {
     roadWatchTrackingId = null;
     gpsButton.textContent = "📍 Start Live GPS Tracking";
     gpsStatus.textContent = "GPS tracking stopped.";
+    // JOURNEY WATCH HOOK: stopping live GPS tracking ends the
+    // journey, so tell the phone to stand Storm Watch down. App
+    // mode only, and guarded — the ThorApp bridge exists only
+    // inside the Android apps, so the website and older apps
+    // never see this call.
+    if (document.body.classList.contains("app-mode") &&
+        typeof window.ThorApp !== "undefined" &&
+        window.ThorApp &&
+        typeof window.ThorApp.setJourneyWatch === "function") {
+      try { window.ThorApp.setJourneyWatch(false); } catch (e) {}
+    }
     return;
   }
 
@@ -3643,10 +3654,26 @@ if (gpsButton && gpsButton.textContent.includes("Start Live GPS Tracking")) {
   const closeButton = document.getElementById("roadWatchCloseButton");
 
   if (closeButton) {
-    closeButton.addEventListener("click", function() {
+    closeButton.addEventListener("click", function(event) {
       content.style.display = "none";
       toggle.setAttribute("aria-expanded", "false");
       toggle.textContent = "⚡ Open Thor's Road Watch";
+      // JOURNEY WATCH HOOK: a genuine tap on ✕ Close Road Watch
+      // ends the journey, so tell the phone to stand Storm Watch
+      // down. event.isTrusted is the discriminator: the app-mode
+      // tab glue clicks THIS SAME button when the traveler merely
+      // switches tabs, and closing the road screen for navigation
+      // is NOT the end of a journey — script clicks are untrusted,
+      // real taps are trusted, so tab switches never reach the
+      // bridge. Guarded as always: app mode only, and the ThorApp
+      // bridge exists only inside the Android apps.
+      if (event && event.isTrusted &&
+          document.body.classList.contains("app-mode") &&
+          typeof window.ThorApp !== "undefined" &&
+          window.ThorApp &&
+          typeof window.ThorApp.setJourneyWatch === "function") {
+        try { window.ThorApp.setJourneyWatch(false); } catch (e) {}
+      }
     });
   }
   // OPEN THOR'S ROAD WATCH FROM THE GOLD WIDGET
@@ -3753,6 +3780,18 @@ document.getElementById("roadWatchStartJourneyButton").addEventListener("click",
   var gpsButton = document.getElementById("roadWatchGpsButton");
   if (gpsButton && gpsButton.textContent.includes("Start")) {
     gpsButton.click();
+  }
+  // JOURNEY WATCH HOOK: a real journey is starting (destination in
+  // hand, wake lock requested, GPS starting) — tell the phone to
+  // bring Storm Watch up with the journey, so the watch and the
+  // bubble ride along without a separate tap. App mode only, and
+  // guarded — the ThorApp bridge exists only inside the Android
+  // apps, so the website and older apps never see this call.
+  if (document.body.classList.contains("app-mode") &&
+      typeof window.ThorApp !== "undefined" &&
+      window.ThorApp &&
+      typeof window.ThorApp.setJourneyWatch === "function") {
+    try { window.ThorApp.setJourneyWatch(true); } catch (e) {}
   }
   if (typeof window.roadWatchPlanRoute === "function") {
     window.roadWatchPlanRoute();
