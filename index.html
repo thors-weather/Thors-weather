@@ -3685,7 +3685,19 @@ window.roadWatchNavUrl = function (app) {
 };
 window.roadWatchOpenNavApp = function (app) {
   var url = window.roadWatchNavUrl(app);
-  if (url) window.open(url, "_blank");
+  if (!url) return;
+  // APP MODE: navigate the MAIN FRAME. A window.open("_blank") from
+  // inside the app's WebView proved unreliable — the directions page
+  // loaded in the WebView (Google's "Open the Google Maps app?"
+  // screen) instead of being handed to the real app. A main-frame
+  // navigation always passes through the Android apps'
+  // shouldOverrideUrlLoading, which intercepts these URLs and opens
+  // Google Maps / Waze directly. The website keeps the new tab.
+  if (document.body.classList.contains("app-mode")) {
+    window.location.href = url;
+  } else {
+    window.open(url, "_blank");
+  }
 };
 document.getElementById("roadWatchGoogleNavButton").addEventListener("click", function () {
   if (window.roadWatchDestinationLat == null) return;
