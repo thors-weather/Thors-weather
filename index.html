@@ -583,24 +583,6 @@ body.app-mode .search-card h2 {
  <button type="button" id="quickSaveLocation" style="flex-shrink:0; padding:10px 8px; border:none; border-left:1px solid #ccc; border-radius:0; background:#eaf4ff; color:#173451; font-size:12px; cursor:pointer;">⚡ Save</button>
  <button type="button" id="saveHomeWeather" style="flex:0 0 65px; width:65px; min-width:65px; max-width:65px; margin:0; padding:8px 2px; border:none; border-left:1px solid #ccc; border-radius:0; background:#eaf4ff; color:#173451; font-size:11px; cursor:pointer;">🏠 Home</button></div>
     <button id="search" style="display:block; width:280px; max-width:100%; margin:10px auto; box-sizing:border-box; padding:12px 8px;"><img src="a_clean_high_detail_fantasy_styled_icon_illustra.png" class="mjolnir-img" alt=""> Get My Weather</button>
-
-   <details id="betaNotice" style="max-width:600px; margin:12px auto; padding:12px; background:rgba(10,20,35,0.85); color:white; border:1px solid #8fd3ff; border-radius:10px; text-align:center; font-size:13px; line-height:1.5;">
- <summary style="cursor:pointer; font-weight:bold; padding:4px;">
-  ⚡ Weather Wielders of Asgard — Public Beta
-</summary>
-<p style="margin:8px 0;">
-  Weather Wielders of Asgard is currently in public beta. Some features may be incomplete or experience occasional errors.
-</p>
-  <p style="margin:8px 0;">
-    Weather forecasts, lightning information, and alerts are provided for informational purposes only. Do not rely on this service as your sole source of weather warnings or emergency information.
-  </p>
-    <p style="margin:8px 0;">
-  ⚡ Lightning Safety: Lightning detection may be delayed, incomplete, or temporarily unavailable. Not all lightning strikes are guaranteed to be detected. The absence of a lightning warning does not mean conditions are safe. If you hear thunder, move indoors immediately.
-</p>
-  <p style="margin:8px 0 0;">
-    Always follow official National Weather Service alerts and local emergency instructions.
-  </p>
-</details>
 <p id="status" style="text-align:center; width:100%; margin:15px auto;">Enter a location to begin.</p>
   </div>
 
@@ -2479,6 +2461,25 @@ function closeLightningFullscreen() {
   ⚡ Checking Asgard membership...
 </p>
 <!-- END ASGARD MEMBERSHIP STATUS DISPLAY -->
+
+<!-- PUBLIC BETA NOTICE -->
+   <details id="betaNotice" data-thor-tab="now" style="max-width:600px; margin:12px auto; padding:12px; background:rgba(10,20,35,0.85); color:white; border:1px solid #8fd3ff; border-radius:10px; text-align:center; font-size:13px; line-height:1.5;">
+ <summary style="cursor:pointer; font-weight:bold; padding:4px;">
+  ⚡ Weather Wielders of Asgard — Public Beta
+</summary>
+<p style="margin:8px 0;">
+  Weather Wielders of Asgard is currently in public beta. Some features may be incomplete or experience occasional errors.
+</p>
+  <p style="margin:8px 0;">
+    Weather forecasts, lightning information, and alerts are provided for informational purposes only. Do not rely on this service as your sole source of weather warnings or emergency information.
+  </p>
+    <p style="margin:8px 0;">
+  ⚡ Lightning Safety: Lightning detection may be delayed, incomplete, or temporarily unavailable. Not all lightning strikes are guaranteed to be detected. The absence of a lightning warning does not mean conditions are safe. If you hear thunder, move indoors immediately.
+</p>
+  <p style="margin:8px 0 0;">
+    Always follow official National Weather Service alerts and local emergency instructions.
+  </p>
+</details>
 
 <!-- WEATHER DATA CREDIT -->
 <footer style="text-align:center;padding:14px 12px 18px;color:#8fa8c8;font-size:12px;">
