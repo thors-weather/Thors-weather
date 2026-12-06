@@ -447,9 +447,20 @@ body.app-mode #appNextDays { display: block; }
 /* Condition glyphs on the 10 DAY tab rows: app mode only */
 .app-only-glyph { display: none; }
 body.app-mode .app-only-glyph { display: inline; }
-/* Compact search card in app mode (still fully functional) */
+/* Compact search card in app mode (still fully functional).
+   APP MODE TITLE CLEARANCE: the old 12px margin let this card sit on top
+   of the lower half of the "Weather Wielders of Asgard" title band in the
+   body background art. The background image (1145x1374, sized 100% auto,
+   so its on-screen height is always 1.2 x viewport width) carries the
+   full title — both gold lines plus the "Prophesied by the Norns"
+   subtitle — in its top ~23%. The band therefore ends 48px (header
+   offset) + 0.23 x 1.2 = 27.6vw below the top of the page, while this
+   card's top edge sits at 48px (body padding) + 18px (main padding) +
+   this margin. calc(28vw - 12px) puts the card just under the band with
+   ~7px to spare at any phone width (360-430px), because both the band
+   and the margin scale with the viewport width. */
 body.app-mode .search-card {
-  margin-top: 12px !important;
+  margin-top: calc(28vw - 12px) !important;
   padding: 10px 12px;
 }
 body.app-mode .search-card h2 {
