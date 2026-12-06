@@ -2891,6 +2891,36 @@ let roadWatchRouteLine = null;
   // THOR'S ROAD WATCH - LIVE GPS TRACKING
 let roadWatchMarker = null;
 let roadWatchTrackingId = null;
+let roadWatchJourneyHeartbeatId = null;
+
+// JOURNEY WATCH HEARTBEAT: while live GPS tracking is on, repeat
+// the journey "on" call every 60 seconds. The phone's Storm Watch
+// lease stands the watch down if these calls stop arriving (e.g.
+// the app is swiped away mid-trip and no end signal can fire).
+// The journey-start call covers t=0; this interval covers t=60,
+// 120, ... App mode only — the website never starts this timer
+// and never calls the bridge.
+function roadWatchJourneyWatchPing() {
+  if (document.body.classList.contains("app-mode") &&
+      typeof window.ThorApp !== "undefined" &&
+      window.ThorApp &&
+      typeof window.ThorApp.setJourneyWatch === "function") {
+    try { window.ThorApp.setJourneyWatch(true); } catch (e) {}
+  }
+}
+
+function roadWatchStartJourneyHeartbeat() {
+  if (roadWatchJourneyHeartbeatId !== null) return;
+  if (!document.body.classList.contains("app-mode")) return;
+  roadWatchJourneyHeartbeatId = setInterval(roadWatchJourneyWatchPing, 60000);
+}
+
+function roadWatchStopJourneyHeartbeat() {
+  if (roadWatchJourneyHeartbeatId !== null) {
+    clearInterval(roadWatchJourneyHeartbeatId);
+    roadWatchJourneyHeartbeatId = null;
+  }
+}
 
 const gpsButton = document.getElementById("roadWatchGpsButton");
 const gpsStatus = document.getElementById("roadWatchStatus");
@@ -2924,6 +2954,7 @@ gpsButton.addEventListener("click", function() {
   if (roadWatchTrackingId !== null) {
     navigator.geolocation.clearWatch(roadWatchTrackingId);
     roadWatchTrackingId = null;
+    roadWatchStopJourneyHeartbeat();
     gpsButton.textContent = "📍 Start Live GPS Tracking";
     gpsStatus.textContent = "GPS tracking stopped.";
     // JOURNEY WATCH HOOK: stopping live GPS tracking ends the
@@ -2995,6 +3026,7 @@ gpsButton.addEventListener("click", function() {
       if (roadWatchTrackingId !== null) {
         navigator.geolocation.clearWatch(roadWatchTrackingId);
         roadWatchTrackingId = null;
+        roadWatchStopJourneyHeartbeat();
       }
 
       gpsButton.textContent = "📍 Start Live GPS Tracking";
@@ -3005,6 +3037,7 @@ gpsButton.addEventListener("click", function() {
       timeout: 15000
     }
   );
+  roadWatchStartJourneyHeartbeat();
 });
 // END THOR'S ROAD WATCH - LIVE GPS TRACKING
   // THOR'S ROAD WATCH - VOICE ALERT TEST
