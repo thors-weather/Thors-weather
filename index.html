@@ -467,6 +467,155 @@ body.app-mode .search-card h2 {
   font-size: 18px;
   margin: 4px 0 6px;
 }
+/* APP MODE — ONE-SCREEN THOR'S ROAD (Rob's approved preview): when the
+   road screen (#roadWatchContent, a fixed full-screen overlay) is open,
+   it becomes a single full-height flex column — From/To at the top,
+   Start a Journey + Plan My Route under them, the route map filling
+   whatever height is left, GPS/Follow controls, the route-weather
+   detail capped, and the trip weather collapsed to a slim tappable
+   strip. No page scrolling inside the road screen. The overlay is
+   position:fixed inset:0 (z-index 9999), so the column gets the full
+   viewport height in BOTH apps — weather app (bottom bar present) and
+   the standalone Thor's Road app (no bottom bar) alike. The .rw-open
+   class is mirrored from the overlay's inline display by the app-mode
+   script at the end of the page; the existing open/close code still
+   owns the inline display value. Website (no app mode): untouched. */
+body.app-mode #thorsRoadWatch { padding: 10px 12px; }
+body.app-mode #thorsRoadWatch h2 { font-size: 19px; margin: 2px 0 4px; }
+body.app-mode #roadwatchChariotButton img {
+  width: auto !important;
+  height: 54px !important;
+  margin: 0 auto 2px !important;
+}
+body.app-mode #roadwatchChariotInstruction { font-size: 13px; margin: 4px 0 2px; }
+body.app-mode #roadWatchContent.rw-open {
+  display: flex !important;
+  flex-direction: column;
+  overflow: hidden !important;
+  padding: 10px !important;
+  gap: 6px;
+}
+body.app-mode #roadWatchContent.rw-open > * {
+  flex: 0 0 auto;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+/* Quiet the extras in app mode: the intro lines, the voice-test button
+   and the rain-sensitivity card stay on the website layout. (The rain
+   setting itself still applies — it is read from the saved value.) */
+body.app-mode #roadWatchContent > p:not([id]),
+body.app-mode #roadWatchVoiceTestButton,
+body.app-mode #roadWatchContent > div:not([id]) { display: none !important; }
+body.app-mode #roadWatchCloseButton { align-self: flex-end; padding: 8px 14px !important; }
+/* Journey planner: compact stacked From / To with full-width buttons.
+   Start a Journey is moved between the To box and Plan My Route by the
+   app-mode script at the end of the page (same node, same handler). */
+body.app-mode #roadWatchJourneyPlanner {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+body.app-mode #roadWatchJourneyPlanner > h3,
+body.app-mode #roadWatchJourneyPlanner > p { display: none; }
+body.app-mode #roadWatchJourneyPlanner label { margin: 2px 0 0 !important; font-size: 13px; }
+body.app-mode #roadWatchJourneyPlanner input {
+  width: 100% !important;
+  max-width: none !important;
+  padding: 9px 10px !important;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+body.app-mode #roadWatchStartJourneyButton {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 4px 0 0 !important;
+  padding: 13px !important;
+  font-size: 17px !important;
+  background: #c9a227 !important;
+  color: #0a1423 !important;
+}
+body.app-mode #roadWatchPlanRouteButton {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 4px 0 0 !important;
+  padding: 10px !important;
+}
+/* Navigate buttons: big, right under Plan My Route once a route exists —
+   this is Rob's turn-by-turn path, so it must never be buried. */
+body.app-mode #roadWatchNavButtons button {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 4px 0 0 !important;
+  padding: 13px !important;
+  font-size: 16px !important;
+}
+/* The map takes every pixel the other rows do not use. */
+body.app-mode #roadWatchMap {
+  order: 2;
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 110px !important;
+}
+body.app-mode #roadWatchGpsButton { order: 3; }
+body.app-mode #roadWatchFollowMeButton { order: 4; }
+body.app-mode #roadWatchGpsButton,
+body.app-mode #roadWatchFollowMeButton {
+  width: 100% !important;
+  max-width: none !important;
+  padding: 8px !important;
+  font-size: 14px;
+}
+body.app-mode #roadWatchStatus { order: 5; font-size: 12px; }
+/* Route-weather detail: capped so the map keeps its room. */
+body.app-mode #roadWatchWeather {
+  order: 6;
+  width: 100%;
+  max-width: none !important;
+  padding: 8px 10px !important;
+  max-height: 18dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  font-size: 13px;
+}
+body.app-mode #roadWatchWeather h3 { font-size: 14px; margin: 0 0 4px; }
+/* Trip weather strip: the full card collapsed to one tappable row.
+   Display is switched by the app-mode script (inline style), so the
+   strip can never appear on the website. */
+body.app-mode #roadWatchTripStrip {
+  order: 7;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  background: rgba(10, 30, 55, 0.95);
+  border: 2px solid #d9b65f;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+body.app-mode #roadWatchTripStrip span {
+  flex: 1 1 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.app-mode #roadWatchTripStrip .rw-strip-chev { flex: 0 0 auto; color: #ffd76a; }
+body.app-mode #roadWatchTripStrip.rw-alert { border-color: #ff6b5e; color: #ffb3ab; }
+body.app-mode #roadWatchTripWeather {
+  order: 8;
+  width: 100%;
+  max-width: none !important;
+  padding: 10px 12px !important;
+  max-height: 42dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+body.app-mode #roadWatchTripWeather.rw-collapsed { display: none !important; }
 </style>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -861,6 +1010,19 @@ body.app-mode .search-card h2 {
   </div>
 </div>
 <!-- END THOR'S ROAD WATCH - ROUTE WEATHER DISPLAY -->
+    <!-- THOR'S ROAD WATCH - TRIP WEATHER STRIP (APP MODE ONLY) -->
+<button
+  type="button"
+  id="roadWatchTripStrip"
+  style="display:none;"
+  aria-label="Show or hide the full trip weather"
+>
+  <span id="roadWatchTripStripStart">📍 —</span>
+  <span id="roadWatchTripStripEnRoute">🛣️ —</span>
+  <span id="roadWatchTripStripDest">🏁 —</span>
+  <span class="rw-strip-chev">▾</span>
+</button>
+<!-- END THOR'S ROAD WATCH - TRIP WEATHER STRIP -->
     <!-- THOR'S ROAD WATCH - TRIP WEATHER CARD -->
 <div
   id="roadWatchTripWeather"
@@ -3472,6 +3634,161 @@ document.querySelectorAll("[data-thor-tab-btn]").forEach(function (btn) {
 });
 window.showThorTab("now");
 // END THOR TABS
+</script>
+<script>
+// THOR'S ROAD — ONE SCREEN (APP MODE ONLY)
+// Rob's approved design: the road screen fits one screen with no
+// scrolling, Waze/Google-Maps style. Everything below runs ONLY when
+// the body carries the app-mode class; on the website none of it runs
+// and Road Watch keeps its original long scrolling layout. No existing
+// handler is modified — this script only moves one button node (its
+// listener moves with it), mirrors state into classes for the app-mode
+// CSS, and wraps showThorTab.
+(function () {
+  if (!document.body.classList.contains("app-mode")) return;
+
+  var content = document.getElementById("roadWatchContent");
+  if (!content) return;
+
+  // Put Start a Journey where the one-screen design wants it: directly
+  // under the To box, above Plan My Route. Its helper note is hidden
+  // here (it still shows on the website).
+  var startBtn = document.getElementById("roadWatchStartJourneyButton");
+  var planBtn = document.getElementById("roadWatchPlanRouteButton");
+  if (startBtn && planBtn && planBtn.parentNode) {
+    var note = startBtn.nextElementSibling;
+    if (note && note.tagName === "P") {
+      note.style.display = "none";
+    }
+    planBtn.parentNode.insertBefore(startBtn, planBtn);
+  }
+
+  // While the road screen is open, mirror that into a class so the
+  // app-mode CSS can lay it out as one flex column. The existing
+  // open/close code still owns the inline display value.
+  function syncOpenClass() {
+    var open =
+      content.style.display !== "none" && content.style.display !== "";
+    content.classList.toggle("rw-open", open);
+    if (open && window.roadWatchMap) {
+      setTimeout(function () {
+        try { window.roadWatchMap.invalidateSize(); } catch (e) {}
+      }, 350);
+    }
+  }
+  new MutationObserver(syncOpenClass).observe(content, {
+    attributes: true,
+    attributeFilter: ["style"]
+  });
+  syncOpenClass();
+
+  // TRIP WEATHER STRIP: once a route is planned, the full trip card
+  // starts collapsed and this one-row strip summarizes it — start,
+  // on-the-way rain, destination — built from the same text the card
+  // itself shows. Tapping the strip expands/collapses the full card.
+  var card = document.getElementById("roadWatchTripWeather");
+  var strip = document.getElementById("roadWatchTripStrip");
+  if (card && strip) {
+    var expanded = false;
+
+    function pointSegment(boxId, icon) {
+      var el = document.getElementById(boxId);
+      if (!el) return icon + " —";
+      var t = (el.textContent || "").trim();
+      if (!t || t === "—") return icon + " —";
+      if (t.indexOf("checking") !== -1 || t.charAt(0) === "⚡") {
+        return icon + " Checking…";
+      }
+      var idx = t.indexOf(": ");
+      if (idx !== -1) t = t.slice(idx + 2);
+      return icon + " " + t.split(" · ").slice(0, 2).join(" · ");
+    }
+
+    function enRouteSegment() {
+      var el = document.getElementById("roadWatchTripEnRoute");
+      if (!el) return "🛣️ —";
+      var t = (el.textContent || "").trim();
+      if (!t || t === "—") return "🛣️ —";
+      if (t.indexOf("checking") !== -1 || t.charAt(0) === "⚡") {
+        return "🛣️ Checking…";
+      }
+      var seg;
+      var m = t.match(/up to (?:a )?(\d+)%/);
+      if (m) seg = "🛣️ Rain up to " + m[1] + "%";
+      else if (t.indexOf("No rain") !== -1) seg = "🛣️ No rain";
+      else if (t.indexOf("Rain is likely") !== -1) seg = "🛣️ Rain likely";
+      else if (t.indexOf("unavailable") !== -1) seg = "🛣️ Rain check n/a";
+      else seg = "🛣️ " + t.slice(0, 24);
+      if (t.indexOf("Strong wind") !== -1) seg += " 💨";
+      return seg;
+    }
+
+    function buildStrip() {
+      var s = document.getElementById("roadWatchTripStripStart");
+      var e = document.getElementById("roadWatchTripStripEnRoute");
+      var d = document.getElementById("roadWatchTripStripDest");
+      if (s) s.textContent = pointSegment("roadWatchTripStart", "📍");
+      if (e) e.textContent = enRouteSegment();
+      if (d) d.textContent = pointSegment("roadWatchTripDestination", "🏁");
+      var alerts = document.getElementById("roadWatchTripAlerts");
+      var hasAlerts =
+        alerts &&
+        alerts.style.display !== "none" &&
+        (alerts.textContent || "").trim().length > 0;
+      strip.classList.toggle("rw-alert", !!hasAlerts);
+    }
+
+    function syncCard() {
+      var shown =
+        card.style.display !== "none" && card.style.display !== "";
+      if (!shown) return;
+      strip.style.display = "flex";
+      card.classList.toggle("rw-collapsed", !expanded);
+      buildStrip();
+    }
+    new MutationObserver(syncCard).observe(card, {
+      attributes: true,
+      attributeFilter: ["style"],
+      subtree: true,
+      characterData: true
+    });
+
+    strip.addEventListener("click", function () {
+      expanded = !expanded;
+      card.classList.toggle("rw-collapsed", !expanded);
+      var chev = strip.querySelector(".rw-strip-chev");
+      if (chev) chev.textContent = expanded ? "▴" : "▾";
+      if (window.roadWatchMap) {
+        setTimeout(function () {
+          try { window.roadWatchMap.invalidateSize(); } catch (e) {}
+        }, 60);
+      }
+    });
+  }
+
+  // TAB GLUE: switching to the ROAD tab opens the road screen (the
+  // standalone road app already opens it via #road-watch; the deferred
+  // check below sees it open and does nothing). Switching away closes
+  // it, so the full-screen road screen never covers another tab.
+  var origShowThorTab = window.showThorTab;
+  if (typeof origShowThorTab === "function") {
+    window.showThorTab = function (name) {
+      origShowThorTab(name);
+      if (name === "roadwatch") {
+        setTimeout(function () {
+          var toggle = document.getElementById("roadWatchToggle");
+          if (toggle && content.style.display === "none") {
+            toggle.click();
+          }
+        }, 400);
+      } else if (content.style.display !== "none") {
+        var closeBtn = document.getElementById("roadWatchCloseButton");
+        if (closeBtn) closeBtn.click();
+      }
+    };
+  }
+})();
+// END THOR'S ROAD — ONE SCREEN (APP MODE ONLY)
 </script>
 </body>
 </html>
