@@ -616,6 +616,65 @@ body.app-mode #roadWatchTripWeather {
   box-sizing: border-box;
 }
 body.app-mode #roadWatchTripWeather.rw-collapsed { display: none !important; }
+
+/* ROAD WATCH FULL SCREEN (app mode): solid opaque navy, exactly the
+   viewport height — the page behind must never ghost through. */
+body.app-mode #roadWatchContent {
+  background: #081428 !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+}
+/* ROAD WATCH MAP HEIGHT: the blanket child rule
+   (#roadWatchContent.rw-open > * { flex: 0 0 auto }) outranks the
+   map's own flex rule on specificity, which is why the map collapsed
+   to its 110px floor. This rule carries two IDs and wins, so the map
+   takes every pixel the other rows do not use. */
+body.app-mode #roadWatchContent.rw-open > #roadWatchMap {
+  flex: 1 1 0 !important;
+  height: auto !important;
+  min-height: 110px !important;
+}
+/* ROAD WATCH ADDRESS SUGGESTIONS (website and app alike): a dark,
+   gold-edged list with big tap targets under the From / To boxes. */
+.rw-suggest {
+  display: none;
+  width: 90%;
+  max-width: 300px;
+  margin: 6px auto 2px;
+  background: #0a1c33;
+  border: 2px solid #d9b65f;
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: left;
+  box-sizing: border-box;
+}
+.rw-suggest button {
+  display: block;
+  width: 100%;
+  padding: 13px 14px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(217, 182, 95, 0.35);
+  color: #ffffff;
+  font-size: 15px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.rw-suggest button:last-child { border-bottom: 0; }
+.rw-suggest button:hover,
+.rw-suggest button:active { background: rgba(201, 162, 39, 0.28); }
+.rw-suggest .rw-suggest-sub {
+  display: block;
+  font-size: 12px;
+  color: #8fd3ff;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
 </style>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -885,7 +944,7 @@ body.app-mode #roadWatchTripWeather.rw-collapsed { display: none !important; }
 <!-- END THOR'S CHARIOT TOGGLE BUTTON -->
     <!-- ROAD WATCH EXPANDABLE CONTENT -->
   <div id="roadWatchContent"
-  style="display:none;position:fixed;inset:0;width:100%;height:100dvh;overflow-y:auto;box-sizing:border-box;z-index:9999;background:rgba(8,20,40,0.97);padding:16px;border:2px solid #d9b65f;color:white;">
+  style="display:none;position:fixed;inset:0;width:100%;height:100dvh;overflow-y:auto;box-sizing:border-box;z-index:9999;background:#081428;padding:16px;border:2px solid #d9b65f;color:white;">
     <!-- THOR'S ROAD WATCH FULLSCREEN CLOSE BUTTON -->
 <button
   type="button"
@@ -960,6 +1019,7 @@ body.app-mode #roadWatchTripWeather.rw-collapsed { display: none !important; }
     placeholder="📍 Your location (GPS)"
     style="width:90%;max-width:300px;padding:12px;border-radius:8px;"
   >
+  <div id="roadWatchOriginSuggestions" class="rw-suggest" role="listbox" aria-label="Starting place suggestions"></div>
 
   <label for="roadWatchDestination" style="display:block;margin:14px 0 6px;color:#ffd76a;font-weight:bold;">To</label>
   <input
@@ -968,6 +1028,7 @@ body.app-mode #roadWatchTripWeather.rw-collapsed { display: none !important; }
     placeholder="Destination city or ZIP code"
     style="width:90%;max-width:300px;padding:12px;border-radius:8px;"
   >
+  <div id="roadWatchDestinationSuggestions" class="rw-suggest" role="listbox" aria-label="Destination suggestions"></div>
 <button
   type="button"
   id="roadWatchPlanRouteButton"
@@ -2791,6 +2852,25 @@ document.addEventListener("DOMContentLoaded", function() {
   window.roadWatchMap = roadWatchMap;
   // THOR'S ROAD WATCH - DRIVING ROUTE
 let roadWatchRouteLine = null;
+  // THOR'S ROAD WATCH - CENTER ON THE TRAVELER
+  // The map is created while the road screen is still hidden, so it
+  // starts life showing the whole US. When the screen opens — or when
+  // the first GPS fix lands — put the traveler in the middle of it,
+  // Waze-style (zoom 11). A planned route (fitBounds) and Follow Me
+  // own the view after that; this never fights them.
+  let roadWatchCenteredOnUser = false;
+  window.roadWatchCenterMapOnUser = function() {
+    const location = window.roadWatchCurrentLocation;
+    if (!location || roadWatchRouteLine) return false;
+    try {
+      roadWatchMap.invalidateSize();
+      roadWatchMap.setView([location.lat, location.lon], 11);
+    } catch (e) {
+      return false;
+    }
+    roadWatchCenteredOnUser = true;
+    return true;
+  };
   // THOR'S ROAD WATCH - LIVE GPS TRACKING
 let roadWatchMarker = null;
 let roadWatchTrackingId = null;
@@ -2864,6 +2944,15 @@ gpsButton.addEventListener("click", function() {
 }).addTo(roadWatchMap);
       } else {
         roadWatchMarker.setLatLng([lat, lon]);
+      }
+
+      // First fix while the road screen is open: center on the
+      // traveler instead of leaving the whole-US starting view.
+      if (!roadWatchCenteredOnUser) {
+        const rwContentEl = document.getElementById("roadWatchContent");
+        if (rwContentEl && rwContentEl.style.display !== "none") {
+          window.roadWatchCenterMapOnUser();
+        }
       }
 
          if (roadWatchFollowMe) {
@@ -3100,13 +3189,76 @@ async function showRoadWatchTripWeather(
   }
 }
 // END THOR'S ROAD WATCH - TRIP WEATHER CARD
+// THOR'S ROAD WATCH - PLAN STATUS: the plan flow is never silent.
+// Every step and every failure is written to the status line in
+// plain words.
+function roadWatchSetStatus(message) {
+  if (gpsStatus) {
+    gpsStatus.textContent = message;
+  }
+}
+
+// Wait for a GPS fix instead of dead-ending the plan: if live
+// tracking is already running, the watcher may deliver the fix;
+// otherwise ask for a one-shot fix right here. Rejects after the
+// timeout so the plan can say, in plain words, that no location
+// ever came.
+function roadWatchWaitForGpsFix(timeoutMs) {
+  if (window.roadWatchCurrentLocation) {
+    return Promise.resolve(window.roadWatchCurrentLocation);
+  }
+
+  roadWatchSetStatus("Finding your location…");
+
+  return new Promise(function(resolve, reject) {
+    let settled = false;
+    const startedAt = Date.now();
+
+    const poll = setInterval(function() {
+      if (window.roadWatchCurrentLocation) {
+        settled = true;
+        clearInterval(poll);
+        resolve(window.roadWatchCurrentLocation);
+      } else if (Date.now() - startedAt > timeoutMs) {
+        clearInterval(poll);
+        reject(new Error("GPS fix timed out"));
+      }
+    }, 400);
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          window.roadWatchCurrentLocation = {
+            lat: position.coords.latitude,
+            lon: position.coords.longitude
+          };
+          if (!settled) {
+            settled = true;
+            clearInterval(poll);
+            resolve(window.roadWatchCurrentLocation);
+          }
+        },
+        function() {
+          // Keep waiting on the watcher until the timeout speaks.
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 10000,
+          timeout: timeoutMs
+        }
+      );
+    }
+  });
+}
+// END THOR'S ROAD WATCH - PLAN STATUS
 // THOR'S ROAD WATCH - JOURNEY PLANNER BUTTON
 if (planRouteButton && destinationInput) {
   planRouteButton.addEventListener("click", async function() {
+   try {
     const destination = destinationInput.value.trim();
 
     if (!destination) {
-      alert("Please enter a destination city or ZIP code.");
+      roadWatchSetStatus("Type where you are going in the To box first.");
       return;
     }
 
@@ -3122,14 +3274,22 @@ if (planRouteButton && destinationInput) {
     let startLabel;
 
     if (originIsGps) {
-      if (!window.roadWatchCurrentLocation) {
-        alert("Waiting for your GPS location. Please enable GPS tracking.");
+      let gpsFix;
+      try {
+        gpsFix = await roadWatchWaitForGpsFix(20000);
+      } catch (gpsError) {
+        roadWatchSetStatus("We could not find your location — make sure location is on, or type your start town in the From box.");
         return;
       }
 
-      startLat = window.roadWatchCurrentLocation.lat;
-      startLon = window.roadWatchCurrentLocation.lon;
+      startLat = gpsFix.lat;
+      startLon = gpsFix.lon;
       startLabel = "Your location (GPS)";
+    } else if (window.roadWatchOriginPick && window.roadWatchOriginPick.label === originText) {
+      // A tapped From suggestion already carries coordinates.
+      startLat = window.roadWatchOriginPick.lat;
+      startLon = window.roadWatchOriginPick.lon;
+      startLabel = window.roadWatchOriginPick.label;
     } else {
       const originIsZipCode = /^\d{5}$/.test(originText);
 
@@ -3143,7 +3303,7 @@ if (planRouteButton && destinationInput) {
       const originResults = await originResponse.json();
 
       if (!originResults.length) {
-        alert("Thor could not find that starting place. Please check the city or ZIP code, or leave the From box set to your GPS location.");
+        roadWatchSetStatus("We could not find '" + originText + "' — try a town name or a ZIP, or clear the From box to use GPS.");
         return;
       }
 
@@ -3154,24 +3314,41 @@ if (planRouteButton && destinationInput) {
 
     window.roadWatchStartLat = startLat;
     window.roadWatchStartLon = startLon;
+    roadWatchSetStatus("Planning your trip…");
     // END THOR'S ROAD WATCH - TRIP START
 
 // THOR'S ROAD WATCH - ROUTE CALCULATION GOES HERE
-  const isUSZipCode = /^\d{5}$/.test(destination);
+    let destinationLat;
+    let destinationLon;
+    let destinationLabel = destination;
 
-const destinationSearchUrl = isUSZipCode
-  ? "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&postalcode=" +
-    encodeURIComponent(destination)
-  : "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
-    encodeURIComponent(destination);
-  const destinationResponse = await fetch(destinationSearchUrl);
-const destinationResults = await destinationResponse.json();  
- if (!destinationResults.length) {
-  alert("Thor could not find that destination. Please check the city or ZIP code.");
-  return;
-}   
-    const destinationLat = Number(destinationResults[0].lat);
-const destinationLon = Number(destinationResults[0].lon);
+    const destPick = window.roadWatchDestinationPick;
+    if (destPick && destPick.label === destination) {
+      // A tapped suggestion already carries the place's coordinates —
+      // use them and skip a second geocoding round-trip.
+      destinationLat = destPick.lat;
+      destinationLon = destPick.lon;
+      destinationLabel = destPick.label;
+    } else {
+      const isUSZipCode = /^\d{5}$/.test(destination);
+
+      const destinationSearchUrl = isUSZipCode
+        ? "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&postalcode=" +
+          encodeURIComponent(destination)
+        : "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+          encodeURIComponent(destination);
+
+      const destinationResponse = await fetch(destinationSearchUrl);
+      const destinationResults = await destinationResponse.json();
+
+      if (!destinationResults.length) {
+        roadWatchSetStatus("We could not find '" + destination + "' — try a town name or a ZIP.");
+        return;
+      }
+
+      destinationLat = Number(destinationResults[0].lat);
+      destinationLon = Number(destinationResults[0].lon);
+    }
     const routeUrl =
   "https://router.project-osrm.org/route/v1/driving/" +
   startLon + "," + startLat + ";" +
@@ -3180,7 +3357,7 @@ const destinationLon = Number(destinationResults[0].lon);
     const routeResponse = await fetch(routeUrl);
 const routeData = await routeResponse.json();
     if (!routeResponse.ok || !routeData.routes || !routeData.routes.length) {
-  alert("Thor could not calculate a driving route to that destination.");
+  roadWatchSetStatus("We found '" + destinationLabel + "', but no driving route there — try another town.");
   return;
 }
     // THOR'S ROAD WATCH - STORE ROUTE FOR WEATHER ALERTS
@@ -3347,6 +3524,11 @@ if (followMeButton) {
 roadWatchMap.fitBounds(roadWatchRouteLine.getBounds(), {
   padding: [30, 30]
 });
+// Panels appearing around the map change its size — refit once the
+// layout settles so the whole route stays framed.
+setTimeout(function() {
+  try { roadWatchMap.invalidateSize(); } catch (e) {}
+}, 400);
     // THOR'S ROAD WATCH - SHOW ROUTE WEATHER PANEL
 const weatherPanel = document.getElementById("roadWatchWeather");
 const weatherResults = document.getElementById("roadWatchWeatherResults");
@@ -3361,11 +3543,33 @@ checkRoadWatchRouteRain();
     // THOR'S ROAD WATCH - TRIP WEATHER CARD
 showRoadWatchTripWeather(
   startLat, startLon, startLabel,
-  destinationLat, destinationLon, destination
+  destinationLat, destinationLon, destinationLabel
 );
 // END TRIP WEATHER CARD
+    roadWatchSetStatus("✅ Trip planned to " + destinationLabel + " — your route and its weather are on the map.");
+   } catch (planError) {
+     console.error("Road Watch plan error:", planError);
+     roadWatchSetStatus("Something went wrong planning your trip — check your connection and try again.");
+   }
   });
 }
+  // THOR'S ROAD WATCH - KEEP THE MAP FITTED TO THE REAL SCREEN
+  // Opening/closing the keyboard (or rotating the phone) changes the
+  // real viewport; Leaflet only learns about it if we tell it.
+  let roadWatchResizeTimer = null;
+  function roadWatchRefitMap() {
+    if (roadWatchResizeTimer) clearTimeout(roadWatchResizeTimer);
+    roadWatchResizeTimer = setTimeout(function() {
+      const content = document.getElementById("roadWatchContent");
+      if (content && content.style.display !== "none") {
+        try { roadWatchMap.invalidateSize(); } catch (e) {}
+      }
+    }, 250);
+  }
+  window.addEventListener("resize", roadWatchRefitMap);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", roadWatchRefitMap);
+  }
 });
  
 </script>
@@ -3385,6 +3589,9 @@ document.addEventListener("DOMContentLoaded", function() {
     if (isOpening && window.roadWatchMap) {
       setTimeout(function() {
         window.roadWatchMap.invalidateSize();
+        if (typeof window.roadWatchCenterMapOnUser === "function") {
+          window.roadWatchCenterMapOnUser();
+        }
       }, 300);
     }
 
@@ -3673,6 +3880,9 @@ window.showThorTab("now");
     if (open && window.roadWatchMap) {
       setTimeout(function () {
         try { window.roadWatchMap.invalidateSize(); } catch (e) {}
+        if (typeof window.roadWatchCenterMapOnUser === "function") {
+          try { window.roadWatchCenterMapOnUser(); } catch (e) {}
+        }
       }, 350);
     }
   }
@@ -3790,6 +4000,106 @@ window.showThorTab("now");
 })();
 // END THOR'S ROAD — ONE SCREEN (APP MODE ONLY)
 </script>
+<script>
+// THOR'S ROAD WATCH - ADDRESS SUGGESTIONS
+// Waze-style: as the traveler types in the From or To box, matching
+// places appear in a tappable list (Nominatim, the same geocoder the
+// plan flow uses). Tapping one fills the box AND stores the place's
+// coordinates, so planning uses them directly. Tapping a To
+// suggestion starts the trip right away via the Plan button.
+(function () {
+  function setupSuggest(inputId, listId, pickKey, autoPlan) {
+    var input = document.getElementById(inputId);
+    var list = document.getElementById(listId);
+    if (!input || !list) return;
+
+    var timer = null;
+
+    function hide() {
+      list.style.display = "none";
+      list.innerHTML = "";
+    }
+
+    function labelFor(result) {
+      var a = result.address || {};
+      var name =
+        a.city || a.town || a.village || a.hamlet || a.county ||
+        (result.display_name || "").split(",")[0];
+      var label = a.state ? name + ", " + a.state : (result.display_name || name);
+      return { label: label, sub: result.display_name || "" };
+    }
+
+    input.addEventListener("input", function () {
+      // Fresh typing invalidates an earlier tap-pick.
+      if (window[pickKey] && window[pickKey].label !== input.value.trim()) {
+        window[pickKey] = null;
+      }
+      var q = input.value.trim();
+      if (timer) clearTimeout(timer);
+      if (q.length < 3 || /^\d{5}$/.test(q)) {
+        hide();
+        return;
+      }
+      timer = setTimeout(async function () {
+        try {
+          var url =
+            "https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=us&addressdetails=1&q=" +
+            encodeURIComponent(q);
+          var res = await fetch(url);
+          var results = await res.json();
+          // The traveler may have typed more while we fetched.
+          if (input.value.trim() !== q) return;
+          list.innerHTML = "";
+          if (!results.length) {
+            hide();
+            return;
+          }
+          results.forEach(function (r) {
+            var info = labelFor(r);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            var main = document.createElement("span");
+            main.textContent = "📍 " + info.label;
+            btn.appendChild(main);
+            if (info.sub && info.sub !== info.label) {
+              var sub = document.createElement("span");
+              sub.className = "rw-suggest-sub";
+              sub.textContent = info.sub;
+              btn.appendChild(sub);
+            }
+            btn.addEventListener("click", function () {
+              input.value = info.label;
+              window[pickKey] = {
+                lat: Number(r.lat),
+                lon: Number(r.lon),
+                label: info.label
+              };
+              hide();
+              if (autoPlan) {
+                var planBtn = document.getElementById("roadWatchPlanRouteButton");
+                if (planBtn) planBtn.click();
+              }
+            });
+            list.appendChild(btn);
+          });
+          list.style.display = "block";
+        } catch (e) {
+          hide();
+        }
+      }, 350);
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (ev.target !== input && !list.contains(ev.target)) hide();
+    });
+  }
+
+  setupSuggest("roadWatchDestination", "roadWatchDestinationSuggestions", "roadWatchDestinationPick", true);
+  setupSuggest("roadWatchOrigin", "roadWatchOriginSuggestions", "roadWatchOriginPick", false);
+})();
+// END THOR'S ROAD WATCH - ADDRESS SUGGESTIONS
+</script>
+
 </body>
 </html>
  
