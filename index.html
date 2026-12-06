@@ -723,6 +723,13 @@ body.app-mode #roadWatchFollowMeButton {
   font-size: 14px;
 }
 body.app-mode #roadWatchStatus { order: 5; font-size: 12px; }
+/* The GPS tracking button is hidden in the app (Rob's call): Start a
+   Journey turns GPS on, and a genuine tap on ✕ Close Road Watch turns
+   it off (the close handler clicks this button's stop branch). The
+   button stays in the DOM — display:none only — so every programmatic
+   click on it and every label state check keeps working unchanged.
+   The website keeps the button exactly as it is. */
+body.app-mode #roadWatchGpsButton { display: none !important; }
 /* Route-weather detail: capped so the map keeps its room. */
 body.app-mode #roadWatchWeather {
   order: 6;
@@ -3978,6 +3985,25 @@ if (gpsButton && gpsButton.textContent.includes("Start Live GPS Tracking")) {
 
   if (closeButton) {
     closeButton.addEventListener("click", function(event) {
+      // GPS OFF ON CLOSE (app mode): the GPS tracking button is
+      // hidden in the app, so a genuine tap on ✕ Close Road Watch
+      // also stops live GPS tracking by clicking that button — its
+      // real stop branch runs (clearWatch, journey heartbeat off,
+      // Storm Watch stand-down, label reset). This runs FIRST, while
+      // the overlay is still open, so closing can never preempt it.
+      // Same isTrusted discriminator as the journey-watch hook
+      // below: the tab glue clicks this close button on tab
+      // switches, and a tab switch must NOT kill tracking
+      // mid-journey. The label check is the same state check the
+      // open handler and Start a Journey use.
+      if (event && event.isTrusted &&
+          document.body.classList.contains("app-mode")) {
+        var closeGpsButton = document.getElementById("roadWatchGpsButton");
+        if (closeGpsButton &&
+            closeGpsButton.textContent.includes("Stop Live GPS Tracking")) {
+          closeGpsButton.click();
+        }
+      }
       content.style.display = "none";
       toggle.setAttribute("aria-expanded", "false");
       toggle.textContent = "⚡ Open Thor's Road Watch";
