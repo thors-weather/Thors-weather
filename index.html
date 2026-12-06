@@ -225,6 +225,41 @@ input {
 }
 .thor-widget-row span:first-child { color: #8fd3ff; }
 
+/* THOR TABS — WeatherBug-style tab bar (NOW / HOURLY / 10 DAY / MAPS / ROAD WATCH) */
+.thor-tabbar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 6px;
+  margin: 0 0 12px;
+  background: rgba(10,20,35,0.95);
+  border: 2px solid #c9a227;
+  border-radius: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 600;
+  box-sizing: border-box;
+}
+.thor-tabbtn {
+  flex: 1 0 auto;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: #0a1423;
+  color: #ffd76a;
+  border: 2px solid #c9a227;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.thor-tabbtn.active {
+  background: #ffd76a;
+  color: #0a1423;
+}
+
 /* Norse restyle: gold section headings inside cards */
 .card h2 { color: #ffd76a; letter-spacing: 0.3px; }
 </style>
@@ -289,9 +324,18 @@ input {
 </header>
 
 <main>
-<div id="alertBanner" role="alert" style="display:none;background:#8b2029;color:white;padding:16px;border-radius:10px;margin:12px 0;font-weight:bold;cursor:pointer;" onclick="document.getElementById('alertDetails').style.display='block';">
+<!-- THOR TABS: WeatherBug-style tab bar -->
+<nav id="thorTabBar" class="thor-tabbar" aria-label="Weather sections">
+  <button type="button" class="thor-tabbtn active" data-thor-tab-btn="now" aria-selected="true">NOW</button>
+  <button type="button" class="thor-tabbtn" data-thor-tab-btn="hourly" aria-selected="false">HOURLY</button>
+  <button type="button" class="thor-tabbtn" data-thor-tab-btn="tenday" aria-selected="false">10 DAY</button>
+  <button type="button" class="thor-tabbtn" data-thor-tab-btn="maps" aria-selected="false">MAPS</button>
+  <button type="button" class="thor-tabbtn" data-thor-tab-btn="roadwatch" aria-selected="false">ROAD WATCH</button>
+</nav>
+<!-- END THOR TABS -->
+<div id="alertBanner" data-thor-tab="now" role="alert" style="display:none;background:#8b2029;color:white;padding:16px;border-radius:10px;margin:12px 0;font-weight:bold;cursor:pointer;" onclick="document.getElementById('alertDetails').style.display='block';">
 </div>
-  <div class="card search-card">
+  <div class="card search-card" data-thor-tab="now">
     <h2 style="text-align:center;">Find Your Weather</h2>
     <div style="display:flex; align-items:center; width:240px; max-width:100%; margin:0 auto; border:1px solid #8fd3ff; border-radius:8px; overflow:hidden; background:white;">
   <input id="city" placeholder="City or ZIP" onkeydown="if(event.key === 'Enter') { event.preventDefault(); document.getElementById('search').click(); }" style="width:100%; min-width:0; flex:1; border:none; padding:10px 8px; box-sizing:border-box;">
@@ -334,7 +378,7 @@ input {
 <p id="status" style="text-align:center; width:100%; margin:15px auto;">Enter a location to begin.</p>
   </div>
 
-  <div class="card" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
+  <div class="card" data-thor-tab="now" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
     <!-- FOLLOW MY WEATHER - GPS BUTTON -->
 <button
   type="button"
@@ -368,10 +412,16 @@ input {
     </div>
     <!-- END THOR WIDGET: CURRENT CONDITIONS -->
   </div>
-<!-- THOR WIDGET: 5-DAY FORECAST (tap to expand) -->
-<div class="thor-widget open" id="forecastWidget">
+<!-- HOURLY FORECAST (THOR TABS) -->
+<div class="card" data-thor-tab="hourly" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
+  <h2 style="text-align:center;">⏰ Hourly Forecast</h2>
+  <div id="hourly">Search for a location to see the hourly forecast.</div>
+</div>
+<!-- END HOURLY FORECAST -->
+<!-- THOR WIDGET: 10-DAY FORECAST (tap to expand) -->
+<div class="thor-widget open" id="forecastWidget" data-thor-tab="tenday">
   <button type="button" class="thor-widget-head" id="forecastWidgetToggle" aria-expanded="true">
-    <span>⚡ 5-DAY FORECAST</span>
+    <span>⚡ 10-DAY FORECAST</span>
     <span class="thor-widget-chevron">▾</span>
   </button>
   <div class="thor-widget-body">
@@ -383,14 +433,14 @@ input {
   </div>
 </div>
 <!-- END THOR WIDGET: 5-DAY FORECAST -->
-  <div class="card" style="padding:0;margin:0;border:none;background:transparent;">
+  <div class="card" data-thor-tab="now" style="padding:0;margin:0;border:none;background:transparent;">
     <h2 style="display:none;">⚠️ Official Weather Alerts</h2>
    <div id="alertDetails" style="display:none;position:fixed;inset:0;background:#101820;color:white;z-index:9999;overflow-y:auto;padding:20px;">
    <button onclick="document.getElementById('alertDetails').style.display='none';" style="background:#8b2029;color:white;border:none;border-radius:8px;padding:12px 18px;font-weight:bold;font-size:16px;cursor:pointer;margin-bottom:20px;">← Back to Weather</button>
      <div id="alerts">Search for a location to check alerts.</div>
    </div>
   </div>
-<div class="card" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
+<div class="card" data-thor-tab="maps" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
  <div>
   <summary><h2 style="display:inline;">⚡ Live Lightning Tracker</h2></summary>
    <div id="lightningFullscreen" style="display:none;position:fixed;inset:0;z-index:10000;background:#101820;">
@@ -423,7 +473,7 @@ input {
   </div>
 
 </div>
- <div id="premiumComingSoon" style="max-width:600px; margin:20px auto; padding:18px; background:rgba(10,20,35,0.85); border:1px solid #8fd3ff; border-radius:12px; color:white; text-align:center;">
+ <div id="premiumComingSoon" data-thor-tab="now" style="max-width:600px; margin:20px auto; padding:18px; background:rgba(10,20,35,0.85); border:1px solid #8fd3ff; border-radius:12px; color:white; text-align:center;">
   <h3 style="margin-top:0;">⚡ Weather Wielders of Asgard Premium</h3>
   <p style="font-size:18px; font-weight:bold; color:#8fd3ff;">
     Coming Soon
@@ -439,7 +489,7 @@ input {
   </p>
 </div>
   <!-- THOR'S ROAD WATCH - GPS MAP -->
-<section id="thorsRoadWatch" class="card"
+<section id="thorsRoadWatch" class="card" data-thor-tab="roadwatch"
   style="background:rgba(10,20,35,0.75);border:1px solid #8fd3ff;">
 
   <h2 style="text-align:center;">⚡ Thor's Road Watch</h2>
@@ -912,11 +962,13 @@ document.getElementById("weatherRadar").src = "https://www.rainviewer.com/map.ht
       current:
         "temperature_2m,apparent_temperature,weather_code," +
         "wind_speed_10m,relative_humidity_2m",
+      hourly:
+        "temperature_2m,weather_code,precipitation_probability",
       temperature_unit: "fahrenheit",
       wind_speed_unit: "mph",
       timezone: "auto",
       daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-      forecast_days: 5
+      forecast_days: 10
     });
 
     const weatherResponse = await fetch(
@@ -998,6 +1050,45 @@ item.style.display = "block";
   item.textContent = `${day}: ${condition} | High ${high}°F | Low ${low}°F | Rain ${rain}%`;
   forecast.appendChild(item);
 }
+// HOURLY FORECAST (THOR TABS) — next 24 hours from the current hour
+const hourlyEl = $("hourly");
+if (hourlyEl && data.hourly && Array.isArray(data.hourly.time)) {
+  hourlyEl.replaceChildren();
+
+  const hourPrefix = (data.current.time || "").slice(0, 13);
+  let startIndex = data.hourly.time.findIndex(function(t) {
+    return t.slice(0, 13) >= hourPrefix;
+  });
+  if (startIndex < 0) startIndex = 0;
+
+  const endIndex = Math.min(startIndex + 24, data.hourly.time.length);
+
+  for (let i = startIndex; i < endIndex; i++) {
+    const hourDate = new Date(data.hourly.time[i]);
+    const hourLabel = hourDate.toLocaleTimeString("en-US", { hour: "numeric" });
+    const hourCondition = descriptions[data.hourly.weather_code[i]] || "Weather";
+    const hourTemp = Math.round(data.hourly.temperature_2m[i]);
+    const hourRain = data.hourly.precipitation_probability
+      ? (data.hourly.precipitation_probability[i] ?? 0)
+      : 0;
+
+    const hourItem = document.createElement("div");
+    hourItem.style.background = "#16283f";
+    hourItem.style.color = "#ffffff";
+    hourItem.style.border = "1px solid rgba(201,162,39,0.45)";
+    hourItem.style.borderRadius = "10px";
+    hourItem.style.padding = "12px";
+    hourItem.style.marginBottom = "10px";
+    hourItem.style.display = "block";
+    hourItem.textContent = `${hourLabel}: ${hourCondition} | ${hourTemp}°F | Rain ${hourRain}%`;
+    hourlyEl.appendChild(hourItem);
+  }
+
+  if (!hourlyEl.children.length) {
+    hourlyEl.textContent = "Hourly forecast unavailable for this location.";
+  }
+}
+// END HOURLY FORECAST
     try {
       const response = await fetch(
         "https://api.weather.gov/alerts/active?point=" +
@@ -1343,7 +1434,7 @@ document.getElementById("search").addEventListener("click", function () {
 });
 </script>
 
-<section style="padding:12px;text-align:center;background:rgba(10,20,35,0.35);border:1px solid rgba(143,211,255,0.45);border-radius:12px;margin:20px auto;max-width:1000px;box-sizing:border-box;">
+<section data-thor-tab="maps" style="padding:12px;text-align:center;background:rgba(10,20,35,0.35);border:1px solid rgba(143,211,255,0.45);border-radius:12px;margin:20px auto;max-width:1000px;box-sizing:border-box;">
   <h2>⚡ Live U.S. Weather Radar</h2>
   <a href="https://radar.weather.gov/" target="_blank" rel="noopener noreferrer" style="color:white;background:#2676d9;padding:14px;border-radius:8px;display:inline-block;">Open Live Radar Map</a>
 <iframe
@@ -2216,9 +2307,9 @@ gpsButton.addEventListener("click", function() {
 // END THOR'S ROAD WATCH - LIVE GPS TRACKING
   // THOR'S ROAD WATCH - VOICE ALERT TEST
 window.roadWatchSpeak = function(message) {
- 
+
   if (!("speechSynthesis" in window)) {
-    alert("Thor's voice is not supported by this browser.");
+    // No voice support (e.g. inside the Android app): stay silent, never nag.
     return;
   }
 
@@ -2236,7 +2327,7 @@ window.roadWatchSpeak = function(message) {
   };
 
   warning.onerror = function(event) {
-    alert("Thor's voice error: " + event.error);
+    console.warn("Thor's voice error:", event.error);
   };
 
   window.speechSynthesis.speak(warning);
@@ -2470,6 +2561,10 @@ if (gpsButton && gpsButton.textContent.includes("Start Live GPS Tracking")) {
   }
   // OPEN THOR'S ROAD WATCH FROM THE GOLD WIDGET
 if (window.location.hash === "#road-watch") {
+  if (typeof window.showThorTab === "function") {
+    window.showThorTab("roadwatch");
+  }
+
   const roadWatchButton = document.getElementById("roadWatchToggle");
 
   if (roadWatchButton) {
@@ -2533,6 +2628,42 @@ document.getElementById("roadWatchStartJourneyButton").addEventListener("click",
     });
   }
 });
+
+// THOR TABS: WeatherBug-style tab bar (NOW / HOURLY / 10 DAY / MAPS / ROAD WATCH)
+window.showThorTab = function (name) {
+  document.querySelectorAll("[data-thor-tab]").forEach(function (el) {
+    if (el.id === "alertBanner") {
+      // The banner manages its own visibility in getWeather; only restore
+      // it on the NOW tab when it actually carries an alert.
+      el.style.display =
+        name === "now" && el.textContent.trim() ? "block" : "none";
+      return;
+    }
+    var tabs = (el.getAttribute("data-thor-tab") || "").split(/\s+/);
+    el.style.display = tabs.indexOf(name) !== -1 ? "" : "none";
+  });
+  document.querySelectorAll("[data-thor-tab-btn]").forEach(function (btn) {
+    var isActive = btn.getAttribute("data-thor-tab-btn") === name;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-selected", isActive ? "true" : "false");
+  });
+  if (name === "maps") {
+    setTimeout(function () {
+      try {
+        if (typeof lightningMap !== "undefined" && lightningMap) {
+          lightningMap.invalidateSize();
+        }
+      } catch (e) {}
+    }, 150);
+  }
+};
+document.querySelectorAll("[data-thor-tab-btn]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    window.showThorTab(btn.getAttribute("data-thor-tab-btn"));
+  });
+});
+window.showThorTab("now");
+// END THOR TABS
 </script>
 </body>
 </html>
