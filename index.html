@@ -467,6 +467,108 @@ body.app-mode .search-card h2 {
   font-size: 18px;
   margin: 4px 0 6px;
 }
+/* STEP 3 APP PAGES (APP MODE ONLY — none of this ever renders on the
+   website): 1) NOW hero card, 2) HOURLY temperature chart + tap detail,
+   3) 10-day blue rain + tap-to-expand day details, 4) MAPS full-screen
+   map. */
+/* 1) NOW HERO — display:none until the weather render pass fills it and
+   adds .has-data. In app mode it takes the title-art clearance slot at
+   the top of the NOW tab (same calc as the search card's), and the
+   search card then drops to a normal margin directly under it. */
+#appHero { display: none; }
+body.app-mode #appHero.has-data {
+  display: block;
+  margin-top: calc(28vw - 12px);
+  background: linear-gradient(165deg, #12283f, #081020);
+  border: 2px solid #c9a227;
+  border-radius: 18px;
+  padding: 16px 14px;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+body.app-mode #appHero.has-data + .search-card { margin-top: 12px !important; }
+.app-hero-town {
+  color: #ffd76a;
+  font-weight: bold;
+  letter-spacing: 1px;
+  font-size: 13px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-hero-temp { font-size: 68px; font-weight: 800; line-height: 1.05; }
+.app-hero-cond { font-size: 16px; }
+.app-hero-chips {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.app-hero-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 215, 106, 0.4);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+/* 2) HOURLY CHART — gold line over the next 24 hours; tapping a point
+   fills the detail box under the chart. */
+.app-hourly-chart { display: none; }
+body.app-mode .app-hourly-chart { display: block; margin-bottom: 12px; }
+.app-hourly-detail {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 215, 106, 0.45);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #ffffff;
+  margin-top: 6px;
+}
+.app-hourly-detail-head { color: #ffd76a; font-weight: bold; font-size: 14px; }
+/* 3) 10-DAY EXPANSION — rain chance in blue on the app rows, and a
+   detail panel that opens under a tapped day (one open at a time). */
+.app-day-rain { color: #7cc4ff; font-weight: bold; flex: 0 0 auto; }
+.app-day-detail, .app-day-detail-panel {
+  display: none;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 215, 106, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #ffffff;
+}
+.app-day-detail { margin-top: 10px; }
+.app-day-detail-panel { margin: 0 10px 10px; }
+body.app-mode .app-day-row { cursor: pointer; }
+/* 4) MAPS FULL SCREEN — the map card bleeds to both screen edges
+   (main's 18px side padding is cancelled by the negative margins), the
+   card loses its padding and rounded corners, and #lightningMap takes
+   the full screen height minus the fixed app header (48px), the fixed
+   bottom bar (84px incl. safe area) and a small margin. The !important
+   flags beat #lightningMap's inline styles. The RainViewer section
+   stays below the card, reachable by scrolling. */
+body.app-mode #mapsCard {
+  padding: 0;
+  margin-left: -18px;
+  margin-right: -18px;
+  border-radius: 0;
+}
+body.app-mode #mapsCard h2, body.app-mode #mapsCard > p {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+body.app-mode #lightningMap {
+  height: calc(100dvh - 48px - 84px - 16px) !important;
+  min-height: 380px !important;
+  border-radius: 0 !important;
+}
 /* APP MODE — ONE-SCREEN THOR'S ROAD (Rob's approved preview): when the
    road screen (#roadWatchContent, a fixed full-screen overlay) is open,
    it becomes a single full-height flex column — From/To at the top,
@@ -790,6 +892,20 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
 <!-- END THOR TABS -->
 <div id="alertBanner" data-thor-tab="now" role="alert" style="display:none;background:#8b2029;color:white;padding:16px;border-radius:10px;margin:12px 0;font-weight:bold;cursor:pointer;" onclick="document.getElementById('alertDetails').style.display='block';">
 </div>
+  <!-- STEP 3 (APP MODE): NOW HERO — first element of the NOW tab in app
+       mode; hidden (display:none) until the weather render pass fills it.
+       On the website it never appears. -->
+  <div id="appHero" data-thor-tab="now">
+    <div class="app-hero-town" id="appHeroTown">⚡ Thor's Weather</div>
+    <div class="app-hero-temp" id="appHeroTemp">--°</div>
+    <div class="app-hero-cond" id="appHeroCond"></div>
+    <div class="app-hero-chips">
+      <span class="app-hero-chip" id="appHeroFeels"></span>
+      <span class="app-hero-chip" id="appHeroHiLo"></span>
+      <span class="app-hero-chip" id="appHeroWind"></span>
+    </div>
+  </div>
+  <!-- END STEP 3: NOW HERO -->
   <div class="card search-card" data-thor-tab="now">
     <h2 style="text-align:center;">Find Your Weather</h2>
     <div style="display:flex; align-items:center; width:240px; max-width:100%; margin:0 auto; border:1px solid #8fd3ff; border-radius:8px; overflow:hidden; background:white;">
@@ -854,6 +970,13 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
 <!-- HOURLY FORECAST (THOR TABS) -->
 <div class="card" data-thor-tab="hourly" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
   <h2 style="text-align:center;">⏰ Hourly Forecast</h2>
+  <!-- STEP 3 (APP MODE): hourly temperature chart + tap-an-hour detail
+       box. App mode only; the website keeps just the list below. -->
+  <div id="appHourlyChart" class="app-hourly-chart">
+    <div id="appHourlySvg"></div>
+    <div id="appHourlyDetail" class="app-hourly-detail"></div>
+  </div>
+  <!-- END STEP 3: HOURLY CHART -->
   <div id="hourly">Search for a location to see the hourly forecast.</div>
 </div>
 <!-- END HOURLY FORECAST -->
@@ -879,7 +1002,7 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
      <div id="alerts">Search for a location to check alerts.</div>
    </div>
   </div>
-<div class="card" data-thor-tab="maps" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
+<div class="card" id="mapsCard" data-thor-tab="maps" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
   <h2 style="text-align:center;">⚡ Weather Map — Lightning Live</h2>
   <p style="text-align:center;">Lightning strikes show right on this map, live from NOAA. The map follows the place you search, and the radar is just below.</p>
   <div id="lightningMap" style="width:100%;height:420px;min-height:400px;border-radius:12px;"></div>
@@ -1469,11 +1592,13 @@ document.getElementById("weatherRadar").src = "https://www.rainviewer.com/map.ht
         "temperature_2m,apparent_temperature,weather_code," +
         "wind_speed_10m,relative_humidity_2m",
       hourly:
-        "temperature_2m,weather_code,precipitation_probability",
+        "temperature_2m,weather_code,precipitation_probability," +
+        "apparent_temperature,relative_humidity_2m,dew_point_2m,wind_gusts_10m",
       temperature_unit: "fahrenheit",
       wind_speed_unit: "mph",
       timezone: "auto",
-      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max," +
+        "sunrise,sunset,wind_speed_10m_max,uv_index_max",
       forecast_days: 10
     });
 
@@ -1536,11 +1661,48 @@ forecast.replaceChildren();
 
 const days = data.daily;
 
+// STEP 3 (APP MODE): fill the NOW hero from this same render pass — same
+// place text as the app header, same current conditions, today's Hi/Lo.
+if (typeof window.thorRenderAppHero === "function" &&
+    days && days.time && days.time.length) {
+  window.thorRenderAppHero({
+    town: appHeaderLocation ? appHeaderLocation.textContent : "",
+    temp: Math.round(c.temperature_2m),
+    cond: descriptions[c.weather_code] || "Conditions unavailable",
+    feels: Math.round(c.apparent_temperature),
+    hi: Math.round(days.temperature_2m_max[0]),
+    lo: Math.round(days.temperature_2m_min[0]),
+    wind: Math.round(c.wind_speed_10m) + " MPH"
+  });
+}
+
 // APP MODE: the next-days list is filled by this same render pass
 const appNextDaysRows = document.getElementById("appNextDaysRows");
 if (appNextDaysRows) {
   appNextDaysRows.replaceChildren();
 }
+
+// STEP 3 (APP MODE): day rows get blue rain + tap-to-expand details.
+// On the website (thorAppMode false) the rows render exactly as before —
+// no extra markup, no tap handlers.
+const thorAppMode = document.body.classList.contains("app-mode");
+const thorDayDetailText = function (d, idx, hi, lo, rn) {
+  const parts = ["Hi " + hi + "° · Lo " + lo + "°", "Rain " + rn + "%"];
+  if (d.wind_speed_10m_max && d.wind_speed_10m_max[idx] != null) {
+    parts.push("Wind up to " + Math.round(d.wind_speed_10m_max[idx]) + " MPH");
+  }
+  const thorTimeFmt = { hour: "numeric", minute: "2-digit" };
+  if (d.sunrise && d.sunrise[idx]) {
+    parts.push("Sunrise " + new Date(d.sunrise[idx]).toLocaleTimeString("en-US", thorTimeFmt));
+  }
+  if (d.sunset && d.sunset[idx]) {
+    parts.push("Sunset " + new Date(d.sunset[idx]).toLocaleTimeString("en-US", thorTimeFmt));
+  }
+  if (d.uv_index_max && d.uv_index_max[idx] != null) {
+    parts.push("UV " + Math.round(d.uv_index_max[idx]));
+  }
+  return parts.join(" · ");
+};
 
 for (let i = 0; i < days.time.length; i++) {
   const date = new Date(days.time[i] + "T12:00:00");
@@ -1568,7 +1730,28 @@ item.style.display = "block";
   glyphSpan.className = "app-only-glyph";
   glyphSpan.textContent = thorGlyph(days.weather_code[i]) + " ";
   item.appendChild(glyphSpan);
-  item.appendChild(document.createTextNode(`${day}: ${condition} | High ${high}°F | Low ${low}°F | Rain ${rain}%`));
+  if (thorAppMode) {
+    // STEP 3 (APP MODE): same words, but the rain chance rides in a blue
+    // span and the row taps open to the day's deep details.
+    item.appendChild(document.createTextNode(`${day}: ${condition} | High ${high}°F | Low ${low}°F | `));
+    const rainSpan = document.createElement("span");
+    rainSpan.style.color = "#7cc4ff";
+    rainSpan.style.fontWeight = "bold";
+    rainSpan.textContent = `Rain ${rain}%`;
+    item.appendChild(rainSpan);
+    item.style.cursor = "pointer";
+    const dayDetail = document.createElement("div");
+    dayDetail.className = "app-day-detail";
+    dayDetail.textContent = thorDayDetailText(days, i, high, low, rain);
+    item.appendChild(dayDetail);
+    item.addEventListener("click", function () {
+      if (typeof window.thorToggleDayDetail === "function") {
+        window.thorToggleDayDetail(dayDetail);
+      }
+    });
+  } else {
+    item.appendChild(document.createTextNode(`${day}: ${condition} | High ${high}°F | Low ${low}°F | Rain ${rain}%`));
+  }
   forecast.appendChild(item);
 
   // APP MODE: one clean row per day for the next-days list
@@ -1592,7 +1775,29 @@ item.style.display = "block";
     appDayCond.textContent = condition;
 
     appRow.append(appDayName, appDayGlyph, appDayTemps, appDayCond);
+
+    // STEP 3 (APP MODE): blue rain chance on the row, plus a detail
+    // panel under it that the row tap opens (one open at a time).
+    let appDayDetail = null;
+    if (thorAppMode) {
+      const appDayRain = document.createElement("span");
+      appDayRain.className = "app-day-rain";
+      appDayRain.textContent = "Rain " + rain + "%";
+      appRow.appendChild(appDayRain);
+
+      appDayDetail = document.createElement("div");
+      appDayDetail.className = "app-day-detail-panel";
+      appDayDetail.textContent = thorDayDetailText(days, i, high, low, rain);
+      appRow.addEventListener("click", function () {
+        if (typeof window.thorToggleDayDetail === "function") {
+          window.thorToggleDayDetail(appDayDetail);
+        }
+      });
+    }
     appNextDaysRows.appendChild(appRow);
+    if (appDayDetail) {
+      appNextDaysRows.appendChild(appDayDetail);
+    }
   }
 }
 // APP MODE: date-range heading for the next-days list (e.g. "December 06 - December 15")
@@ -1619,6 +1824,14 @@ if (hourlyEl && data.hourly && Array.isArray(data.hourly.time)) {
 
   const endIndex = Math.min(startIndex + 24, data.hourly.time.length);
 
+  // STEP 3 (APP MODE): collect the same 24 hours for the temperature
+  // chart (feels like / humidity / gusts / dew point ride along for the
+  // tap-an-hour detail box). The chart builder itself no-ops off app mode.
+  const thorChartPoints = [];
+  const thorHourVal = function (arr, idx) {
+    return arr && arr[idx] != null ? Math.round(arr[idx]) : null;
+  };
+
   for (let i = startIndex; i < endIndex; i++) {
     const hourDate = new Date(data.hourly.time[i]);
     const hourLabel = hourDate.toLocaleTimeString("en-US", { hour: "numeric" });
@@ -1638,6 +1851,22 @@ if (hourlyEl && data.hourly && Array.isArray(data.hourly.time)) {
     hourItem.style.display = "block";
     hourItem.textContent = `${hourLabel}: ${hourCondition} | ${hourTemp}°F | Rain ${hourRain}%`;
     hourlyEl.appendChild(hourItem);
+
+    thorChartPoints.push({
+      label: hourLabel,
+      temp: hourTemp,
+      feels: thorHourVal(data.hourly.apparent_temperature, i),
+      humidity: thorHourVal(data.hourly.relative_humidity_2m, i),
+      gusts: thorHourVal(data.hourly.wind_gusts_10m, i),
+      dew: thorHourVal(data.hourly.dew_point_2m, i),
+      rain: hourRain
+    });
+  }
+
+  // STEP 3 (APP MODE): draw the chart from the hours just rendered;
+  // the detail box defaults to the first point (the current hour).
+  if (typeof window.thorRenderHourlyChart === "function") {
+    window.thorRenderHourlyChart(thorChartPoints);
   }
 
   if (!hourlyEl.children.length) {
@@ -3997,6 +4226,126 @@ document.querySelectorAll("[data-thor-tab-btn]").forEach(function (btn) {
 });
 window.showThorTab("now");
 // END THOR TABS
+</script>
+<script>
+// STEP 3 APP PAGES (APP MODE ONLY)
+// The NOW hero, the HOURLY temperature chart, and the 10-day tap-to-open
+// details. Every function below no-ops unless the body carries the
+// app-mode class, and the render pass in getWeather only calls them
+// through typeof guards — so the website behaves exactly as before.
+window.thorRenderAppHero = function (info) {
+  if (!document.body.classList.contains("app-mode")) return;
+  var hero = document.getElementById("appHero");
+  if (!hero || !info) return;
+  var town = document.getElementById("appHeroTown");
+  var temp = document.getElementById("appHeroTemp");
+  var cond = document.getElementById("appHeroCond");
+  var feels = document.getElementById("appHeroFeels");
+  var hiLo = document.getElementById("appHeroHiLo");
+  var wind = document.getElementById("appHeroWind");
+  if (!town || !temp || !cond || !feels || !hiLo || !wind) return;
+  town.textContent = info.town || "⚡ Thor's Weather";
+  temp.textContent = info.temp + "°";
+  cond.textContent = info.cond || "";
+  feels.textContent = "Feels like " + info.feels + "°";
+  hiLo.textContent = "Hi " + info.hi + "° · Lo " + info.lo + "°";
+  wind.textContent = "Wind " + info.wind;
+  hero.classList.add("has-data");
+};
+
+window.thorRenderHourlyChart = function (points) {
+  if (!document.body.classList.contains("app-mode")) return;
+  var wrap = document.getElementById("appHourlySvg");
+  var detail = document.getElementById("appHourlyDetail");
+  if (!wrap || !detail || !points || !points.length) return;
+  window.thorHourlyPoints = points;
+
+  var W = 340, H = 132, padTop = 24, padBottom = 24, padX = 14;
+  var temps = points.map(function (p) { return p.temp; });
+  var min = Math.min.apply(null, temps);
+  var max = Math.max.apply(null, temps);
+  if (max - min < 4) { max += 2; min -= 2; }
+  var stepX = points.length > 1 ? (W - padX * 2) / (points.length - 1) : 0;
+  function X(i) { return padX + stepX * i; }
+  function Y(t) { return padTop + (max - t) / (max - min) * (H - padTop - padBottom); }
+
+  var line = points.map(function (p, i) {
+    return X(i).toFixed(1) + "," + Y(p.temp).toFixed(1);
+  }).join(" ");
+
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;" role="img" aria-label="Hourly temperature chart">';
+  svg += '<polyline points="' + line + '" fill="none" stroke="#ffd76a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  points.forEach(function (p, i) {
+    var x = X(i).toFixed(1), y = Y(p.temp).toFixed(1);
+    if (i % 3 === 0 || i === points.length - 1) {
+      svg += '<text x="' + x + '" y="' + (Y(p.temp) - 9).toFixed(1) + '" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">' + p.temp + '°</text>';
+      svg += '<text x="' + x + '" y="' + (H - 6) + '" fill="#cfe0f2" font-size="10" text-anchor="middle">' + p.label + '</text>';
+    }
+    svg += '<circle cx="' + x + '" cy="' + y + '" r="4" fill="#0d1a2e" stroke="#ffd76a" stroke-width="2" data-thor-dot="' + i + '"/>';
+    svg += '<circle cx="' + x + '" cy="' + y + '" r="13" fill="rgba(0,0,0,0)" data-thor-hour="' + i + '" style="cursor:pointer;"/>';
+  });
+  svg += '</svg>';
+  wrap.innerHTML = svg;
+
+  // Default the detail box to the first point — the current hour.
+  window.thorSelectHour(0);
+};
+
+window.thorSelectHour = function (i) {
+  var points = window.thorHourlyPoints || [];
+  var p = points[i];
+  var detail = document.getElementById("appHourlyDetail");
+  if (!p || !detail) return;
+  function val(x, suffix) {
+    return (x === null || x === undefined || isNaN(x)) ? "--" : x + suffix;
+  }
+  detail.replaceChildren();
+  var head = document.createElement("div");
+  head.className = "app-hourly-detail-head";
+  head.textContent = p.label + " — " + p.temp + "°F";
+  var body = document.createElement("div");
+  body.textContent =
+    "Feels like " + val(p.feels, "°") +
+    " · Humidity " + val(p.humidity, "%") +
+    " · Wind gusts " + val(p.gusts, " MPH") +
+    " · Dew point " + val(p.dew, "°") +
+    " · Rain " + val(p.rain, "%");
+  detail.append(head, body);
+
+  var wrap = document.getElementById("appHourlySvg");
+  if (wrap) {
+    wrap.querySelectorAll("circle[data-thor-dot]").forEach(function (c) {
+      var on = parseInt(c.getAttribute("data-thor-dot"), 10) === i;
+      c.setAttribute("fill", on ? "#ffd76a" : "#0d1a2e");
+    });
+  }
+};
+
+// One delegated tap listener for every chart point (hit circles carry
+// data-thor-hour; the visible dots let the tap fall through to them).
+(function () {
+  var svgWrap = document.getElementById("appHourlySvg");
+  if (!svgWrap) return;
+  svgWrap.addEventListener("click", function (event) {
+    var t = event.target;
+    var idx = t && t.getAttribute ? t.getAttribute("data-thor-hour") : null;
+    if (idx !== null && idx !== undefined) {
+      window.thorSelectHour(parseInt(idx, 10));
+    }
+  });
+})();
+
+// 10-DAY EXPANSION: open one day's detail panel, close all the others
+// (across both the 10 DAY tab rows and the NOW next-days rows); tapping
+// the open day again closes it.
+window.thorToggleDayDetail = function (panel) {
+  if (!panel) return;
+  var wasOpen = panel.style.display === "block";
+  document.querySelectorAll(".app-day-detail, .app-day-detail-panel")
+    .forEach(function (el) { el.style.display = "none"; });
+  panel.style.display = wasOpen ? "none" : "block";
+};
+// END STEP 3 APP PAGES
 </script>
 <script>
 // THOR'S ROAD — ONE SCREEN (APP MODE ONLY)
