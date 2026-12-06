@@ -470,7 +470,7 @@ body.app-mode .search-card h2 {
 /* APP MODE — ONE-SCREEN THOR'S ROAD (Rob's approved preview): when the
    road screen (#roadWatchContent, a fixed full-screen overlay) is open,
    it becomes a single full-height flex column — From/To at the top,
-   Start a Journey + Plan My Route under them, the route map filling
+   the one Start a Journey button under them, the route map filling
    whatever height is left, GPS/Follow controls, the route-weather
    detail capped, and the trip weather collapsed to a slim tappable
    strip. No page scrolling inside the road screen. The overlay is
@@ -508,8 +508,9 @@ body.app-mode #roadWatchVoiceTestButton,
 body.app-mode #roadWatchContent > div:not([id]) { display: none !important; }
 body.app-mode #roadWatchCloseButton { align-self: flex-end; padding: 8px 14px !important; }
 /* Journey planner: compact stacked From / To with full-width buttons.
-   Start a Journey is moved between the To box and Plan My Route by the
-   app-mode script at the end of the page (same node, same handler). */
+   Start a Journey is the ONE road button (there is no separate Plan
+   My Route button anymore); the app-mode script at the end of the
+   page moves it directly under the To box (same node, same handler). */
 body.app-mode #roadWatchJourneyPlanner {
   order: 1;
   display: flex;
@@ -535,13 +536,7 @@ body.app-mode #roadWatchStartJourneyButton {
   background: #c9a227 !important;
   color: #0a1423 !important;
 }
-body.app-mode #roadWatchPlanRouteButton {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 4px 0 0 !important;
-  padding: 10px !important;
-}
-/* Navigate buttons: big, right under Plan My Route once a route exists —
+/* Navigate buttons: big, right under Start a Journey once a route exists —
    this is Rob's turn-by-turn path, so it must never be buried. */
 body.app-mode #roadWatchNavButtons button {
   width: 100% !important;
@@ -1005,7 +1000,7 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
 >
   🏍️ Start a Journey
 </button>
-<p style="text-align:center;font-size:13px;color:#8fd3ff;margin:0 10px 6px;">One tap: turns on GPS, keeps your screen awake, and takes you straight to entering your destination.</p>
+<p style="text-align:center;font-size:13px;color:#8fd3ff;margin:0 10px 6px;">One tap: turns on GPS, keeps your screen awake, and plans your trip — route, weather, and all.</p>
 <!-- END THOR'S ROAD WATCH - START A JOURNEY -->
     <!-- THOR'S ROAD WATCH - JOURNEY PLANNER -->
 <div id="roadWatchJourneyPlanner" style="text-align:center;margin:20px 0;">
@@ -1029,13 +1024,8 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
     style="width:90%;max-width:300px;padding:12px;border-radius:8px;"
   >
   <div id="roadWatchDestinationSuggestions" class="rw-suggest" role="listbox" aria-label="Destination suggestions"></div>
-<button
-  type="button"
-  id="roadWatchPlanRouteButton"
-  style="display:block;width:280px;max-width:100%;margin:15px auto;padding:12px;border-radius:8px;cursor:pointer;"
->
-  ⚡ Plan My Route
-</button>
+  <!-- ONE BUTTON: Start a Journey (above) does the planning too —
+       there is no separate Plan My Route button anymore. -->
   <!-- THOR'S ROAD WATCH - NAVIGATE WITH GOOGLE MAPS / WAZE -->
   <div id="roadWatchNavButtons" style="display:none;">
     <button
@@ -2877,7 +2867,6 @@ let roadWatchTrackingId = null;
 
 const gpsButton = document.getElementById("roadWatchGpsButton");
 const gpsStatus = document.getElementById("roadWatchStatus");
-const planRouteButton = document.getElementById("roadWatchPlanRouteButton");
 const destinationInput = document.getElementById("roadWatchDestination");
 const originInput = document.getElementById("roadWatchOrigin");
   // THOR'S ROAD WATCH - FOLLOW ME CONTROL
@@ -3251,14 +3240,21 @@ function roadWatchWaitForGpsFix(timeoutMs) {
   });
 }
 // END THOR'S ROAD WATCH - PLAN STATUS
-// THOR'S ROAD WATCH - JOURNEY PLANNER BUTTON
-if (planRouteButton && destinationInput) {
-  planRouteButton.addEventListener("click", async function() {
-   try {
+// THOR'S ROAD WATCH - JOURNEY PLANNER (ONE BUTTON)
+// There is no separate Plan My Route button anymore: Start a
+// Journey is the only button, and it calls this function to do the
+// planning (suggestion taps reach it through the Start button too).
+// With no destination it asks for the place and focuses the To box —
+// the one case where the keyboard coming up is correct.
+window.roadWatchPlanRoute = async function() {
+  if (!destinationInput) return;
+  try {
     const destination = destinationInput.value.trim();
 
     if (!destination) {
-      roadWatchSetStatus("Type where you are going in the To box first.");
+      roadWatchSetStatus("Where are you going? Type the place, or tap one from the list.");
+      destinationInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(function() { destinationInput.focus(); }, 400);
       return;
     }
 
@@ -3547,12 +3543,11 @@ showRoadWatchTripWeather(
 );
 // END TRIP WEATHER CARD
     roadWatchSetStatus("✅ Trip planned to " + destinationLabel + " — your route and its weather are on the map.");
-   } catch (planError) {
-     console.error("Road Watch plan error:", planError);
-     roadWatchSetStatus("Something went wrong planning your trip — check your connection and try again.");
-   }
-  });
-}
+  } catch (planError) {
+    console.error("Road Watch plan error:", planError);
+    roadWatchSetStatus("Something went wrong planning your trip — check your connection and try again.");
+  }
+};
   // THOR'S ROAD WATCH - KEEP THE MAP FITTED TO THE REAL SCREEN
   // Opening/closing the keyboard (or rotating the phone) changes the
   // real viewport; Leaflet only learns about it if we tell it.
@@ -3659,8 +3654,36 @@ document.getElementById("roadWatchWazeNavButton").addEventListener("click", func
   );
 });
 
-// THOR'S ROAD WATCH: one-tap journey setup
+// THOR'S ROAD WATCH: ONE BUTTON — Start a Journey does it all.
+// It used to only set up (GPS + wake lock) and then focus the To
+// box, leaving the planning itself to a second button (Plan My
+// Route) — two half-job buttons, and the keyboard popped back up
+// when Start was tapped even with a destination already typed.
+// Now: no destination yet → the plan function asks for the place
+// and focuses the To box (keyboard up is correct there). With a
+// destination in hand → keyboard DOWN first, then wake lock + GPS
+// on, then the route plans — all from this one tap.
 document.getElementById("roadWatchStartJourneyButton").addEventListener("click", function () {
+  var journeyDestination = document.getElementById("roadWatchDestination");
+  var destination = journeyDestination ? journeyDestination.value.trim() : "";
+
+  if (!destination) {
+    // Nowhere to go yet: ask for the place. The status words and
+    // the focus live in the plan function, which owns the status line.
+    if (typeof window.roadWatchPlanRoute === "function") {
+      window.roadWatchPlanRoute();
+    }
+    return;
+  }
+
+  // Keyboard DOWN — the traveler is done typing.
+  var journeyOrigin = document.getElementById("roadWatchOrigin");
+  if (journeyOrigin) journeyOrigin.blur();
+  if (journeyDestination) journeyDestination.blur();
+  if (document.activeElement && document.activeElement.blur) {
+    document.activeElement.blur();
+  }
+
   if (navigator.wakeLock) {
     navigator.wakeLock.request("screen").catch(function () {});
   }
@@ -3668,13 +3691,11 @@ document.getElementById("roadWatchStartJourneyButton").addEventListener("click",
   if (gpsButton && gpsButton.textContent.includes("Start")) {
     gpsButton.click();
   }
-  var journeyDestination = document.getElementById("roadWatchDestination");
-  if (journeyDestination) {
-    journeyDestination.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(function () { journeyDestination.focus(); }, 400);
+  if (typeof window.roadWatchPlanRoute === "function") {
+    window.roadWatchPlanRoute();
   }
   if (typeof window.roadWatchSpeak === "function") {
-    window.roadWatchSpeak("Journey mode on. Enter your destination, traveler, and I will watch the skies along your road.");
+    window.roadWatchSpeak("Journey mode on, traveler. I will watch the skies along your road.");
   }
 });
 
@@ -3858,16 +3879,19 @@ window.showThorTab("now");
   if (!content) return;
 
   // Put Start a Journey where the one-screen design wants it: directly
-  // under the To box, above Plan My Route. Its helper note is hidden
-  // here (it still shows on the website).
+  // under the To box. It is the ONE road button now (the separate Plan
+  // My Route button is gone), so it takes the spot that button used to
+  // hold — inside the planner, right after the To suggestions and
+  // before the Navigate buttons. Its helper note is hidden here (it
+  // still shows on the website).
   var startBtn = document.getElementById("roadWatchStartJourneyButton");
-  var planBtn = document.getElementById("roadWatchPlanRouteButton");
-  if (startBtn && planBtn && planBtn.parentNode) {
+  var navBtns = document.getElementById("roadWatchNavButtons");
+  if (startBtn && navBtns && navBtns.parentNode) {
     var note = startBtn.nextElementSibling;
     if (note && note.tagName === "P") {
       note.style.display = "none";
     }
-    planBtn.parentNode.insertBefore(startBtn, planBtn);
+    navBtns.parentNode.insertBefore(startBtn, navBtns);
   }
 
   // While the road screen is open, mirror that into a class so the
@@ -4006,7 +4030,8 @@ window.showThorTab("now");
 // places appear in a tappable list (Nominatim, the same geocoder the
 // plan flow uses). Tapping one fills the box AND stores the place's
 // coordinates, so planning uses them directly. Tapping a To
-// suggestion starts the trip right away via the Plan button.
+// suggestion starts the trip right away via the one Start a Journey
+// button — the combined journey action.
 (function () {
   function setupSuggest(inputId, listId, pickKey, autoPlan) {
     var input = document.getElementById(inputId);
@@ -4076,8 +4101,11 @@ window.showThorTab("now");
               };
               hide();
               if (autoPlan) {
-                var planBtn = document.getElementById("roadWatchPlanRouteButton");
-                if (planBtn) planBtn.click();
+                // One button now: tapping Start a Journey runs the
+                // whole combined action — keyboard down, wake lock +
+                // GPS on, and the route planned via the tapped pick.
+                var startBtn = document.getElementById("roadWatchStartJourneyButton");
+                if (startBtn) startBtn.click();
               }
             });
             list.appendChild(btn);
