@@ -312,11 +312,115 @@ input {
   .thor-scene-media { transition: none; }
   .thor-widget-body, .thor-widget-chevron { transition: none; }
 }
+
+/* APP MODE — the Android app loads with ?app=1 and gets a slim header
+   plus a WeatherBug-style next-days list. Every app-mode element is
+   display:none by default, so the website renders exactly as before. */
+.app-header {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  z-index: 700;
+  background: #0d1a2e;
+  border-bottom: 2px solid #c9a227;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+body.app-mode .app-header { display: flex; }
+body.app-mode { padding-top: 48px; }
+body.app-mode .thor-tabbar { top: 48px; }
+#appHeaderLocation {
+  color: #ffd76a;
+  font-size: 16px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-header-badge {
+  color: #ff8a7a;
+  border: 1.5px solid #ff6b5e;
+  border-radius: 8px;
+  padding: 1px 8px;
+  font-size: 15px;
+  font-weight: bold;
+  flex: 0 0 auto;
+  margin-left: 10px;
+}
+#appNextDays { display: none; }
+body.app-mode #appNextDays { display: block; }
+.app-next-days {
+  margin-top: 14px;
+  background: #0a1423;
+  border: 1px solid #c9a227;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 215, 106, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.app-next-days-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #0d1a2e;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 15px;
+  border-bottom: 1px solid #22334d;
+}
+.app-next-days-chev { color: #ffd76a; }
+.app-day-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #22334d;
+  color: #ffffff;
+  font-size: 15px;
+}
+.app-day-row:last-child { border-bottom: none; }
+.app-day-name { width: 42px; font-weight: bold; flex: 0 0 auto; }
+.app-day-glyph { font-size: 20px; flex: 0 0 auto; }
+.app-day-temps { font-weight: bold; white-space: nowrap; }
+/* Condition glyphs on the 10 DAY tab rows: app mode only */
+.app-only-glyph { display: none; }
+body.app-mode .app-only-glyph { display: inline; }
+/* Compact search card in app mode (still fully functional) */
+body.app-mode .search-card {
+  margin-top: 12px !important;
+  padding: 10px 12px;
+}
+body.app-mode .search-card h2 {
+  font-size: 18px;
+  margin: 4px 0 6px;
+}
 </style>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 
 <body>
+<script>
+// APP MODE: the Android app loads this page with ?app=1. Remember the
+// flag for the session so in-page reloads keep the app look, and tag
+// the body so the app-only CSS wakes up. The plain website (no flag)
+// never gets the class and renders exactly as before.
+(function () {
+  try {
+    if (new URLSearchParams(window.location.search).get("app") === "1") {
+      sessionStorage.setItem("thorAppMode", "1");
+    }
+    if (sessionStorage.getItem("thorAppMode") === "1") {
+      document.body.classList.add("app-mode");
+    }
+  } catch (e) { /* storage unavailable: stay in website mode */ }
+})();
+</script>
   <!-- ODIN THE ALL-FATHER WARNING OVERLAY -->
   <!-- FREYR RAIN ANIMATION -->
 <div id="freyrRainOverlay"
@@ -372,6 +476,13 @@ input {
 <header style="width:100%;box-sizing:border-box;text-align:center;">
 
 </header>
+
+<!-- APP MODE: slim fixed header (app only, hidden on the website) -->
+<div id="appHeader" class="app-header" role="banner">
+  <span id="appHeaderLocation">⚡ Thor's Weather</span>
+  <span id="appHeaderAlerts" class="app-header-badge" style="display:none;">⚠ 0</span>
+</div>
+<!-- END APP MODE HEADER -->
 
 <main>
 <!-- THOR TABS: WeatherBug-style tab bar -->
@@ -469,6 +580,15 @@ input {
       </div>
     </div>
     <!-- END THOR WIDGET: CURRENT CONDITIONS -->
+    <!-- APP MODE: NEXT DAYS LIST (WeatherBug-style, app only) -->
+    <div id="appNextDays" class="app-next-days">
+      <div class="app-next-days-head">
+        <span id="appNextDaysRange">Next 10 Days</span>
+        <span class="app-next-days-chev">▾</span>
+      </div>
+      <div id="appNextDaysRows"></div>
+    </div>
+    <!-- END APP MODE: NEXT DAYS LIST -->
   </div>
 <!-- HOURLY FORECAST (THOR TABS) -->
 <div class="card" data-thor-tab="hourly" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
@@ -818,9 +938,27 @@ const descriptions = {
   96: "Thunderstorm with hail",
   99: "Thunderstorm with heavy hail"
 };
+// THOR GLYPHS: Open-Meteo weather_code → condition glyph (app mode)
+const thorGlyphs = {
+  0: "☀️", 1: "🌤️", 2: "⛅", 3: "🌥️",
+  45: "🌫️", 48: "🌫️",
+  51: "🌦️", 53: "🌦️", 55: "🌦️", 61: "🌦️", 80: "🌦️",
+  63: "🌧️", 65: "🌧️", 66: "🌧️", 67: "🌧️", 81: "🌧️", 82: "🌧️",
+  71: "❄️", 73: "❄️", 75: "❄️", 77: "❄️", 85: "❄️", 86: "❄️",
+  95: "⛈️", 96: "⛈️", 99: "⛈️"
+};
+function thorGlyph(code) {
+  return thorGlyphs[Number(code)] || "🌡️";
+}
+// END THOR GLYPHS
 let lightningMap;
 async function getWeather(autoLoad = false, gpsPlace = null) {
   autoLoad = autoLoad === true;
+  // A place the user picked by hand this session beats the auto-load:
+  // a late GPS answer must never override their search.
+  if (!autoLoad && !gpsPlace) {
+    window.thorManualLoad = true;
+  }
   const city = $("city").value.trim();
 
    if (!city && !gpsPlace) {
@@ -936,6 +1074,13 @@ $("alertBanner").style.display = "none";
     $("location").textContent =
       (place.name || "📍 My Current Location") +
       (place.admin1 ? ", " + place.admin1 : "");
+    // APP MODE: the slim header carries the loaded place ("⚡ Town, ST")
+    var appHeaderLocation = document.getElementById("appHeaderLocation");
+    if (appHeaderLocation) {
+      var appHeaderName = (place.name || "My Current Location").replace(/^📍\s*/, "");
+      appHeaderLocation.textContent =
+        "⚡ " + appHeaderName + (place.admin1 ? ", " + place.admin1 : "");
+    }
        
     // Check NOAA lightning density near the selected location
 window.checkNearbyLightning = async function(lat, lon) {
@@ -1120,6 +1265,12 @@ forecast.replaceChildren();
 
 const days = data.daily;
 
+// APP MODE: the next-days list is filled by this same render pass
+const appNextDaysRows = document.getElementById("appNextDaysRows");
+if (appNextDaysRows) {
+  appNextDaysRows.replaceChildren();
+}
+
 for (let i = 0; i < days.time.length; i++) {
   const date = new Date(days.time[i] + "T12:00:00");
   const day = date.toLocaleDateString("en-US", {
@@ -1142,8 +1293,47 @@ item.style.borderRadius = "10px";
 item.style.padding = "12px";
 item.style.marginBottom = "10px";
 item.style.display = "block";
-  item.textContent = `${day}: ${condition} | High ${high}°F | Low ${low}°F | Rain ${rain}%`;
+  const glyphSpan = document.createElement("span");
+  glyphSpan.className = "app-only-glyph";
+  glyphSpan.textContent = thorGlyph(days.weather_code[i]) + " ";
+  item.appendChild(glyphSpan);
+  item.appendChild(document.createTextNode(`${day}: ${condition} | High ${high}°F | Low ${low}°F | Rain ${rain}%`));
   forecast.appendChild(item);
+
+  // APP MODE: one clean row per day for the next-days list
+  if (appNextDaysRows) {
+    const appRow = document.createElement("div");
+    appRow.className = "app-day-row";
+
+    const appDayName = document.createElement("span");
+    appDayName.className = "app-day-name";
+    appDayName.textContent = date.toLocaleDateString("en-US", { weekday: "short" });
+
+    const appDayGlyph = document.createElement("span");
+    appDayGlyph.className = "app-day-glyph";
+    appDayGlyph.textContent = thorGlyph(days.weather_code[i]);
+
+    const appDayTemps = document.createElement("span");
+    appDayTemps.className = "app-day-temps";
+    appDayTemps.textContent = high + "° | " + low + "°";
+
+    const appDayCond = document.createElement("span");
+    appDayCond.textContent = condition;
+
+    appRow.append(appDayName, appDayGlyph, appDayTemps, appDayCond);
+    appNextDaysRows.appendChild(appRow);
+  }
+}
+// APP MODE: date-range heading for the next-days list (e.g. "December 06 - December 15")
+const appNextDaysRange = document.getElementById("appNextDaysRange");
+if (appNextDaysRange && days.time.length) {
+  const rangeFmt = { month: "long", day: "2-digit" };
+  const rangeFirst = new Date(days.time[0] + "T12:00:00");
+  const rangeLast = new Date(days.time[days.time.length - 1] + "T12:00:00");
+  appNextDaysRange.textContent =
+    rangeFirst.toLocaleDateString("en-US", rangeFmt) +
+    " - " +
+    rangeLast.toLocaleDateString("en-US", rangeFmt);
 }
 // HOURLY FORECAST (THOR TABS) — next 24 hours from the current hour
 const hourlyEl = $("hourly");
@@ -1252,6 +1442,16 @@ if (odinWarnings.length > 0) {
 }
      
 $("alertBanner").style.display = features.length ? "block" : "none"; $("alertBanner").textContent = features.length ? "⚠️ WEATHER ALERT: " + (features[0].properties.event || "Active weather alert") : "";
+      // APP MODE: slim header badge shows the active alert count (hidden at 0)
+      var appHeaderAlerts = document.getElementById("appHeaderAlerts");
+      if (appHeaderAlerts) {
+        if (features.length) {
+          appHeaderAlerts.textContent = "⚠ " + features.length;
+          appHeaderAlerts.style.display = "inline-block";
+        } else {
+          appHeaderAlerts.style.display = "none";
+        }
+      }
       $("alerts").replaceChildren();
 
       if (!features.length) {
@@ -1277,6 +1477,10 @@ $("alertBanner").style.display = features.length ? "block" : "none"; $("alertBan
     } catch {
       $("alerts").textContent =
         "Alerts unavailable. Check https://weather.gov";
+      var appHeaderAlertsErr = document.getElementById("appHeaderAlerts");
+      if (appHeaderAlertsErr) {
+        appHeaderAlertsErr.style.display = "none";
+      }
     }
 
     $("status").textContent = "Weather lookup complete.";
@@ -1329,11 +1533,79 @@ function loadHomeWeatherOnVisit() {
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", loadHomeWeatherOnVisit);
+  document.addEventListener("DOMContentLoaded", thorAutoLoadOnOpen);
 } else {
-  loadHomeWeatherOnVisit();
+  thorAutoLoadOnOpen();
 }
 // END ASGARD AUTOMATIC HOME WEATHER LOADING
+// ASGARD AUTO-LOAD ON OPEN: the weather for your area, no typing needed.
+// Priority: saved Home first, else the phone's GPS. Runs once per page
+// load. The #road-watch deep link is exempt — Road Watch behavior wins.
+// If GPS is denied or unavailable, the "enter a location" prompt stays
+// exactly as it is: no errors, no alerts.
+function thorAutoLoadOnOpen() {
+  if (window.location.hash === "#road-watch") return;
+
+  if (getHomeWeatherLocation()) {
+    loadHomeWeatherOnVisit();
+    return;
+  }
+
+  if (!navigator.geolocation) return;
+
+  navigator.geolocation.getCurrentPosition(
+    async function (position) {
+      // The user already picked a place by hand — never override it.
+      if (window.thorManualLoad) return;
+
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      let gpsPlace = {
+        latitude: lat,
+        longitude: lon,
+        name: "📍 My Current Location"
+      };
+
+      // Reverse-name the town with Nominatim — the same geocoding
+      // service Thor's Road Watch already uses for its From/To boxes.
+      try {
+        const revResponse = await fetch(
+          "https://nominatim.openstreetmap.org/reverse?format=json&lat=" +
+          encodeURIComponent(lat) +
+          "&lon=" + encodeURIComponent(lon) +
+          "&zoom=10&addressdetails=1"
+        );
+
+        if (revResponse.ok) {
+          const rev = await revResponse.json();
+          const addr = rev.address || {};
+          const town =
+            addr.city || addr.town || addr.village ||
+            addr.hamlet || addr.county || "";
+
+          if (town) {
+            gpsPlace = {
+              latitude: lat,
+              longitude: lon,
+              name: town,
+              admin1: addr.state || ""
+            };
+          }
+        }
+      } catch (revError) {
+        // Naming is a nicety — the weather still loads for the GPS point.
+      }
+
+      if (window.thorManualLoad) return;
+      getWeather(true, gpsPlace);
+    },
+    function () {
+      // GPS denied, unavailable, or timed out: leave the prompt as-is.
+    },
+    { timeout: 8000, maximumAge: 600000 }
+  );
+}
+// END ASGARD AUTO-LOAD ON OPEN
 $("search").addEventListener("click", () => getWeather(false));
 // FOLLOW MY WEATHER - GPS BUTTON CONTROL
 const followMyWeatherButton = document.getElementById("followMyWeatherButton");
