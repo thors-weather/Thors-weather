@@ -590,21 +590,6 @@ body.app-mode .search-card h2 {
     Always follow official National Weather Service alerts and local emergency instructions.
   </p>
 </details>
-    <button
-  type="button"
-  id="lightningPanelButton"
-  onclick="document.getElementById('lightningPanel').classList.toggle('open')"
-  style="display:block; width:280px; max-width:100%; margin:10px auto; padding:12px; background:#243b55; color:white; border:none; border-radius:8px; cursor:pointer;"
->
-  ⚡ My Lightning Locations
-      </button>
-<button
-  type="button"
-  onclick="openLightningFullscreen()"
-  style="display:block; width:280px; max-width:100%; margin:10px auto; padding:12px; box-sizing:border-box; background:#2189ed; color:white; border:none; border-radius:8px; font-weight:bold; text-align:center; cursor:pointer;"
->
-  ⚡ Open Live Lightning Map
-</button>
 <p id="status" style="text-align:center; width:100%; margin:15px auto;">Enter a location to begin.</p>
   </div>
 
@@ -688,21 +673,11 @@ body.app-mode .search-card h2 {
    </div>
   </div>
 <div class="card" data-thor-tab="maps" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
- <div>
-  <summary><h2 style="display:inline;">⚡ Live Lightning Tracker</h2></summary>
-   <div id="lightningFullscreen" style="display:none;position:fixed;inset:0;z-index:10000;background:#101820;">
-  <button type="button" onclick="closeLightningFullscreen()" style="position:absolute;top:15px;left:15px;z-index:10001;width:auto;padding:12px 18px;background:#243b55;color:white;border:none;border-radius:8px;cursor:pointer;">
-    ← Back to Weather
-  </button>
-  <div id="lightningMap" style="width:100%;height:100%;min-height:400px;"></div>
-     </div>
-  <p>View lightning strikes and thunderstorms on a live map.</p>
- 
-  <p>Lightning alerts for your selected location: Coming soon.</p>
-<div>
+  <h2 style="text-align:center;">⚡ Weather Map — Lightning Live</h2>
+  <p style="text-align:center;">Lightning strikes show right on this map, live from NOAA. The map follows the place you search, and the radar is just below.</p>
+  <div id="lightningMap" style="width:100%;height:420px;min-height:400px;border-radius:12px;"></div>
   <!-- Hidden input needed for the working quick-save button -->
   <input id="lightningLocation" type="hidden">
-
 
 <div id="lightningPanel" onclick="if(event.target === this) this.classList.remove('open')">
   <button
@@ -717,8 +692,6 @@ body.app-mode .search-card h2 {
 
   <div id="savedLightningLocations"></div>
 </div>
-  </div>
-
 </div>
  <div id="premiumComingSoon" data-thor-tab="now" style="max-width:600px; margin:20px auto; padding:18px; background:rgba(10,20,35,0.85); border:1px solid #8fd3ff; border-radius:12px; color:white; text-align:center;">
   <h3 style="margin-top:0;">⚡ Weather Wielders of Asgard Premium</h3>
