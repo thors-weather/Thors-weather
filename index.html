@@ -55,8 +55,9 @@ main {
   border: 1px solid rgba(143, 211, 255, 0.25);
   padding: 18px;
   margin: 18px 0;
-  border-radius: 12px;
+  border-radius: 14px;
   box-sizing: border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 215, 106, 0.28), 0 10px 26px rgba(0, 0, 0, 0.45);
 }
   
 
@@ -72,8 +73,9 @@ input, button {
 margin-top: 180px;
   background: rgba(10, 20, 35, 0.92);
   border: 1px solid rgba(201, 162, 39, 0.55);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 215, 106, 0.4), 0 10px 26px rgba(0, 0, 0, 0.45);
 }
 button {
   background: rgba(29, 43, 64, 0.95);
@@ -183,11 +185,12 @@ input {
 .thor-widget {
   background: rgba(10,20,35,0.85);
   border: 2px solid #c9a227;
-  border-radius: 12px;
+  border-radius: 14px;
   margin: 12px auto;
   max-width: 600px;
   overflow: hidden;
   text-align: left;
+  box-shadow: inset 0 1px 0 rgba(255, 215, 106, 0.5), 0 10px 26px rgba(0, 0, 0, 0.5);
 }
 .thor-widget-head {
   display: flex;
@@ -240,6 +243,7 @@ input {
   top: 0;
   z-index: 600;
   box-sizing: border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 215, 106, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 .thor-tabbtn {
   flex: 1 0 auto;
@@ -262,6 +266,52 @@ input {
 
 /* Norse restyle: gold section headings inside cards */
 .card h2 { color: #ffd76a; letter-spacing: 0.3px; }
+
+/* THOR SCENE — living sky hero that matches the current weather.
+   Art sits behind a dark navy shade so text always stays crisp. */
+.thor-scene {
+  position: relative;
+  height: 210px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 215, 106, 0.4), 0 8px 22px rgba(0, 0, 0, 0.5);
+  background: #0a1423;
+  margin-bottom: 14px;
+}
+.thor-scene-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+.thor-scene-media.active { opacity: 1; }
+.thor-scene-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 22, 0.38) 0%, rgba(6, 12, 22, 0.55) 55%, rgba(6, 12, 22, 0.78) 100%);
+  pointer-events: none;
+}
+.thor-scene-caption {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  color: #ffd76a;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .thor-scene-media { transition: none; }
+  .thor-widget-body, .thor-widget-chevron { transition: none; }
+}
 </style>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -379,6 +429,14 @@ input {
   </div>
 
   <div class="card" data-thor-tab="now" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
+    <!-- THOR SCENE: living sky that matches the current weather -->
+    <div class="thor-scene" id="thorScene" aria-hidden="true">
+      <img id="thorSceneImg" class="thor-scene-media active" src="yggdrasil-asgard-background.png" alt="">
+      <video id="thorSceneVideo" class="thor-scene-media" muted loop playsinline preload="metadata"></video>
+      <div class="thor-scene-shade"></div>
+      <div class="thor-scene-caption" id="thorSceneCaption">Asgard — Realm of the Gods</div>
+    </div>
+    <!-- END THOR SCENE -->
     <!-- FOLLOW MY WEATHER - GPS BUTTON -->
 <button
   type="button"
@@ -490,7 +548,7 @@ input {
 </div>
   <!-- THOR'S ROAD WATCH - GPS MAP -->
 <section id="thorsRoadWatch" class="card" data-thor-tab="roadwatch"
-  style="background:rgba(10,20,35,0.75);border:1px solid #8fd3ff;">
+  style="background:linear-gradient(rgba(6,12,22,0.82), rgba(6,12,22,0.90)), url('thors-road-watch-chariot.png') center 20% / cover no-repeat #0a1423;border:1px solid #8fd3ff;">
 
   <h2 style="text-align:center;">⚡ Thor's Road Watch</h2>
   <!-- THOR'S CHARIOT TOGGLE BUTTON -->
@@ -589,8 +647,17 @@ input {
     <!-- THOR'S ROAD WATCH - JOURNEY PLANNER -->
 <div id="roadWatchJourneyPlanner" style="text-align:center;margin:20px 0;">
   <h3>🛡️ Plan My Journey</h3>
-  <p>Enter your destination city or ZIP code.</p>
+  <p>Enter where you are starting from, and where you are going.</p>
 
+  <label for="roadWatchOrigin" style="display:block;margin:10px 0 6px;color:#ffd76a;font-weight:bold;">From</label>
+  <input
+    type="text"
+    id="roadWatchOrigin"
+    placeholder="📍 Your location (GPS)"
+    style="width:90%;max-width:300px;padding:12px;border-radius:8px;"
+  >
+
+  <label for="roadWatchDestination" style="display:block;margin:14px 0 6px;color:#ffd76a;font-weight:bold;">To</label>
   <input
     type="text"
     id="roadWatchDestination"
@@ -639,6 +706,29 @@ input {
   </div>
 </div>
 <!-- END THOR'S ROAD WATCH - ROUTE WEATHER DISPLAY -->
+    <!-- THOR'S ROAD WATCH - TRIP WEATHER CARD -->
+<div
+  id="roadWatchTripWeather"
+  role="status"
+  aria-live="polite"
+  style="display:none;margin:18px auto;padding:16px;max-width:600px;background:rgba(10,30,55,0.92);border:2px solid #d9b65f;border-radius:12px;color:white;text-align:left;"
+>
+  <h3 style="color:#ffd76a;text-align:center;margin-top:0;">
+    ⚡ TRIP WEATHER
+  </h3>
+
+  <div id="roadWatchTripAlerts" style="display:none;color:#ff6b6b;font-weight:bold;margin-bottom:10px;white-space:pre-line;"></div>
+
+  <h4 style="color:#ffd76a;margin:10px 0 4px;">📍 At Your Start</h4>
+  <div id="roadWatchTripStart">—</div>
+
+  <h4 style="color:#ffd76a;margin:14px 0 4px;">🛣️ On The Way</h4>
+  <div id="roadWatchTripEnRoute">—</div>
+
+  <h4 style="color:#ffd76a;margin:14px 0 4px;">🏁 At Your Destination</h4>
+  <div id="roadWatchTripDestination">—</div>
+</div>
+<!-- END THOR'S ROAD WATCH - TRIP WEATHER CARD -->
     <!-- THOR'S ROAD WATCH - RAIN ALERT SETTINGS -->
 <div style="max-width:600px;margin:15px auto;padding:15px;
 background:rgba(10,30,55,0.92);border:2px solid #d9b65f;
@@ -1011,6 +1101,11 @@ if (
 
     $("conditions").textContent =
       descriptions[c.weather_code] || "Conditions unavailable";
+
+    // THOR SCENE: match the hero sky to the current weather
+    if (typeof window.thorSetScene === "function") {
+      window.thorSetScene(c.weather_code, c.wind_speed_10m);
+    }
 
     $("feelsLike").textContent =
       Math.round(c.apparent_temperature) + "°F";
@@ -2214,6 +2309,7 @@ const gpsButton = document.getElementById("roadWatchGpsButton");
 const gpsStatus = document.getElementById("roadWatchStatus");
 const planRouteButton = document.getElementById("roadWatchPlanRouteButton");
 const destinationInput = document.getElementById("roadWatchDestination");
+const originInput = document.getElementById("roadWatchOrigin");
   // THOR'S ROAD WATCH - FOLLOW ME CONTROL
 const followMeButton = document.getElementById("roadWatchFollowMeButton");
 let roadWatchFollowMe = false;
@@ -2346,6 +2442,174 @@ window.addEventListener("keydown", function(event) {
   }
 });
 // END THOR'S ROAD WATCH - TEMPORARY VOICE TEST
+// THOR'S ROAD WATCH - TRIP WEATHER CARD
+function roadWatchConditionText(code) {
+  try {
+    if (typeof descriptions !== "undefined" && descriptions[code]) {
+      return descriptions[code];
+    }
+  } catch (error) {
+    // Fall through to the generic label.
+  }
+  return "Conditions unavailable";
+}
+
+async function getRoadWatchPointWeather(lat, lon) {
+  const params = new URLSearchParams({
+    latitude: lat,
+    longitude: lon,
+    current: "temperature_2m,weather_code,wind_speed_10m",
+    daily:
+      "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+    temperature_unit: "fahrenheit",
+    wind_speed_unit: "mph",
+    timezone: "auto",
+    forecast_days: 1
+  });
+
+  const response = await fetch(
+    "https://api.open-meteo.com/v1/forecast?" + params
+  );
+
+  if (!response.ok) {
+    throw new Error("Trip weather unavailable.");
+  }
+
+  return await response.json();
+}
+
+async function getRoadWatchPointAlerts(lat, lon) {
+  try {
+    const response = await fetch(
+      "https://api.weather.gov/alerts/active?point=" + lat + "," + lon,
+      { headers: { Accept: "application/geo+json" } }
+    );
+
+    if (!response.ok) return [];
+
+    const data = await response.json();
+
+    return (data.features || []).map(function(feature) {
+      const props = feature.properties || {};
+      return props.headline || props.event || "Weather alert";
+    });
+  } catch (error) {
+    // Alerts are a bonus layer; never let them break the trip card.
+    return [];
+  }
+}
+
+function roadWatchFormatPointWeather(data) {
+  const c = (data && data.current) || {};
+  const temp =
+    typeof c.temperature_2m === "number"
+      ? Math.round(c.temperature_2m) + "°F"
+      : "—";
+  const wind =
+    typeof c.wind_speed_10m === "number"
+      ? " · " + Math.round(c.wind_speed_10m) + " mph wind"
+      : "";
+  return temp + " · " + roadWatchConditionText(c.weather_code) + wind;
+}
+
+async function showRoadWatchTripWeather(
+  startLat, startLon, startLabel,
+  destLat, destLon, destLabel
+) {
+  const card = document.getElementById("roadWatchTripWeather");
+  if (!card) return;
+
+  const alertsBox = document.getElementById("roadWatchTripAlerts");
+  const startBox = document.getElementById("roadWatchTripStart");
+  const enRouteBox = document.getElementById("roadWatchTripEnRoute");
+  const destBox = document.getElementById("roadWatchTripDestination");
+
+  card.style.display = "block";
+
+  if (alertsBox) {
+    alertsBox.style.display = "none";
+    alertsBox.textContent = "";
+  }
+  if (startBox) {
+    startBox.textContent = "⚡ Thor is checking the weather at your start...";
+  }
+  if (enRouteBox) {
+    enRouteBox.textContent = "⚡ Thor is checking the road ahead...";
+  }
+  if (destBox) {
+    destBox.textContent =
+      "⚡ Thor is checking the weather at your destination...";
+  }
+
+  const settled = await Promise.all([
+    getRoadWatchPointWeather(startLat, startLon).catch(function() {
+      return null;
+    }),
+    getRoadWatchPointWeather(destLat, destLon).catch(function() {
+      return null;
+    }),
+    getRoadWatchPointAlerts(startLat, startLon),
+    getRoadWatchPointAlerts(destLat, destLon)
+  ]);
+
+  const startWeather = settled[0];
+  const destWeather = settled[1];
+  const startAlerts = settled[2];
+  const destAlerts = settled[3];
+
+  // Active NWS alerts for either end of the trip, in red at the top.
+  if (alertsBox) {
+    const lines = [];
+
+    startAlerts.forEach(function(headline) {
+      lines.push("⚠️ START (" + startLabel + "): " + headline);
+    });
+    destAlerts.forEach(function(headline) {
+      lines.push("⚠️ DESTINATION (" + destLabel + "): " + headline);
+    });
+
+    if (lines.length) {
+      alertsBox.textContent = lines.join("\n");
+      alertsBox.style.display = "block";
+    }
+  }
+
+  if (startBox) {
+    startBox.textContent = startWeather
+      ? startLabel + ": " + roadWatchFormatPointWeather(startWeather)
+      : "Weather unavailable at your start.";
+  }
+
+  if (destBox) {
+    if (!destWeather) {
+      destBox.textContent = "Weather unavailable at your destination.";
+    } else {
+      let destText =
+        destLabel + ": " + roadWatchFormatPointWeather(destWeather);
+      const daily = destWeather.daily || {};
+      const hi = Array.isArray(daily.temperature_2m_max)
+        ? daily.temperature_2m_max[0]
+        : null;
+      const lo = Array.isArray(daily.temperature_2m_min)
+        ? daily.temperature_2m_min[0]
+        : null;
+      const rainChance = Array.isArray(daily.precipitation_probability_max)
+        ? daily.precipitation_probability_max[0]
+        : null;
+
+      if (typeof hi === "number" && typeof lo === "number") {
+        destText +=
+          " · Today: Hi " + Math.round(hi) + "° / Lo " + Math.round(lo) + "°";
+      }
+      if (typeof rainChance === "number") {
+        destText += " · Rain chance " + Math.round(rainChance) + "%";
+      }
+
+      destBox.textContent = destText;
+    }
+  }
+}
+// END THOR'S ROAD WATCH - TRIP WEATHER CARD
 // THOR'S ROAD WATCH - JOURNEY PLANNER BUTTON
 if (planRouteButton && destinationInput) {
   planRouteButton.addEventListener("click", async function() {
@@ -2356,11 +2620,52 @@ if (planRouteButton && destinationInput) {
       return;
     }
 
-    if (!window.roadWatchCurrentLocation) {
-      alert("Waiting for your GPS location. Please enable GPS tracking.");
-      return;
+    // THOR'S ROAD WATCH - TRIP START (FROM BOX: LIVE GPS OR A TYPED PLACE)
+    const originText = originInput ? originInput.value.trim() : "";
+    const originIsGps =
+      !originText ||
+      originText.replace("📍", "").trim().toLowerCase() ===
+        "your location (gps)";
+
+    let startLat;
+    let startLon;
+    let startLabel;
+
+    if (originIsGps) {
+      if (!window.roadWatchCurrentLocation) {
+        alert("Waiting for your GPS location. Please enable GPS tracking.");
+        return;
+      }
+
+      startLat = window.roadWatchCurrentLocation.lat;
+      startLon = window.roadWatchCurrentLocation.lon;
+      startLabel = "Your location (GPS)";
+    } else {
+      const originIsZipCode = /^\d{5}$/.test(originText);
+
+      const originSearchUrl = originIsZipCode
+        ? "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&postalcode=" +
+          encodeURIComponent(originText)
+        : "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+          encodeURIComponent(originText);
+
+      const originResponse = await fetch(originSearchUrl);
+      const originResults = await originResponse.json();
+
+      if (!originResults.length) {
+        alert("Thor could not find that starting place. Please check the city or ZIP code, or leave the From box set to your GPS location.");
+        return;
+      }
+
+      startLat = Number(originResults[0].lat);
+      startLon = Number(originResults[0].lon);
+      startLabel = originText;
     }
-    
+
+    window.roadWatchStartLat = startLat;
+    window.roadWatchStartLon = startLon;
+    // END THOR'S ROAD WATCH - TRIP START
+
 // THOR'S ROAD WATCH - ROUTE CALCULATION GOES HERE
   const isUSZipCode = /^\d{5}$/.test(destination);
 
@@ -2377,8 +2682,6 @@ const destinationResults = await destinationResponse.json();
 }   
     const destinationLat = Number(destinationResults[0].lat);
 const destinationLon = Number(destinationResults[0].lon);
-    const startLat = window.roadWatchCurrentLocation.lat;
-const startLon = window.roadWatchCurrentLocation.lon;
     const routeUrl =
   "https://router.project-osrm.org/route/v1/driving/" +
   startLon + "," + startLat + ";" +
@@ -2410,7 +2713,8 @@ async function getRoadWatchRainForecast(lat, lon) {
   const params = new URLSearchParams({
     latitude: lat,
     longitude: lon,
-    hourly: "precipitation_probability,weather_code",
+    hourly: "precipitation_probability,weather_code,wind_speed_10m",
+    wind_speed_unit: "mph",
     timezone: "auto",
     forecast_days: 3
   });
@@ -2453,26 +2757,80 @@ async function checkRoadWatchRouteRain() {
       })
     );
 
-    const messages = forecasts.map(function(forecast, index) {
+    const checkpointChances = forecasts.map(function(forecast) {
       const probabilities =
         forecast.hourly?.precipitation_probability || [];
 
-      const chance = probabilities.length
+      return probabilities.length
         ? Math.max(...probabilities.slice(0, 6).filter(
             value => typeof value === "number"
           ), 0)
         : 0;
+    });
 
+    const checkpointWinds = forecasts.map(function(forecast) {
+      const winds = (forecast.hourly?.wind_speed_10m || [])
+        .slice(0, 6)
+        .filter(value => typeof value === "number");
+
+      return winds.length ? Math.max(...winds) : 0;
+    });
+
+    const messages = checkpointChances.map(function(chance, index) {
       return "Route checkpoint " + (index + 1) +
         ": up to " + chance + "% chance of rain" +
         (chance >= threshold ? " ⚠️" : "");
     });
 
     results.textContent = messages.join(" | ");
+
+    // THOR'S ROAD WATCH - FEED THE TRIP WEATHER CARD (ON THE WAY)
+    const maxChance = Math.max(...checkpointChances, 0);
+    const worstCheckpoint = checkpointChances.indexOf(maxChance);
+    const maxWind = Math.max(...checkpointWinds, 0);
+    const whereWorst = [
+      "about a quarter of the way there",
+      "about halfway there",
+      "about three quarters of the way there"
+    ][worstCheckpoint] || "along the way";
+
+    let enRouteText;
+
+    if (maxChance >= threshold) {
+      enRouteText =
+        "🌧️ Rain is likely along your route — the worst of it is " +
+        whereWorst + ", up to a " + maxChance + "% chance of rain.";
+    } else if (maxChance > 0) {
+      enRouteText =
+        "🌦️ Only a small chance of rain along your route — up to " +
+        maxChance + "% " + whereWorst + ".";
+    } else {
+      enRouteText = "☀️ No rain expected along your route.";
+    }
+
+    if (maxWind >= 25) {
+      enRouteText +=
+        " 💨 Strong wind along the way, up to " +
+        Math.round(maxWind) + " mph — ride careful.";
+    }
+
+    window.roadWatchRouteRainSummary = enRouteText;
+
+    const tripEnRouteBox = document.getElementById("roadWatchTripEnRoute");
+    if (tripEnRouteBox) {
+      tripEnRouteBox.textContent = enRouteText;
+    }
+    // END FEED THE TRIP WEATHER CARD
   } catch (error) {
     console.error("Road Watch rain forecast error:", error);
     results.textContent =
       "Rain forecast unavailable. Please try again.";
+
+    const tripEnRouteBox = document.getElementById("roadWatchTripEnRoute");
+    if (tripEnRouteBox) {
+      tripEnRouteBox.textContent =
+        "Rain check unavailable for the road ahead.";
+    }
   }
 }
 // END THOR'S ROAD WATCH - CHECK RAIN ALONG ROUTE
@@ -2510,6 +2868,12 @@ if (weatherPanel && weatherResults) {
 }
 checkRoadWatchRouteRain();
 // END ROUTE WEATHER PANEL
+    // THOR'S ROAD WATCH - TRIP WEATHER CARD
+showRoadWatchTripWeather(
+  startLat, startLon, startLabel,
+  destinationLat, destinationLon, destination
+);
+// END TRIP WEATHER CARD
   });
 }
 });
@@ -2629,6 +2993,113 @@ document.getElementById("roadWatchStartJourneyButton").addEventListener("click",
   }
 });
 
+// THOR SCENE: living sky that matches the current weather.
+// One scene loads at a time; the video only plays while the NOW tab
+// is on screen, the page is visible, and motion is allowed.
+(function () {
+  var sceneImg = document.getElementById("thorSceneImg");
+  var sceneVideo = document.getElementById("thorSceneVideo");
+  var sceneCaption = document.getElementById("thorSceneCaption");
+  if (!sceneImg || !sceneVideo) return;
+
+  var RAIN = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82];
+  var SNOW = [71, 73, 75, 77, 85, 86];
+  var STORM = [95, 96, 99];
+
+  var currentKey = "clear";
+  var currentKind = "img";
+  var tabVisible = true;
+
+  function reducedMotion() {
+    return !!(
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  function pickScene(code, windMph) {
+    var c = Number(code);
+    var wind = Number(windMph);
+    if (STORM.indexOf(c) !== -1) {
+      return { key: "storm", kind: "img", src: "Storm-clouds.jpg", caption: "Thor — God of Thunder" };
+    }
+    if (RAIN.indexOf(c) !== -1) {
+      return { key: "rain", kind: "video", src: "freyr-rain.mp4", caption: "Freyr — God of Rain" };
+    }
+    if (SNOW.indexOf(c) !== -1) {
+      return { key: "snow", kind: "video", src: "skadi-winter.mp4", caption: "Skaði — Goddess of Winter" };
+    }
+    if (Number.isFinite(wind) && wind >= 25 && [0, 1, 2, 3].indexOf(c) !== -1) {
+      return { key: "wind", kind: "video", src: "njord-wind.mp4", caption: "Njörð — God of Wind and Sea" };
+    }
+    if (c === 1 || c === 2) {
+      return { key: "ravens", kind: "video", src: "ravens.mp4", caption: "Huginn & Muninn — Odin's Ravens" };
+    }
+    if (c === 3) {
+      return { key: "overcast", kind: "video", src: "njord-wind.mp4", caption: "Njörð — God of Wind and Sea" };
+    }
+    if (c === 45 || c === 48) {
+      return { key: "fog", kind: "img", src: "yggdrasil-background.png", caption: "The Mists of Yggdrasil" };
+    }
+    return { key: "clear", kind: "img", src: "yggdrasil-asgard-background.png", caption: "Asgard — Realm of the Gods" };
+  }
+
+  function shouldPlay() {
+    return (
+      currentKind === "video" &&
+      tabVisible &&
+      !document.hidden &&
+      !reducedMotion()
+    );
+  }
+
+  function applyPlayback() {
+    if (currentKind !== "video") return;
+    if (shouldPlay()) {
+      var p = sceneVideo.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } else {
+      // Reduced motion / hidden tab / backgrounded page: the video
+      // rests on its first frame like a poster painting.
+      sceneVideo.pause();
+    }
+  }
+
+  window.thorSetScene = function (code, windMph) {
+    var scene = pickScene(code, windMph);
+    if (scene.key === currentKey) {
+      applyPlayback();
+      return;
+    }
+    currentKey = scene.key;
+    currentKind = scene.kind;
+    if (sceneCaption) sceneCaption.textContent = scene.caption;
+    if (scene.kind === "img") {
+      if (sceneImg.getAttribute("src") !== scene.src) {
+        sceneImg.src = scene.src;
+      }
+      sceneImg.classList.add("active");
+      sceneVideo.classList.remove("active");
+      sceneVideo.pause();
+    } else {
+      if (sceneVideo.getAttribute("src") !== scene.src) {
+        sceneVideo.src = scene.src;
+      }
+      sceneVideo.classList.add("active");
+      sceneImg.classList.remove("active");
+      applyPlayback();
+    }
+  };
+
+  window.thorSceneTabVisibility = function (visible) {
+    tabVisible = !!visible;
+    applyPlayback();
+  };
+
+  document.addEventListener("visibilitychange", applyPlayback);
+})();
+// END THOR SCENE
+
 // THOR TABS: WeatherBug-style tab bar (NOW / HOURLY / 10 DAY / MAPS / ROAD WATCH)
 window.showThorTab = function (name) {
   document.querySelectorAll("[data-thor-tab]").forEach(function (el) {
@@ -2655,6 +3126,10 @@ window.showThorTab = function (name) {
         }
       } catch (e) {}
     }, 150);
+  }
+  // THOR SCENE: pause the living sky when its tab is hidden
+  if (typeof window.thorSceneTabVisibility === "function") {
+    window.thorSceneTabVisibility(name === "now");
   }
 };
 document.querySelectorAll("[data-thor-tab-btn]").forEach(function (btn) {
