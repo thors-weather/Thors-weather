@@ -859,6 +859,7 @@ body.app-mode #roadWatchContent.rw-open > #roadWatchMap {
   box-sizing: border-box;
 }
 .rw-suggest button:last-child { border-bottom: 0; }
+.rw-suggest button.rw-suggest-find { background: rgba(201, 162, 39, 0.14); }
 .rw-suggest button:hover,
 .rw-suggest button:active { background: rgba(201, 162, 39, 0.28); }
 .rw-suggest .rw-suggest-sub {
@@ -3846,6 +3847,7 @@ window.roadWatchPlanRoute = async function() {
       destinationLat = destPick.lat;
       destinationLon = destPick.lon;
       destinationLabel = destPick.label;
+      window.roadWatchDestinationQuery = null;
     } else {
       const isUSZipCode = /^\d{5}$/.test(destination);
 
@@ -3865,6 +3867,21 @@ window.roadWatchPlanRoute = async function() {
 
       destinationLat = Number(destinationResults[0].lat);
       destinationLon = Number(destinationResults[0].lon);
+      // If the best match for typed words is only a town or area —
+      // the classic case is a shop or restaurant name our map book
+      // does not carry — remember the traveler's own words. The
+      // driving-app hand-off then sends the words, not the town
+      // center, so Maps/Waze can find the actual front door. The
+      // "Let Maps find it" suggestion row can also force this.
+      var destResult0 = destinationResults[0];
+      var localityOnly =
+        (destResult0.class === "place" &&
+          ["city", "town", "village", "hamlet", "county", "state", "postcode"].indexOf(destResult0.type) >= 0) ||
+        destResult0.class === "boundary";
+      window.roadWatchDestinationQuery =
+        !isUSZipCode && (localityOnly || window.roadWatchForcedQuery === destination)
+          ? destination
+          : null;
     }
     const routeUrl =
   "https://router.project-osrm.org/route/v1/driving/" +
@@ -4202,6 +4219,19 @@ if (window.location.hash === "#road-watch") {
 // app-mode auto-open (script at the end of the page) fire the exact
 // same navigation.
 window.roadWatchNavUrl = function (app) {
+  // Free-words destination: the traveler typed a shop or restaurant
+  // name that our map book could only pin to its town. Hand the
+  // driving app the traveler's own words instead of the town's
+  // coordinates — Google Maps and Waze know businesses by name.
+  var wordsQuery = window.roadWatchDestinationQuery;
+  if (wordsQuery) {
+    if (app === "waze") {
+      return "https://waze.com/ul?q=" +
+        encodeURIComponent(wordsQuery) + "&navigate=yes";
+    }
+    return "https://www.google.com/maps/dir/?api=1&destination=" +
+      encodeURIComponent(wordsQuery) + "&travelmode=driving";
+  }
   if (window.roadWatchDestinationLat == null) return null;
   if (app === "waze") {
     return "https://waze.com/ul?ll=" +
@@ -5058,6 +5088,10 @@ window.thorToggleDayDetail = function (panel) {
       if (window[pickKey] && window[pickKey].label !== input.value.trim()) {
         window[pickKey] = null;
       }
+      // ...and any earlier "let the driving app find it" tap.
+      if (window.roadWatchForcedQuery && window.roadWatchForcedQuery !== input.value.trim()) {
+        window.roadWatchForcedQuery = null;
+      }
       var q = input.value.trim();
       if (timer) clearTimeout(timer);
       if (q.length < 3 || /^\d{5}$/.test(q)) {
@@ -5074,7 +5108,7 @@ window.thorToggleDayDetail = function (panel) {
           // The traveler may have typed more while we fetched.
           if (input.value.trim() !== q) return;
           list.innerHTML = "";
-          if (!results.length) {
+          if (!results.length && !autoPlan) {
             hide();
             return;
           }
@@ -5109,6 +5143,33 @@ window.thorToggleDayDetail = function (panel) {
             });
             list.appendChild(btn);
           });
+          if (autoPlan) {
+            // The escape hatch for names our map book does not carry
+            // (shops, restaurants): hand the driving app the exact
+            // typed words and let it find the place by name.
+            var savedNavApp = null;
+            try { savedNavApp = localStorage.getItem("thorsNavApp"); } catch (e) {}
+            var findBtn = document.createElement("button");
+            findBtn.type = "button";
+            findBtn.className = "rw-suggest-find";
+            var findMain = document.createElement("span");
+            findMain.textContent =
+              "🔍 Let " + (savedNavApp === "waze" ? "Waze" : "Google Maps") +
+              " find “" + q + "”";
+            findBtn.appendChild(findMain);
+            var findSub = document.createElement("span");
+            findSub.className = "rw-suggest-sub";
+            findSub.textContent = "Shops and restaurants — the driving app knows them by name.";
+            findBtn.appendChild(findSub);
+            findBtn.addEventListener("click", function () {
+              window[pickKey] = null;
+              window.roadWatchForcedQuery = input.value.trim();
+              hide();
+              var startBtn = document.getElementById("roadWatchStartJourneyButton");
+              if (startBtn) startBtn.click();
+            });
+            list.appendChild(findBtn);
+          }
           list.style.display = "block";
         } catch (e) {
           hide();
