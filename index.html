@@ -2786,10 +2786,14 @@ setInterval(function() {
         if (!satFrames.length && showClouds) { showClouds = false; }
         if (!radarFrames.length) { timeEl.textContent = "Radar n/a"; return; }
         if (!radarLayer) {
-          radarLayer = L.tileLayer(tileUrl(radarFrames[0], "radar"), { opacity: 0.75, zIndex: 10, attribution: "Radar: RainViewer" });
+          // RainViewer radar tiles only exist up to zoom 7 — past that
+          // they serve a "Zoom Level Not Supported" tile. maxNativeZoom
+          // makes Leaflet stretch the zoom-7 tiles instead (fix for the
+          // flashing gray boxes Rob saw, 2026-12-08).
+          radarLayer = L.tileLayer(tileUrl(radarFrames[0], "radar"), { opacity: 0.75, zIndex: 10, maxNativeZoom: 7, attribution: "Radar: RainViewer" });
         }
         if (!satLayer && satFrames.length) {
-          satLayer = L.tileLayer(tileUrl(satFrames[0], "sat"), { opacity: 0.5, zIndex: 12 });
+          satLayer = L.tileLayer(tileUrl(satFrames[0], "sat"), { opacity: 0.5, zIndex: 12, maxNativeZoom: 6 });
         }
         slider.max = radarFrames.length - 1;
         frameIdx = Math.max(0, past.length - 1);
