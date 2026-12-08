@@ -1070,6 +1070,29 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
     </div>
     <!-- END APP MODE: NEXT DAYS LIST -->
   </div>
+<!-- MÁNI'S MOON (NOW) — free for everybody. Same moon math for all;
+     the four style buttons only change the words. The style pick is
+     saved on the device (localStorage "thorsMoonStyle"). Moon lines
+     also ride inside the tapped-open day rows (thorDayDetailText).
+     Built 2026-12-08 from a beta tester's request. -->
+<style>
+  .mani-btn { background:#16283f; color:#ffd76a; border:1px solid rgba(201,162,39,0.6); border-radius:8px; padding:8px 10px; margin:3px; cursor:pointer; font-weight:bold; font-size:13px; }
+  .mani-btn.mani-on { background:#ffd76a; color:#16283f; }
+</style>
+<div class="card" id="maniMoonCard" data-thor-tab="now" style="background:rgba(10,20,35,0.92);border:1px solid rgba(201,162,39,0.45);text-align:center;">
+  <h2 style="text-align:center;margin-top:4px;">🌙 Máni's Moon</h2>
+  <div id="maniMoonMain" style="font-size:24px;font-weight:bold;color:#ffffff;">🌙</div>
+  <p id="maniMoonSub" style="color:#dfe9f5;margin:6px 0;">Pick your town and Máni's moon will ride here.</p>
+  <p id="maniMoonTimes" style="color:#ffd76a;margin:4px 0 10px;"></p>
+  <div id="maniMoonStyles">
+    <button type="button" class="mani-btn" data-mani-style="basic">Basic</button>
+    <button type="button" class="mani-btn" data-mani-style="heathen">Heathen</button>
+    <button type="button" class="mani-btn" data-mani-style="neopagan">Neo-Pagan</button>
+    <button type="button" class="mani-btn" data-mani-style="astro">Astrological</button>
+  </div>
+  <p style="color:#9db8d2;font-size:12px;margin:8px 0 2px;">Four ways to read the same moon. Free for everybody.</p>
+</div>
+<!-- END MÁNI'S MOON -->
 <!-- STAY SAFE CARDS (NOW) — static teaching content, same on the
      website and in the app. Tap a danger to open its card; one card
      open at a time, tap again to close. Wording is plain-language
@@ -1919,6 +1942,13 @@ const thorDayDetailText = function (d, idx, hi, lo, rn) {
   if (d.uv_index_max && d.uv_index_max[idx] != null) {
     parts.push("UV " + Math.round(d.uv_index_max[idx]));
   }
+  // MÁNI'S MOON: one moon segment per day, worded in the reader's
+  // chosen style (window.ThorMoon is defined near the end of the file).
+  if (window.ThorMoon && d.time && d.time[idx]) {
+    try {
+      parts.push(window.ThorMoon.daySegment(d.time[idx], place.latitude, place.longitude));
+    } catch (e) {}
+  }
   return parts.join(" · ");
 };
 
@@ -1961,6 +1991,7 @@ item.style.display = "block";
     const dayDetail = document.createElement("div");
     dayDetail.className = "app-day-detail";
     dayDetail.textContent = thorDayDetailText(days, i, high, low, rain);
+    (window.thorDayRegistry = window.thorDayRegistry || []).push({ el: dayDetail, d: days, idx: i, hi: high, lo: low, rn: rain });
     item.appendChild(dayDetail);
     item.addEventListener("click", function () {
       if (typeof window.thorToggleDayDetail === "function") {
@@ -2006,6 +2037,7 @@ item.style.display = "block";
       appDayDetail = document.createElement("div");
       appDayDetail.className = "app-day-detail-panel";
       appDayDetail.textContent = thorDayDetailText(days, i, high, low, rain);
+      (window.thorDayRegistry = window.thorDayRegistry || []).push({ el: appDayDetail, d: days, idx: i, hi: high, lo: low, rn: rain });
       appRow.addEventListener("click", function () {
         if (typeof window.thorToggleDayDetail === "function") {
           window.thorToggleDayDetail(appDayDetail);
@@ -2028,6 +2060,16 @@ if (appNextDaysRange && days.time.length) {
     rangeFirst.toLocaleDateString("en-US", rangeFmt) +
     " - " +
     rangeLast.toLocaleDateString("en-US", rangeFmt);
+}
+// MÁNI'S MOON: let the style buttons re-word every day row at once,
+// and fill the NOW moon card for this place.
+window.thorRefreshDayDetails = function () {
+  (window.thorDayRegistry || []).forEach(function (r) {
+    r.el.textContent = thorDayDetailText(r.d, r.idx, r.hi, r.lo, r.rn);
+  });
+};
+if (window.thorRenderMoonCard) {
+  try { window.thorRenderMoonCard(place.latitude, place.longitude, days.time[0]); } catch (e) {}
 }
 // HOURLY FORECAST (THOR TABS) — next 24 hours from the current hour
 const hourlyEl = $("hourly");
@@ -5188,6 +5230,177 @@ window.thorToggleDayDetail = function (panel) {
 // END THOR'S ROAD WATCH - ADDRESS SUGGESTIONS
 </script>
 
+<script>
+// ===== MÁNI'S MOON (added 2026-12-08) =====
+// Moon phase, light, rise/set and zodiac sign, figured on the device
+// from the date and the town's spot on Earth. No server, no cost.
+// The math is the well-known SunCalc method (Vladimir Agafonkin).
+(function () {
+  var rad = Math.PI / 180, dayMs = 86400000, J1970 = 2440588, J2000 = 2451545;
+  function toJulian(d) { return d.valueOf() / dayMs - 0.5 + J1970; }
+  function toDays(d) { return toJulian(d) - J2000; }
+  function rightAscension(l, b) { return Math.atan2(Math.sin(l) * Math.cos(0.4091) - Math.tan(b) * Math.sin(0.4091), Math.cos(l)); }
+  function declination(l, b) { return Math.asin(Math.sin(b) * Math.cos(0.4091) + Math.cos(b) * Math.sin(0.4091) * Math.sin(l)); }
+  function siderealTime(d, lw) { return rad * (280.16 + 360.9856235 * d) - lw; }
+  function sunCoords(d) {
+    var M = rad * (357.5291 + 0.98560028 * d);
+    var L = M + rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) + rad * 102.9372 + Math.PI;
+    return { dec: declination(L, 0), ra: rightAscension(L, 0) };
+  }
+  function moonCoords(d) {
+    var L = rad * (218.316 + 13.176396 * d),
+        M = rad * (134.963 + 13.064993 * d),
+        F = rad * (93.272 + 13.229350 * d),
+        l = L + rad * 6.289 * Math.sin(M),
+        b = rad * 5.128 * Math.sin(F),
+        dt = 385001 - 20905 * Math.cos(M);
+    return { ra: rightAscension(l, b), dec: declination(l, b), dist: dt, lon: l };
+  }
+  function moonPosition(date, lat, lng) {
+    var lw = rad * -lng, phi = rad * lat, d = toDays(date),
+        c = moonCoords(d), H = siderealTime(d, lw) - c.ra;
+    var h = Math.asin(Math.sin(phi) * Math.sin(c.dec) + Math.cos(phi) * Math.cos(c.dec) * Math.cos(H));
+    return { altitude: h, dist: c.dist };
+  }
+  function illumination(date) {
+    var d = toDays(date), s = sunCoords(d), m = moonCoords(d), sdist = 149598000;
+    var phi = Math.acos(Math.sin(s.dec) * Math.sin(m.dec) + Math.cos(s.dec) * Math.cos(m.dec) * Math.cos(s.ra - m.ra));
+    var inc = Math.atan2(sdist * Math.sin(phi), m.dist - sdist * Math.cos(phi));
+    var angle = Math.atan2(Math.cos(s.dec) * Math.sin(s.ra - m.ra), Math.sin(s.dec) * Math.cos(m.dec) - Math.cos(s.dec) * Math.sin(m.dec) * Math.cos(s.ra - m.ra));
+    return {
+      fraction: (1 + Math.cos(inc)) / 2,
+      phase: 0.5 + 0.5 * inc * (angle < 0 ? -1 : 1) / Math.PI,
+      lonDeg: ((m.lon / rad) % 360 + 360) % 360
+    };
+  }
+  function moonTimes(date, lat, lng) {
+    var t = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    var hc = 0.133 * rad, h0 = moonPosition(t, lat, lng).altitude - hc, rise = null, set = null, ye = 0, x1 = 0, x2 = 0;
+    for (var i = 1; i <= 24; i += 2) {
+      var h1 = moonPosition(new Date(t.getTime() + (i - 1) * 3600000), lat, lng).altitude - hc;
+      var h2 = moonPosition(new Date(t.getTime() + (i + 1) * 3600000), lat, lng).altitude - hc;
+      var a = (h0 + h2) / 2 - h1, b = (h2 - h0) / 2, xe = -b / (2 * a),
+          ye2 = (a * xe + b) * xe + h1, d2 = b * b - 4 * a * h1, roots = 0;
+      x1 = 0; x2 = 0;
+      if (d2 >= 0) {
+        var dx = Math.sqrt(d2) / (Math.abs(a) * 2);
+        x1 = xe - dx; x2 = xe + dx;
+        if (Math.abs(x1) <= 1) roots++;
+        if (Math.abs(x2) <= 1) roots++;
+        if (x1 < -1) x1 = x2;
+      }
+      if (roots === 1) {
+        if (h0 < 0) rise = i + x1; else set = i + x1;
+      } else if (roots === 2) {
+        rise = i + (ye2 < 0 ? x2 : x1);
+        set = i + (ye2 < 0 ? x1 : x2);
+      }
+      if (rise !== null && set !== null) break;
+      h0 = h2;
+    }
+    function at(hours) { return hours === null ? null : new Date(t.getTime() + hours * 3600000); }
+    return { rise: at(rise), set: at(set) };
+  }
+  var PHASES = ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"];
+  var GLYPHS = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+  var FULL_NAMES = ["Wolf Moon", "Snow Moon", "Worm Moon", "Pink Moon", "Flower Moon", "Strawberry Moon", "Buck Moon", "Sturgeon Moon", "Harvest Moon", "Hunter's Moon", "Beaver Moon", "Cold Moon"];
+  var MEANINGS = {
+    "New Moon": "new beginnings — set your intentions",
+    "Waxing Crescent": "building — take the first step",
+    "First Quarter": "push through — act on the plan",
+    "Waxing Gibbous": "almost there — refine and trust",
+    "Full Moon": "peak light — give thanks and let go",
+    "Waning Gibbous": "share what you have learned",
+    "Last Quarter": "let go — clear the clutter",
+    "Waning Crescent": "rest — dream the next round"
+  };
+  var PLAIN = {
+    "New Moon": "The moon is dark tonight. Stars get the stage.",
+    "Waxing Crescent": "A thin moon, growing a little more each night.",
+    "First Quarter": "Half lit and climbing.",
+    "Waxing Gibbous": "Nearly round, nearly there.",
+    "Full Moon": "The whole face is lit tonight.",
+    "Waning Gibbous": "Still bright, easing down now.",
+    "Last Quarter": "Half lit and shrinking.",
+    "Waning Crescent": "A thin old moon in the early morning sky."
+  };
+  var SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+  function info(dateStr, lat, lon) {
+    var date = new Date(dateStr + "T12:00:00");
+    var il = illumination(date);
+    var idx = Math.floor(((il.phase * 8) + 0.5)) % 8;
+    var times = moonTimes(date, lat, lon);
+    return {
+      phase: il.phase, lit: Math.round(il.fraction * 100),
+      name: PHASES[idx], glyph: GLYPHS[idx],
+      waxing: il.phase < 0.5,
+      rise: times.rise, set: times.set,
+      sign: SIGNS[Math.floor(il.lonDeg / 30) % 12],
+      fullName: FULL_NAMES[date.getMonth()]
+    };
+  }
+  function fmt(t) { return t ? t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : null; }
+  function getStyle() {
+    try { return localStorage.getItem("thorsMoonStyle") || "basic"; } catch (e) { return "basic"; }
+  }
+  function daySegment(dateStr, lat, lon) {
+    var m = info(dateStr, lat, lon), style = getStyle(), bits = [];
+    if (style === "heathen") bits.push("Moon: " + (m.waxing ? "Ný" : "Nið") + " · " + m.name);
+    else if (style === "neopagan") bits.push("Moon: " + (m.name === "Full Moon" ? m.fullName : m.name));
+    else if (style === "astro") bits.push("Moon in " + m.sign);
+    else bits.push("Moon: " + m.name);
+    bits.push(m.lit + "% lit");
+    var r = fmt(m.rise), s = fmt(m.set);
+    if (r) bits.push("Moonrise " + r);
+    if (s) bits.push("Moonset " + s);
+    return bits.join(" · ");
+  }
+  function styleSentence(style, m) {
+    if (style === "heathen") {
+      if (m.name === "Full Moon") return "Máni rides full and bright tonight, and the wolf Hati runs behind his chariot.";
+      if (m.name === "New Moon") return "The sky is dark — Máni begins again. This is ný, the growing moon.";
+      return m.waxing ? "Ný — Máni's moon grows toward full, and Hati the wolf runs behind the chariot." : "Nið — Máni's moon wanes, and Hati the wolf runs behind the chariot.";
+    }
+    if (style === "neopagan") {
+      if (m.name === "Full Moon") return "The " + m.fullName + ": " + MEANINGS[m.name] + ".";
+      return m.name + ": " + MEANINGS[m.name] + ".";
+    }
+    if (style === "astro") return "The Moon rides in " + m.sign + " tonight.";
+    return PLAIN[m.name];
+  }
+  var lastPlace = null;
+  function renderCard(lat, lon, dateStr) {
+    lastPlace = { lat: lat, lon: lon, dateStr: dateStr };
+    var m = info(dateStr, lat, lon), style = getStyle();
+    var main = document.getElementById("maniMoonMain");
+    var sub = document.getElementById("maniMoonSub");
+    var times = document.getElementById("maniMoonTimes");
+    if (!main || !sub || !times) return;
+    main.textContent = m.glyph + " " + m.name;
+    sub.textContent = styleSentence(style, m);
+    var bits = [m.lit + "% lit"];
+    var r = fmt(m.rise), s = fmt(m.set);
+    if (r) bits.push("Moonrise " + r);
+    if (s) bits.push("Moonset " + s);
+    times.textContent = bits.join(" · ");
+    document.querySelectorAll("#maniMoonStyles .mani-btn").forEach(function (b) {
+      b.classList.toggle("mani-on", b.getAttribute("data-mani-style") === style);
+    });
+  }
+  window.ThorMoon = { info: info, daySegment: daySegment, getStyle: getStyle };
+  window.thorRenderMoonCard = renderCard;
+  window.thorSetMoonStyle = function (style) {
+    try { localStorage.setItem("thorsMoonStyle", style); } catch (e) {}
+    if (lastPlace) renderCard(lastPlace.lat, lastPlace.lon, lastPlace.dateStr);
+    if (window.thorRefreshDayDetails) window.thorRefreshDayDetails();
+  };
+  document.querySelectorAll("#maniMoonStyles .mani-btn").forEach(function (b) {
+    b.addEventListener("click", function () { window.thorSetMoonStyle(b.getAttribute("data-mani-style")); });
+    b.classList.toggle("mani-on", b.getAttribute("data-mani-style") === getStyle());
+  });
+})();
+// ===== END MÁNI'S MOON =====
+</script>
 </body>
 </html>
  
