@@ -1237,10 +1237,35 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
      <div id="alerts">Search for a location to check alerts.</div>
    </div>
   </div>
+<style>
+  .thor-radar-bar { margin-top:10px; background:rgba(6,12,22,.55); border:1px solid rgba(143,211,255,.3); border-radius:12px; padding:10px; }
+  .thor-radar-row { display:flex; align-items:center; gap:10px; }
+  .thor-radar-play { flex:0 0 auto; width:42px; height:42px; border-radius:50%; border:2px solid #ffd76a; background:#243b55; color:#ffd76a; font-size:17px; cursor:pointer; }
+  .thor-radar-slider { flex:1; accent-color:#ffd76a; }
+  .thor-radar-time { flex:0 0 auto; color:#ffd76a; font-weight:bold; font-size:14px; min-width:74px; text-align:right; }
+  .thor-radar-layers { display:flex; gap:8px; margin-top:10px; }
+  .thor-layer-btn { flex:1; padding:9px 0; border-radius:9px; border:1px solid rgba(255,215,106,.45); background:#16223d; color:#f2e9d0; font-size:14px; cursor:pointer; }
+  .thor-layer-btn.on { background:#d9b65f; color:#0d1526; font-weight:bold; }
+</style>
 <div class="card" id="mapsCard" data-thor-tab="maps" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
-  <h2 style="text-align:center;">⚡ Weather Map — Lightning Live</h2>
-  <p style="text-align:center;">Lightning strikes show right on this map, live from NOAA. The map follows the place you search, and the radar is just below.</p>
+  <h2 style="text-align:center;">⚡ Weather Map — Live Radar &amp; Lightning</h2>
+  <p style="text-align:center;">Live radar and lightning, right on this map. Press play and watch the storms move. The map follows the place you search.</p>
   <div id="lightningMap" style="width:100%;height:420px;min-height:400px;border-radius:12px;"></div>
+  <!-- LIVE RADAR CONTROLS (Rob, 2026-12-08): animated RainViewer radar
+       and satellite clouds on this same map; NOAA lightning stays a
+       switchable layer on top. -->
+  <div class="thor-radar-bar" id="thorRadarBar">
+    <div class="thor-radar-row">
+      <button type="button" class="thor-radar-play" id="thorRadarPlay" aria-label="Play or pause the radar">⏸</button>
+      <input type="range" class="thor-radar-slider" id="thorRadarSlider" min="0" max="0" value="0" step="1">
+      <span class="thor-radar-time" id="thorRadarTime">Radar…</span>
+    </div>
+    <div class="thor-radar-layers">
+      <button type="button" class="thor-layer-btn on" id="thorLayerRadar">🌧️ Radar ✓</button>
+      <button type="button" class="thor-layer-btn" id="thorLayerClouds">☁️ Clouds</button>
+      <button type="button" class="thor-layer-btn on" id="thorLayerLightning">⚡ Lightning ✓</button>
+    </div>
+  </div>
   <!-- Hidden input needed for the working quick-save button -->
   <input id="lightningLocation" type="hidden">
 
@@ -2676,6 +2701,112 @@ setInterval(function() {
     refresh: Date.now()
   });
 }, 900000);
+</script>
+<script>
+// LIVE RADAR (RainViewer) on the lightning map — animated precipitation
+// frames with play/pause + a time slider, a satellite clouds layer, and
+// the NOAA lightning layer, all switchable from the gold buttons.
+// Free RainViewer API; frames reload every 10 minutes.
+(function () {
+  var playBtn = document.getElementById("thorRadarPlay");
+  var slider = document.getElementById("thorRadarSlider");
+  var timeEl = document.getElementById("thorRadarTime");
+  var btnRadar = document.getElementById("thorLayerRadar");
+  var btnClouds = document.getElementById("thorLayerClouds");
+  var btnLightning = document.getElementById("thorLayerLightning");
+  if (!playBtn || typeof lightningMap === "undefined") return;
+
+  var radarFrames = [], satFrames = [], frameIdx = 0, timer = null, playing = false;
+  var radarLayer = null, satLayer = null;
+  var showRadar = true, showClouds = false, showLightning = true;
+
+  try { if (typeof noaaLightningLayer !== "undefined" && noaaLightningLayer.setZIndex) noaaLightningLayer.setZIndex(20); } catch (e) {}
+
+  function tileUrl(frame, kind) {
+    return "https://tilecache.rainviewer.com" + frame.path + "/256/{z}/{x}/{y}" + (kind === "sat" ? "/0/0_0.png" : "/6/1_1.png");
+  }
+  function fmtTime(t) {
+    return new Date(t * 1000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  }
+  function applyFrame() {
+    if (radarLayer && radarFrames.length) radarLayer.setUrl(tileUrl(radarFrames[frameIdx], "radar"));
+    if (satLayer && satFrames.length) {
+      satLayer.setUrl(tileUrl(satFrames[Math.min(frameIdx, satFrames.length - 1)], "sat"));
+    }
+    slider.value = frameIdx;
+    if (radarFrames.length) timeEl.textContent = fmtTime(radarFrames[frameIdx].time);
+  }
+  function step() {
+    if (!radarFrames.length) return;
+    frameIdx = (frameIdx + 1) % radarFrames.length;
+    applyFrame();
+  }
+  function setPlaying(p) {
+    playing = p;
+    playBtn.textContent = p ? "⏸" : "▶";
+    if (timer) { clearInterval(timer); timer = null; }
+    if (p) timer = setInterval(step, 800);
+  }
+  function setBtn(btn, on, label) {
+    btn.classList.toggle("on", on);
+    btn.textContent = label + (on ? " ✓" : "");
+  }
+  function syncLayers() {
+    if (radarLayer) {
+      if (showRadar) { if (!lightningMap.hasLayer(radarLayer)) radarLayer.addTo(lightningMap); }
+      else if (lightningMap.hasLayer(radarLayer)) lightningMap.removeLayer(radarLayer);
+    }
+    if (satLayer) {
+      if (showClouds) { if (!lightningMap.hasLayer(satLayer)) satLayer.addTo(lightningMap); }
+      else if (lightningMap.hasLayer(satLayer)) lightningMap.removeLayer(satLayer);
+    }
+    try {
+      if (typeof noaaLightningLayer !== "undefined") {
+        if (showLightning) { if (!lightningMap.hasLayer(noaaLightningLayer)) noaaLightningLayer.addTo(lightningMap); }
+        else if (lightningMap.hasLayer(noaaLightningLayer)) lightningMap.removeLayer(noaaLightningLayer);
+      }
+    } catch (e) {}
+    setBtn(btnRadar, showRadar, "🌧️ Radar");
+    setBtn(btnClouds, showClouds, "☁️ Clouds");
+    setBtn(btnLightning, showLightning, "⚡ Lightning");
+  }
+  function loadFrames() {
+    fetch("https://api.rainviewer.com/public/weather-maps.json")
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var past = (data.radar && data.radar.past) || [];
+        var nowcast = (data.radar && data.radar.nowcast) || [];
+        radarFrames = past.concat(nowcast);
+        satFrames = (data.satellite && data.satellite.infrared) || [];
+        // RainViewer's free satellite feed sometimes runs empty — if
+        // there are no cloud frames, hide the Clouds button rather
+        // than leave a dead button. It returns on its own when the
+        // feed flows again (frames reload every 10 minutes).
+        btnClouds.style.display = satFrames.length ? "" : "none";
+        if (!satFrames.length && showClouds) { showClouds = false; }
+        if (!radarFrames.length) { timeEl.textContent = "Radar n/a"; return; }
+        if (!radarLayer) {
+          radarLayer = L.tileLayer(tileUrl(radarFrames[0], "radar"), { opacity: 0.75, zIndex: 10, attribution: "Radar: RainViewer" });
+        }
+        if (!satLayer && satFrames.length) {
+          satLayer = L.tileLayer(tileUrl(satFrames[0], "sat"), { opacity: 0.5, zIndex: 12 });
+        }
+        slider.max = radarFrames.length - 1;
+        frameIdx = Math.max(0, past.length - 1);
+        syncLayers();
+        applyFrame();
+        setPlaying(true);
+      })
+      .catch(function () { timeEl.textContent = "Radar n/a"; });
+  }
+  playBtn.addEventListener("click", function () { setPlaying(!playing); });
+  slider.addEventListener("input", function () { setPlaying(false); frameIdx = Number(slider.value); applyFrame(); });
+  btnRadar.addEventListener("click", function () { showRadar = !showRadar; syncLayers(); });
+  btnClouds.addEventListener("click", function () { showClouds = !showClouds; syncLayers(); });
+  btnLightning.addEventListener("click", function () { showLightning = !showLightning; syncLayers(); });
+  loadFrames();
+  setInterval(loadFrames, 600000);
+})();
 </script>
  
  
