@@ -1528,10 +1528,58 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 <!-- END THOR'S ROAD WATCH - RAIN ALERT SETTINGS -->
 <!-- END ROAD WATCH JOURNEY PLANNER -->
+  <!-- THOR'S ROAD - FIRST-RUN INTRO CARD (shows one time only) -->
+  <div id="roadWatchIntroCard" role="dialog" aria-label="Welcome to Thor's Road"
+    style="display:none;position:absolute;inset:0;z-index:60;background:rgba(4,8,16,0.78);align-items:center;justify-content:center;padding:18px;box-sizing:border-box;">
+    <div style="max-width:420px;width:100%;background:#0d1526;border:2px solid #d9b65f;border-radius:14px;padding:18px;color:#f2e9d0;box-sizing:border-box;">
+      <div style="font-weight:bold;font-size:18px;color:#ffd76a;margin-bottom:10px;">🛣️ New here? Thor's Road in 10 seconds</div>
+      <div style="font-size:15px;line-height:1.6;text-align:left;">
+        <div><b style="color:#ffd76a;">1.</b> Type where you're going.</div>
+        <div><b style="color:#ffd76a;">2.</b> Tap <b>Start a Journey</b>.</div>
+        <div><b style="color:#ffd76a;">3.</b> I check the weather on your whole trip — storms, wind, and lightning.</div>
+        <div><b style="color:#ffd76a;">4.</b> Your maps app opens, and my gold bubble rides on top of it.</div>
+      </div>
+      <div style="margin-top:12px;background:#16223d;border-radius:10px;padding:10px;font-size:14px;line-height:1.6;text-align:left;">
+        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#d9b65f;vertical-align:middle;"></span>
+        Gold bubble = all calm on your road.<br>
+        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#e5484d;vertical-align:middle;"></span>
+        Red bubble = danger near you. Tap the bubble any time to come back here.
+      </div>
+      <button type="button" id="roadWatchIntroGotIt"
+        style="display:block;width:100%;margin-top:14px;background:#d9b65f;color:#0d1526;font-weight:bold;border:none;border-radius:10px;padding:12px;font-size:16px;cursor:pointer;">
+        Got it — let's roll
+      </button>
+    </div>
+  </div>
+  <!-- END THOR'S ROAD - FIRST-RUN INTRO CARD -->
   <!-- END ROAD WATCH EXPANDABLE CONTENT -->
   </div>
 </section>
 <!-- END THOR'S ROAD WATCH -->
+<script>
+// THOR'S ROAD - FIRST-RUN INTRO: show the welcome card the first time
+// the road screen opens on this phone. "Got it" saves the choice and
+// the card never shows again.
+(function () {
+  var content = document.getElementById("roadWatchContent");
+  var card = document.getElementById("roadWatchIntroCard");
+  var btn = document.getElementById("roadWatchIntroGotIt");
+  if (!content || !card || !btn) return;
+  function seen() {
+    try { return !!localStorage.getItem("thorsRoadIntroSeen"); } catch (e) { return true; }
+  }
+  function sync() {
+    var open = content.style.display !== "none" && content.style.display !== "";
+    card.style.display = open && !seen() ? "flex" : "none";
+  }
+  btn.addEventListener("click", function () {
+    try { localStorage.setItem("thorsRoadIntroSeen", "1"); } catch (e) {}
+    card.style.display = "none";
+  });
+  new MutationObserver(sync).observe(content, { attributes: true, attributeFilter: ["style"] });
+  sync();
+})();
+</script>
 </main>
 <div id="lightning-warning"
      role="status"
