@@ -998,6 +998,7 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
       <div class="app-hero-row"><span>Feels Like</span><span id="appHeroDetFeels">--</span></div>
       <div class="app-hero-row"><span>Humidity</span><span id="appHeroDetHumidity">--</span></div>
       <div class="app-hero-row"><span>Wind</span><span id="appHeroDetWind">--</span></div>
+      <div class="app-hero-row"><span>Pressure</span><span id="appHeroDetPressure">--</span></div>
     </div>
   </div>
   <!-- END STEP 3: NOW HERO -->
@@ -1055,6 +1056,7 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
             <div class="thor-widget-row"><span>Feels Like</span><span id="feelsLike">--</span></div>
             <div class="thor-widget-row"><span>Humidity</span><span id="humidity">--</span></div>
             <div class="thor-widget-row"><span>Wind</span><span id="wind">--</span></div>
+            <div class="thor-widget-row"><span>Pressure</span><span id="pressure">--</span></div>
           </div>
         </div>
       </div>
@@ -1872,10 +1874,10 @@ document.getElementById("weatherRadar").src = "https://www.rainviewer.com/map.ht
       longitude: place.longitude,
       current:
         "temperature_2m,apparent_temperature,weather_code," +
-        "wind_speed_10m,relative_humidity_2m",
+        "wind_speed_10m,relative_humidity_2m,pressure_msl",
       hourly:
         "temperature_2m,weather_code,precipitation_probability," +
-        "apparent_temperature,relative_humidity_2m,dew_point_2m,wind_gusts_10m",
+        "apparent_temperature,relative_humidity_2m,dew_point_2m,wind_gusts_10m,pressure_msl",
       temperature_unit: "fahrenheit",
       wind_speed_unit: "mph",
       timezone: "auto",
@@ -1938,6 +1940,33 @@ if (
 
     $("wind").textContent =
       Math.round(c.wind_speed_10m) + " mph";
+
+    // PRESSURE (Rob, 2026-12-08): barometric pressure in inHg, with a
+    // plain Rising / Falling / Steady word from the last 3 hours of
+    // hourly pressure. Guarded — if the API ever omits it, the rows
+    // just keep their "--".
+    var thorPressureText = null;
+    if (c.pressure_msl != null) {
+      var thorInHg = c.pressure_msl * 0.02953;
+      thorPressureText = thorInHg.toFixed(2) + " inHg";
+      try {
+        var thorHp = data.hourly && data.hourly.pressure_msl;
+        var thorHt = data.hourly && data.hourly.time;
+        if (thorHp && thorHt && c.time) {
+          var thorNowHour = String(c.time).slice(0, 13);
+          var thorIdx = -1;
+          for (var thorI = 0; thorI < thorHt.length; thorI++) {
+            if (String(thorHt[thorI]).slice(0, 13) === thorNowHour) { thorIdx = thorI; break; }
+          }
+          if (thorIdx >= 3 && thorHp[thorIdx - 3] != null) {
+            var thorDiff = (thorHp[thorIdx] - thorHp[thorIdx - 3]) * 0.02953;
+            thorPressureText += thorDiff > 0.02 ? " · Rising" : thorDiff < -0.02 ? " · Falling" : " · Steady";
+          }
+        }
+      } catch (e) {}
+      var thorPressureEl = $("pressure");
+      if (thorPressureEl) thorPressureEl.textContent = thorPressureText;
+    }
 const forecast = $("forecast");
 forecast.replaceChildren();
 
@@ -1961,7 +1990,8 @@ if (typeof window.thorRenderAppHero === "function" &&
     // just above (no new API params were needed).
     dFeels: Math.round(c.apparent_temperature) + "°F",
     dHumidity: c.relative_humidity_2m + "%",
-    dWind: Math.round(c.wind_speed_10m) + " mph"
+    dWind: Math.round(c.wind_speed_10m) + " mph",
+    dPressure: thorPressureText
   });
 }
 
@@ -4725,9 +4755,11 @@ window.thorRenderAppHero = function (info) {
   var dFeels = document.getElementById("appHeroDetFeels");
   var dHumidity = document.getElementById("appHeroDetHumidity");
   var dWind = document.getElementById("appHeroDetWind");
+  var dPressure = document.getElementById("appHeroDetPressure");
   if (dFeels && info.dFeels != null) dFeels.textContent = info.dFeels;
   if (dHumidity && info.dHumidity != null) dHumidity.textContent = info.dHumidity;
   if (dWind && info.dWind != null) dWind.textContent = info.dWind;
+  if (dPressure && info.dPressure != null) dPressure.textContent = info.dPressure;
   hero.classList.add("has-data");
 };
 
