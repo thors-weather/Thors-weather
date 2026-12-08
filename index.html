@@ -1017,6 +1017,20 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
  <button type="button" id="quickSaveLocation" style="flex-shrink:0; padding:10px 8px; border:none; border-left:1px solid #ccc; border-radius:0; background:#eaf4ff; color:#173451; font-size:12px; cursor:pointer;">⚡ Save</button>
  <button type="button" id="saveHomeWeather" style="flex:0 0 65px; width:65px; min-width:65px; max-width:65px; margin:0; padding:8px 2px; border:none; border-left:1px solid #ccc; border-radius:0; background:#eaf4ff; color:#173451; font-size:11px; cursor:pointer;">🏠 Home</button></div>
     <button id="search" style="display:block; width:280px; max-width:100%; margin:10px auto; box-sizing:border-box; padding:12px 8px;"><img src="a_clean_high_detail_fantasy_styled_icon_illustra.png" class="mjolnir-img" alt=""> Get My Weather</button>
+    <!-- UNITS SWITCH (Rob, 2026-12-08): auto by country, tap to flip. -->
+    <style>
+      .thor-units-row { display:flex; align-items:center; justify-content:center; gap:8px; margin:4px auto 0; }
+      .thor-units-label { color:#f2e9d0; font-size:13px; }
+      .thor-unit-btn { padding:7px 16px; border-radius:9px; border:1px solid rgba(255,215,106,.45); background:#16223d; color:#f2e9d0; font-size:14px; cursor:pointer; }
+      .thor-unit-btn.on { background:#d9b65f; color:#0d1526; font-weight:bold; }
+      .thor-units-note { text-align:center; color:#9fb0cc; font-size:12px; margin:6px auto 0; }
+    </style>
+    <div class="thor-units-row">
+      <span class="thor-units-label">Units:</span>
+      <button type="button" class="thor-unit-btn on" id="thorUnitsF" onclick="window.thorSetUnits && window.thorSetUnits('us')">°F</button>
+      <button type="button" class="thor-unit-btn" id="thorUnitsC" onclick="window.thorSetUnits && window.thorSetUnits('metric')">°C</button>
+    </div>
+    <p class="thor-units-note">Picks on its own by country — tap to choose yours.</p>
 <p id="status" style="text-align:center; width:100%; margin:15px auto;">Enter a location to begin.</p>
   </div>
 
@@ -1654,6 +1668,42 @@ function thorGlyph(code) {
 }
 // END THOR GLYPHS
 let lightningMap;
+// UNITS (Rob, 2026-12-08): the app is worldwide, so numbers speak the
+// reader's language — Fahrenheit / mph / inHg for U.S.-style countries,
+// Celsius / km/h / hPa for the rest of the world. A hand choice (the
+// °F|°C switch, saved on the device) wins; otherwise the loaded
+// place's country decides. Default is U.S. style.
+window.thorAutoUnits = "us";
+window.thorUnitSys = function () {
+  try {
+    var saved = localStorage.getItem("thorsUnits");
+    if (saved === "us" || saved === "metric") return saved;
+  } catch (e) {}
+  return window.thorAutoUnits || "us";
+};
+window.thorTempUnit = function () { return window.thorUnitSys() === "metric" ? "°C" : "°F"; };
+window.thorWindUnit = function () { return window.thorUnitSys() === "metric" ? " km/h" : " mph"; };
+window.thorWindUnitCaps = function () { return window.thorUnitSys() === "metric" ? " KM/H" : " MPH"; };
+window.thorTempUnitParam = function () { return window.thorUnitSys() === "metric" ? "celsius" : "fahrenheit"; };
+window.thorWindUnitParam = function () { return window.thorUnitSys() === "metric" ? "kmh" : "mph"; };
+window.thorSetAutoUnits = function (countryCode) {
+  if (!countryCode) return;
+  var fahr = { US: 1, BS: 1, KY: 1, LR: 1, GU: 1, PR: 1, VI: 1, AS: 1, MP: 1, MH: 1, PW: 1, FM: 1 };
+  window.thorAutoUnits = fahr[String(countryCode).toUpperCase()] ? "us" : "metric";
+};
+window.thorSyncUnitSwitch = function () {
+  var metric = window.thorUnitSys() === "metric";
+  var bf = document.getElementById("thorUnitsF");
+  var bc = document.getElementById("thorUnitsC");
+  if (bf) bf.classList.toggle("on", !metric);
+  if (bc) bc.classList.toggle("on", metric);
+};
+window.thorSetUnits = function (sys) {
+  try { localStorage.setItem("thorsUnits", sys); } catch (e) {}
+  window.thorSyncUnitSwitch();
+  if (window.thorLastPlace) getWeather(true, window.thorLastPlace);
+};
+
 async function getWeather(autoLoad = false, gpsPlace = null) {
   autoLoad = autoLoad === true;
   // A place the user picked by hand this session beats the auto-load:
@@ -1695,6 +1745,7 @@ if (typeof window.thorSafetyStripUpdate === "function") window.thorSafetyStripUp
         place = {
           name: zipPlace["place name"],
           admin1: zipPlace["state abbreviation"],
+          country_code: "US",
           latitude: Number(zipPlace.latitude),
           longitude: Number(zipPlace.longitude)
         };
@@ -1773,6 +1824,12 @@ if (typeof window.thorSafetyStripUpdate === "function") window.thorSafetyStripUp
     if (!place) {
       throw new Error("Location not found. Try another city or ZIP code.");
     }
+
+    // UNITS: remember this place (the °F|°C switch reloads it) and let
+    // its country pick the unit system when the user hasn't chosen.
+    window.thorLastPlace = place;
+    window.thorSetAutoUnits(place.country_code);
+    window.thorSyncUnitSwitch();
 
     $("location").textContent =
       (place.name || "📍 My Current Location") +
@@ -1903,8 +1960,8 @@ document.getElementById("weatherRadar").src = "https://www.rainviewer.com/map.ht
       hourly:
         "temperature_2m,weather_code,precipitation_probability," +
         "apparent_temperature,relative_humidity_2m,dew_point_2m,wind_gusts_10m,pressure_msl",
-      temperature_unit: "fahrenheit",
-      wind_speed_unit: "mph",
+      temperature_unit: window.thorTempUnitParam(),
+      wind_speed_unit: window.thorWindUnitParam(),
       timezone: "auto",
       daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max," +
         "sunrise,sunset,wind_speed_10m_max,uv_index_max",
@@ -1947,7 +2004,7 @@ if (
 }
 // END NJORD AUTOMATIC WIND DETECTION
     $("temperature").textContent =
-      Math.round(c.temperature_2m) + "°F";
+      Math.round(c.temperature_2m) + window.thorTempUnit();
 
     $("conditions").textContent =
       descriptions[c.weather_code] || "Conditions unavailable";
@@ -1958,13 +2015,13 @@ if (
     }
 
     $("feelsLike").textContent =
-      Math.round(c.apparent_temperature) + "°F";
+      Math.round(c.apparent_temperature) + window.thorTempUnit();
 
     $("humidity").textContent =
       c.relative_humidity_2m + "%";
 
     $("wind").textContent =
-      Math.round(c.wind_speed_10m) + " mph";
+      Math.round(c.wind_speed_10m) + window.thorWindUnit();
 
     // PRESSURE (Rob, 2026-12-08): barometric pressure in inHg, with a
     // plain Rising / Falling / Steady word from the last 3 hours of
@@ -1972,8 +2029,10 @@ if (
     // just keep their "--".
     var thorPressureText = null;
     if (c.pressure_msl != null) {
-      var thorInHg = c.pressure_msl * 0.02953;
-      thorPressureText = thorInHg.toFixed(2) + " inHg";
+      // UNITS: inHg for U.S. style, hPa for metric (Rob, 2026-12-08).
+      thorPressureText = window.thorUnitSys() === "metric"
+        ? Math.round(c.pressure_msl) + " hPa"
+        : (c.pressure_msl * 0.02953).toFixed(2) + " inHg";
       try {
         var thorHp = data.hourly && data.hourly.pressure_msl;
         var thorHt = data.hourly && data.hourly.time;
@@ -1984,8 +2043,8 @@ if (
             if (String(thorHt[thorI]).slice(0, 13) === thorNowHour) { thorIdx = thorI; break; }
           }
           if (thorIdx >= 3 && thorHp[thorIdx - 3] != null) {
-            var thorDiff = (thorHp[thorIdx] - thorHp[thorIdx - 3]) * 0.02953;
-            thorPressureText += thorDiff > 0.02 ? " · Rising" : thorDiff < -0.02 ? " · Falling" : " · Steady";
+            var thorDiff = thorHp[thorIdx] - thorHp[thorIdx - 3];
+            thorPressureText += thorDiff > 0.7 ? " · Rising" : thorDiff < -0.7 ? " · Falling" : " · Steady";
           }
         }
       } catch (e) {}
@@ -2008,14 +2067,14 @@ if (typeof window.thorRenderAppHero === "function" &&
     feels: Math.round(c.apparent_temperature),
     hi: Math.round(days.temperature_2m_max[0]),
     lo: Math.round(days.temperature_2m_min[0]),
-    wind: Math.round(c.wind_speed_10m) + " MPH",
+    wind: Math.round(c.wind_speed_10m) + window.thorWindUnitCaps(),
     // DEDUPE (APP MODE): the hero's tap-to-open detail rows mirror the
     // Current Conditions widget's expanded rows — same fields, same
     // formatting, same `current` values the widget itself renders from
     // just above (no new API params were needed).
-    dFeels: Math.round(c.apparent_temperature) + "°F",
+    dFeels: Math.round(c.apparent_temperature) + window.thorTempUnit(),
     dHumidity: c.relative_humidity_2m + "%",
-    dWind: Math.round(c.wind_speed_10m) + " mph",
+    dWind: Math.round(c.wind_speed_10m) + window.thorWindUnit(),
     dPressure: thorPressureText
   });
 }
@@ -2033,7 +2092,7 @@ const thorAppMode = document.body.classList.contains("app-mode");
 const thorDayDetailText = function (d, idx, hi, lo, rn) {
   const parts = ["Hi " + hi + "° · Lo " + lo + "°", "Rain " + rn + "%"];
   if (d.wind_speed_10m_max && d.wind_speed_10m_max[idx] != null) {
-    parts.push("Wind up to " + Math.round(d.wind_speed_10m_max[idx]) + " MPH");
+    parts.push("Wind up to " + Math.round(d.wind_speed_10m_max[idx]) + window.thorWindUnitCaps());
   }
   const thorTimeFmt = { hour: "numeric", minute: "2-digit" };
   if (d.sunrise && d.sunrise[idx]) {
@@ -2084,7 +2143,7 @@ item.style.display = "block";
   if (thorAppMode) {
     // STEP 3 (APP MODE): same words, but the rain chance rides in a blue
     // span and the row taps open to the day's deep details.
-    item.appendChild(document.createTextNode(`${day}: ${condition} | High ${high}°F | Low ${low}°F | `));
+    item.appendChild(document.createTextNode(`${day}: ${condition} | High ${high}${window.thorTempUnit()} | Low ${low}${window.thorTempUnit()} | `));
     const rainSpan = document.createElement("span");
     rainSpan.style.color = "#7cc4ff";
     rainSpan.style.fontWeight = "bold";
@@ -2102,7 +2161,7 @@ item.style.display = "block";
       }
     });
   } else {
-    item.appendChild(document.createTextNode(`${day}: ${condition} | High ${high}°F | Low ${low}°F | Rain ${rain}%`));
+    item.appendChild(document.createTextNode(`${day}: ${condition} | High ${high}${window.thorTempUnit()} | Low ${low}${window.thorTempUnit()} | Rain ${rain}%`));
   }
   forecast.appendChild(item);
 
@@ -2212,7 +2271,7 @@ if (hourlyEl && data.hourly && Array.isArray(data.hourly.time)) {
     hourItem.style.padding = "12px";
     hourItem.style.marginBottom = "10px";
     hourItem.style.display = "block";
-    hourItem.textContent = `${hourLabel}: ${hourCondition} | ${hourTemp}°F | Rain ${hourRain}%`;
+    hourItem.textContent = `${hourLabel}: ${hourCondition} | ${hourTemp}${window.thorTempUnit()} | Rain ${hourRain}%`;
     hourlyEl.appendChild(hourItem);
 
     thorChartPoints.push({
@@ -2455,7 +2514,8 @@ function thorAutoLoadOnOpen() {
               latitude: lat,
               longitude: lon,
               name: town,
-              admin1: addr.state || ""
+              admin1: addr.state || "",
+              country_code: addr.country_code || ""
             };
           }
         }
@@ -3806,8 +3866,8 @@ async function getRoadWatchPointWeather(lat, lon) {
     current: "temperature_2m,weather_code,wind_speed_10m",
     daily:
       "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-    temperature_unit: "fahrenheit",
-    wind_speed_unit: "mph",
+    temperature_unit: window.thorTempUnitParam(),
+    wind_speed_unit: window.thorWindUnitParam(),
     timezone: "auto",
     forecast_days: 1
   });
@@ -3848,11 +3908,11 @@ function roadWatchFormatPointWeather(data) {
   const c = (data && data.current) || {};
   const temp =
     typeof c.temperature_2m === "number"
-      ? Math.round(c.temperature_2m) + "°F"
+      ? Math.round(c.temperature_2m) + window.thorTempUnit()
       : "—";
   const wind =
     typeof c.wind_speed_10m === "number"
-      ? " · " + Math.round(c.wind_speed_10m) + " mph wind"
+      ? " · " + Math.round(c.wind_speed_10m) + window.thorWindUnit() + " wind"
       : "";
   return temp + " · " + roadWatchConditionText(c.weather_code) + wind;
 }
@@ -4170,7 +4230,7 @@ async function getRoadWatchRainForecast(lat, lon) {
     latitude: lat,
     longitude: lon,
     hourly: "precipitation_probability,weather_code,wind_speed_10m",
-    wind_speed_unit: "mph",
+    wind_speed_unit: window.thorWindUnitParam(),
     timezone: "auto",
     forecast_days: 3
   });
@@ -4267,7 +4327,7 @@ async function checkRoadWatchRouteRain() {
     if (maxWind >= 25) {
       enRouteText +=
         " 💨 Strong wind along the way, up to " +
-        Math.round(maxWind) + " mph — ride careful.";
+        Math.round(maxWind) + window.thorWindUnit() + " — ride careful.";
     }
 
     window.roadWatchRouteRainSummary = enRouteText;
@@ -4989,12 +5049,12 @@ window.thorSelectHour = function (i) {
   detail.replaceChildren();
   var head = document.createElement("div");
   head.className = "app-hourly-detail-head";
-  head.textContent = p.label + " — " + p.temp + "°F";
+  head.textContent = p.label + " — " + p.temp + window.thorTempUnit();
   var body = document.createElement("div");
   body.textContent =
     "Feels like " + val(p.feels, "°") +
     " · Humidity " + val(p.humidity, "%") +
-    " · Wind gusts " + val(p.gusts, " MPH") +
+    " · Wind gusts " + val(p.gusts, window.thorWindUnitCaps()) +
     " · Dew point " + val(p.dew, "°") +
     " · Rain " + val(p.rain, "%");
   detail.append(head, body);
