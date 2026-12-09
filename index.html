@@ -1034,6 +1034,80 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
 <p id="status" style="text-align:center; width:100%; margin:15px auto;">Enter a location to begin.</p>
   </div>
 
+  <!-- HEIMDALL'S MORNING WORD (Rob, 2026-12-08): the day's forecast in
+       one or two plain sentences, free for everybody. The sent version
+       (free app notification / paid text) is saved for opening day. -->
+  <div class="card" id="morningWordCard" data-thor-tab="now" style="background:rgba(10,20,35,0.92);border:1px solid #d4af37;border-radius:12px;padding:16px;">
+    <h2 style="margin:0 0 8px;color:#ffd76a;font-size:19px;">🗣️ Heimdall's Morning Word</h2>
+    <p id="morningWordText" style="margin:0;font-size:16.5px;line-height:1.5;">Pick your town and I'll give you the day in plain words.</p>
+  </div>
+<script>
+// HEIMDALL'S MORNING WORD: turn today's forecast into plain sentences.
+// Rules only, no new data. Values arrive in the reader's own units;
+// rule thresholds convert back to °F / mph under the hood.
+window.thorRenderMorningWord = function (place, data) {
+  var el = document.getElementById("morningWordText");
+  if (!el || !data || !data.daily) return;
+  try {
+    var metric = window.thorUnitSys && window.thorUnitSys() === "metric";
+    function toF(v) { return metric ? v * 9 / 5 + 32 : v; }
+    function toMph(v) { return metric ? v / 1.609 : v; }
+    var d = data.daily;
+    var code = d.weather_code && d.weather_code[0];
+    var hi = Math.round(d.temperature_2m_max[0]);
+    var loTonight = (d.temperature_2m_min && d.temperature_2m_min.length > 1)
+      ? Math.round(d.temperature_2m_min[1]) : Math.round(d.temperature_2m_min[0]);
+    var hiF = toF(hi), loF = toF(loTonight);
+    var town = (place && place.name ? String(place.name).replace(/^📍\s*/, "") : "your town");
+    var feel = hiF >= 90 ? "hot" : hiF >= 75 ? "warm" : hiF >= 58 ? "mild" : hiF >= 45 ? "cool" : "cold";
+    var sky;
+    if (code === 0 || code === 1) sky = "Sunny and " + feel;
+    else if (code === 2) sky = "Partly cloudy and " + feel;
+    else if (code === 3) sky = "Cloudy and " + feel;
+    else if (code === 45 || code === 48) sky = "Foggy to start, " + feel + " later";
+    else if (code >= 51 && code <= 57) sky = "A drizzly, " + feel + " day";
+    else if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) sky = "A rainy, " + feel + " day";
+    else if ((code >= 71 && code <= 77) || code === 85 || code === 86) sky = "A snowy, " + feel + " day";
+    else if (code >= 95) sky = "A stormy, " + feel + " day";
+    else sky = "A " + feel + " day";
+    var parts = [sky + " over " + town + " today."];
+    parts.push("Up to " + hi + "°, down to " + loTonight + "° tonight.");
+    var notes = [];
+    var rainMax = d.precipitation_probability_max ? d.precipitation_probability_max[0] : null;
+    var windowWord = "";
+    if (data.hourly && data.hourly.time && data.hourly.precipitation_probability && d.time) {
+      var times = data.hourly.time, probs = data.hourly.precipitation_probability;
+      var todayStr = d.time[0];
+      var firstWet = -1;
+      for (var i = 0; i < times.length; i++) {
+        if (String(times[i]).slice(0, 10) === todayStr && probs[i] != null && probs[i] >= 40) { firstWet = i; break; }
+      }
+      if (firstWet >= 0) {
+        var hr = Number(String(times[firstWet]).slice(11, 13));
+        windowWord = hr < 11 ? " this morning" : hr < 16 ? " around midday" : hr < 21 ? " this evening" : " tonight";
+      }
+    }
+    var rainyCode = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+    if (rainMax != null && rainMax >= 50 && !rainyCode) notes.push("Rain likely" + windowWord + ".");
+    else if (rainMax != null && rainMax >= 30 && !rainyCode) notes.push("A chance of rain" + windowWord + ".");
+    var gust = d.wind_gusts_10m_max ? Math.round(d.wind_gusts_10m_max[0]) : null;
+    var windMax = d.wind_speed_10m_max ? Math.round(d.wind_speed_10m_max[0]) : null;
+    if (gust != null && toMph(gust) >= 40) notes.push("Wind will kick up — gusts to " + gust + window.thorWindUnit() + ".");
+    else if (windMax != null && toMph(windMax) >= 25) notes.push("Breezy — wind up to " + windMax + window.thorWindUnit() + ".");
+    if (loF <= 32) notes.push("Below freezing tonight — drip the faucets and bring the pets in.");
+    if (hiF >= 100) notes.push("A scorcher — drink water and check on your people.");
+    else if (hiF >= 95) notes.push("A hot one — take it easy out there.");
+    if (code >= 95) notes.push("Keep an ear out — if thunder roars, go indoors.");
+    for (var n = 0; n < notes.length && n < 2; n++) parts.push(notes[n]);
+    if (!notes.length) {
+      if (rainMax != null && rainMax < 30) parts.push("No rain to worry about, and nothing wild in the wind — a plain, quiet day.");
+      else parts.push("Nothing wild out there — a plain, quiet day.");
+    }
+    el.textContent = parts.join(" ");
+  } catch (e) {}
+};
+</script>
+
   <div class="card" data-thor-tab="now" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
     <!-- THOR SCENE: living sky that matches the current weather -->
     <div class="thor-scene" id="thorScene" aria-hidden="true">
@@ -1964,7 +2038,7 @@ document.getElementById("weatherRadar").src = "https://www.rainviewer.com/map.ht
       wind_speed_unit: window.thorWindUnitParam(),
       timezone: "auto",
       daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max," +
-        "sunrise,sunset,wind_speed_10m_max,uv_index_max",
+        "sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max,uv_index_max",
       forecast_days: 10
     });
 
@@ -2077,6 +2151,11 @@ if (typeof window.thorRenderAppHero === "function" &&
     dWind: Math.round(c.wind_speed_10m) + window.thorWindUnit(),
     dPressure: thorPressureText
   });
+}
+
+// HEIMDALL'S MORNING WORD: same render pass — the day in plain words.
+if (typeof window.thorRenderMorningWord === "function") {
+  window.thorRenderMorningWord(place, data);
 }
 
 // APP MODE: the next-days list is filled by this same render pass
