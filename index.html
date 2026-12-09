@@ -1288,6 +1288,22 @@ window.thorRenderMorningWord = function (place, data) {
       </div>
     </div>
   </div>
+  <div class="safety-item" data-safety="fire">
+    <button type="button" class="safety-row" aria-expanded="false">
+      <span>🔥 Fire</span>
+      <span class="thor-widget-chevron">▾</span>
+    </button>
+    <div class="safety-body">
+      <div>
+        <p class="safety-do">✓ On high fire-danger days, skip outdoor burning — one spark is all it takes.</p>
+        <p class="safety-do">✓ Keep a shovel and water close any time a fire is burning near dry grass.</p>
+        <p class="safety-do">✓ Clear dead brush and leaves at least 30 feet from your home.</p>
+        <p class="safety-do">✓ If smoke is near, get ready to leave early — meds, papers, and pets.</p>
+        <p class="safety-do">✓ If a wildfire is close, leave early by the road you know — don't wait to see flames.</p>
+        <div class="safety-never">Never burn on a windy day or during a burn ban. Never toss a cigarette from a car window.</div>
+      </div>
+    </div>
+  </div>
 </div>
 <!-- END STAY SAFE CARDS -->
 <!-- HOURLY FORECAST (THOR TABS) -->
@@ -4964,7 +4980,8 @@ window.thorSafetyStripUpdate = function (features) {
   var matchers = [
     { card: "tornado", events: ["tornado warning"] },
     { card: "storm", events: ["severe thunderstorm warning"] },
-    { card: "flood", events: ["flash flood warning", "flood warning"] }
+    { card: "flood", events: ["flash flood warning", "flood warning"] },
+    { card: "fire", events: ["red flag warning", "fire warning"] }
   ];
   var best = null;
   (features || []).forEach(function (feature) {
