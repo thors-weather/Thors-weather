@@ -109,7 +109,9 @@
 
   var SLEIPNIR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" width="92" height="60"><g fill="#f2c14e"><path d="M68,82 C40,88 22,108 18,134 C32,124 42,111 52,102 C58,96 66,92 72,90 Z"/><path d="M70,78 C100,64 160,60 196,68 C214,72 222,84 219,97 C216,110 202,117 182,119 C150,126 120,126 104,119 C82,118 68,106 67,92 C67,86 68,81 70,78 Z"/><path d="M186,70 C198,50 210,36 226,26 L246,40 C236,48 230,58 227,72 C224,86 227,99 234,108 L202,114 C193,100 188,85 186,70 Z"/><path d="M221,22 L252,30 C261,33 263,42 256,49 L236,57 C227,49 220,36 221,22 Z"/><path d="M226,23 L222,7 L237,18 Z"/><path d="M188,64 C199,47 211,34 224,25 C214,45 208,59 205,76 C198,72 192,68 188,64 Z"/><path d="M120,68 L174,68 L169,90 L125,90 Z" fill="#c9920e"/><path d="M132,34 C144,29 157,35 161,48 L157,76 L130,76 C126,60 126,44 132,34 Z"/><path d="M135,38 C108,44 86,61 75,86 C94,83 116,76 133,65 Z"/><path d="M140,72 L156,100 L147,103 L130,78 Z"/><path d="M143,28 L158,32 L149,51 Z"/><path d="M135,14 L143,3 L155,12 Z"/><path d="M124,16 L166,11 L167,18 L125,23 Z"/></g><circle cx="145" cy="21" r="9" fill="#f2c14e"/><g stroke="#f2c14e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M196,108 L232,122 L262,110"/><path d="M201,110 L226,141 L254,149"/><path d="M193,112 L203,149 L224,170"/><path d="M185,110 L180,145 L192,168"/><path d="M84,108 L52,122 L24,110"/><path d="M79,110 L62,143 L38,155"/><path d="M90,112 L93,149 L82,172"/><path d="M100,110 L118,139 L112,164"/></g><path d="M153,47 L167,65" stroke="#f2c14e" stroke-width="7" stroke-linecap="round"/><path d="M165,66 L205,4 L211,6 L172,70 Z" fill="#f2c14e"/><path d="M205,4 L213,19 L198,18 Z" fill="#f2c14e"/><path d="M168,63 C194,58 216,52 235,47" stroke="#f2c14e" stroke-width="2.5" fill="none" opacity="0.85"/></svg>';
   var icon = L.divIcon({ className: "", html: '<div class="sleipnir-mark">' + SLEIPNIR_SVG + '</div>', iconSize: [92, 60], iconAnchor: [46, 30] });
-  var marker = L.marker([64.1, -21.9], { icon: icon }).addTo(map); // waiting near Iceland / the north
+  var ASGARD = [70, -19]; // the gate of Asgard: far north, above Iceland
+  var marker = L.marker(ASGARD, { icon: icon }).addTo(map); // waiting at Asgard
+  L.marker(ASGARD, { interactive: false, icon: L.divIcon({ className: "", html: '<div style="color:#ffd76a;font-size:12px;letter-spacing:3px;text-shadow:0 0 6px #000,0 1px 2px #000;white-space:nowrap;">⚡ ASGARD</div>', iconSize: [90, 16], iconAnchor: [-52, 8] }) }).addTo(map);
   var trail = L.polyline([], { color: "#ffd76a", weight: 2, opacity: 0.7 }).addTo(map);
 
   var statusEl = document.getElementById("statusLine");
@@ -146,6 +148,17 @@
     }
     var lon = 180 - p * 360;
     var lat = 28 + 26 * Math.sin(p * Math.PI * 5);
+    if (p < 0.03) {
+      // The departure: the first leg of the ride is Asgard -> the night
+      // line, flown over the first ~3% of the ride. Longitude runs west
+      // from Asgard (-19) across the date line to the ride's longitude.
+      var q = p / 0.03;
+      var endLon = lon - 360; // unwrap westward
+      var dLon = ASGARD[1] + (endLon - ASGARD[1]) * q;
+      var dLat = ASGARD[0] + (lat - ASGARD[0]) * q;
+      if (dLon < -180) dLon += 360;
+      lat = dLat; lon = dLon;
+    }
     marker.setLatLng([lat, lon]);
     trailPts.push([lat, lon]);
     if (trailPts.length > 400) trailPts.shift();
@@ -155,7 +168,7 @@
       if (p >= c[4]) { gifts += c[3]; lastStop = c; visited.push(c); }
       else if (!nextStop) nextStop = c;
     });
-    statusEl.textContent = lastStop ? "🎁 Just visited: " + lastStop[0] : "🌌 The ride is on — first stop coming up…";
+    statusEl.textContent = lastStop ? "🎁 Just visited: " + lastStop[0] : (p < 0.03 ? "🌌 He has left Asgard — riding for the first stop: Kiritimati, Christmas Island" : "🌌 The ride is on — first stop coming up…");
     countEl.innerHTML = "Gifts delivered: <b>" + fmt(gifts) + "</b>" + (nextStop ? " &nbsp;·&nbsp; Next: " + nextStop[0] : "");
     stopsEl.innerHTML = visited.slice(-8).reverse().map(function (c) {
       return "<li>✓ " + c[0] + " <span class='t'>— " + fmt(c[3]) + " gifts</span></li>";
