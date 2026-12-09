@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odin's Ride — The All-Father Tracker | Thor's Weather</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  body { margin:0; background:#0a1423; color:#f0f0eb; font-family: Georgia, 'Times New Roman', serif; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 18px 14px 40px; }
+  h1 { color:#ffd76a; text-align:center; font-size: 34px; margin: 10px 0 2px; letter-spacing: 1px; }
+  .sub { text-align:center; color:#d4af37; margin: 0 0 6px; font-size: 17px; }
+  .lore { text-align:center; color:#cfd8e3; font-size: 15px; line-height:1.5; max-width: 640px; margin: 8px auto 16px; }
+  #map { height: 52vh; min-height: 340px; border: 2px solid #d4af37; border-radius: 14px; }
+  .panel { background: rgba(16,28,48,.95); border:1px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+  .big { font-size: 24px; color:#ffd76a; text-align:center; margin: 2px 0; }
+  .count { font-size: 19px; text-align:center; margin: 4px 0; color:#f0f0eb; }
+  .count b { color:#ffd76a; }
+  #stops { list-style:none; margin: 10px 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
+  #stops li { padding: 5px 2px; border-bottom: 1px solid rgba(212,175,55,.18); font-size: 15.5px; }
+  #stops li .t { color:#9fb4c8; font-size: 13.5px; }
+  .foot { text-align:center; color:#8fa5ba; font-size: 13.5px; margin-top: 16px; line-height: 1.5; }
+  a { color:#ffd76a; }
+  .odin-dot { background:#ffd76a; border:3px solid #7a5c00; border-radius:50%; box-shadow: 0 0 18px 6px rgba(255,215,106,.65); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🌌 ODIN'S RIDE</h1>
+  <p class="sub">The All-Father Tracker — Thor's Weather</p>
+  <p class="lore">Long before any tracker, the old poems named Odin <b>Jólfaðr — the Yule Father</b> —
+  the long-bearded rider who crosses the midwinter night sky. On Yule night, we follow his ride around the world.</p>
+
+  <div id="map"></div>
+
+  <div class="panel">
+    <p class="big" id="statusLine">The ride has not begun…</p>
+    <p class="count" id="countLine"></p>
+    <ul id="stops"></ul>
+  </div>
+
+  <p class="foot">A bit of Yule fun from Thor's Weather — Weather Wielders of Asgard.<br>
+  The ride follows the night: it begins where Christmas Eve first falls, at the edge of the Pacific,
+  and rolls west with the dark. <a href="/">← Back to Thor's Weather</a></p>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ODIN'S RIDE — the All-Father tracker. Ride window: Dec 24 06:00 UTC
+// to Dec 25 12:00 UTC (30 hours), following the night westward around
+// the world. ?test=1 compresses the whole ride into ~2 minutes so the
+// ride can be previewed any day of the year.
+(function () {
+  var TEST = /[?&]test=1/.test(location.search);
+  var RIDE_START = Date.UTC(2026, 11, 24, 6, 0, 0);
+  var RIDE_END = Date.UTC(2026, 11, 25, 12, 0, 0);
+  var TEST_SPAN = 120000; // 2 minutes
+
+  // Stops: [name, lat, lon, gifts] — gifts are playful numbers, bigger
+  // for bigger places. A stop is "visited" when the ride's night line
+  // (moving west from +180) passes its longitude.
+  var CITIES = [
+    ["Kiritimati, Christmas Island", 1.9, -157.4, 1200],
+    ["Auckland, New Zealand", -36.8, 174.8, 380000],
+    ["Sydney, Australia", -33.9, 151.2, 1150000],
+    ["Tokyo, Japan", 35.7, 139.7, 2900000],
+    ["Beijing, China", 39.9, 116.4, 3400000],
+    ["Bangkok, Thailand", 13.8, 100.5, 1900000],
+    ["Dhaka, Bangladesh", 23.8, 90.4, 2600000],
+    ["Delhi, India", 28.6, 77.2, 3900000],
+    ["Karachi, Pakistan", 24.9, 67.0, 2100000],
+    ["Dubai, UAE", 25.2, 55.3, 640000],
+    ["Riyadh, Saudi Arabia", 24.7, 46.7, 890000],
+    ["Moscow, Russia", 55.8, 37.6, 1700000],
+    ["Istanbul, Türkiye", 41.0, 28.9, 2000000],
+    ["Cairo, Egypt", 30.0, 31.2, 2400000],
+    ["Athens, Greece", 38.0, 23.7, 720000],
+    ["Johannesburg, South Africa", -26.2, 28.0, 810000],
+    ["Berlin, Germany", 52.5, 13.4, 690000],
+    ["Paris, France", 48.9, 2.4, 1500000],
+    ["London, England", 51.5, -0.1, 1600000],
+    ["Reykjavík, Iceland", 64.1, -21.9, 38000],
+    ["São Paulo, Brazil", -23.6, -46.6, 2300000],
+    ["Buenos Aires, Argentina", -34.6, -58.4, 1400000],
+    ["Santiago, Chile", -33.4, -70.7, 990000],
+    ["New York City, USA", 40.7, -74.0, 2100000],
+    ["Toronto, Canada", 43.7, -79.4, 760000],
+    ["Harleton, Texas, USA", 32.7, -94.5, 1500],
+    ["Chicago, USA", 41.9, -87.6, 980000],
+    ["Denver, USA", 39.7, -105.0, 620000],
+    ["Mexico City, Mexico", 19.4, -99.1, 2500000],
+    ["Los Angeles, USA", 34.1, -118.2, 1300000],
+    ["Anchorage, Alaska, USA", 61.2, -149.9, 65000],
+    ["Honolulu, Hawaii, USA", 21.3, -157.8, 210000]
+  ];
+  // progress point (0..1) at which each stop is reached, westward from +180
+  CITIES.forEach(function (c) { c.push((180 - c[2]) / 360); });
+  // Kiritimati sits just west of the date line (UTC+14, the first place
+  // on Earth to see Christmas Eve), so the ride reaches it first even
+  // though its longitude reads -157.
+  CITIES.forEach(function (c) { if (c[0].indexOf("Kiritimati") === 0) c[4] = 0.002; });
+  CITIES.sort(function (a, b) { return a[4] - b[4]; });
+
+  var map = L.map("map", { worldCopyJump: true }).setView([25, 0], 2);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    maxZoom: 18, attribution: "© OpenStreetMap contributors © CARTO"
+  }).addTo(map);
+
+  var icon = L.divIcon({ className: "", html: '<div class="odin-dot" style="width:22px;height:22px;"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+  var marker = L.marker([64.1, -21.9], { icon: icon }).addTo(map); // waiting near Iceland / the north
+  var trail = L.polyline([], { color: "#ffd76a", weight: 2, opacity: 0.7 }).addTo(map);
+
+  var statusEl = document.getElementById("statusLine");
+  var countEl = document.getElementById("countLine");
+  var stopsEl = document.getElementById("stops");
+  var trailPts = [];
+
+  function progress(now) {
+    if (TEST) {
+      var t0 = window.__odinTestStart || (window.__odinTestStart = Date.now());
+      return Math.min(1, (Date.now() - t0) / TEST_SPAN);
+    }
+    if (now < RIDE_START) return -1;
+    if (now > RIDE_END) return 2;
+    return (now - RIDE_START) / (RIDE_END - RIDE_START);
+  }
+
+  function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  function tick() {
+    var now = Date.now();
+    var p = progress(now);
+    if (p === -1) {
+      var ms = RIDE_START - now;
+      var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
+      statusEl.textContent = "🛷 The All-Father saddles Sleipnir in " + d + "d " + h + "h " + m + "m " + s + "s";
+      countEl.textContent = "The ride begins where Yule night falls first — Christmas Eve, at the edge of the Pacific.";
+      return;
+    }
+    if (p === 2) {
+      statusEl.textContent = "🌅 The ride is done. Every chimney visited. See you next Yule.";
+      countEl.innerHTML = "Gifts delivered: <b>" + fmt(CITIES.reduce(function (a, c) { return a + c[3]; }, 0)) + "</b>";
+      return;
+    }
+    var lon = 180 - p * 360;
+    var lat = 28 + 26 * Math.sin(p * Math.PI * 5);
+    marker.setLatLng([lat, lon]);
+    trailPts.push([lat, lon]);
+    if (trailPts.length > 400) trailPts.shift();
+    trail.setLatLngs(trailPts);
+    var gifts = 0, lastStop = null, nextStop = null, visited = [];
+    CITIES.forEach(function (c) {
+      if (p >= c[4]) { gifts += c[3]; lastStop = c; visited.push(c); }
+      else if (!nextStop) nextStop = c;
+    });
+    statusEl.textContent = lastStop ? "🎁 Just visited: " + lastStop[0] : "🌌 The ride is on — first stop coming up…";
+    countEl.innerHTML = "Gifts delivered: <b>" + fmt(gifts) + "</b>" + (nextStop ? " &nbsp;·&nbsp; Next: " + nextStop[0] : "");
+    stopsEl.innerHTML = visited.slice(-8).reverse().map(function (c) {
+      return "<li>✓ " + c[0] + " <span class='t'>— " + fmt(c[3]) + " gifts</span></li>";
+    }).join("");
+  }
+  tick();
+  setInterval(tick, TEST ? 250 : 1000);
+})();
+</script>
+</body>
+</html>
