@@ -22,6 +22,7 @@
   .foot { text-align:center; color:#8fa5ba; font-size: 13.5px; margin-top: 16px; line-height: 1.5; }
   a { color:#ffd76a; }
   .odin-dot { background:#ffd76a; border:3px solid #7a5c00; border-radius:50%; box-shadow: 0 0 18px 6px rgba(255,215,106,.65); }
+  .sleipnir-mark { filter: drop-shadow(0 0 7px rgba(255,215,106,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.65)); }
 </style>
 </head>
 <body>
@@ -106,7 +107,8 @@
     maxZoom: 18, attribution: "Esri, Maxar, Earthstar Geographics"
   }).addTo(map);
 
-  var icon = L.divIcon({ className: "", html: '<div class="odin-dot" style="width:22px;height:22px;"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+  var SLEIPNIR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" width="92" height="60"><g fill="#f2c14e"><path d="M68,82 C40,88 22,108 18,134 C32,124 42,111 52,102 C58,96 66,92 72,90 Z"/><path d="M70,78 C100,64 160,60 196,68 C214,72 222,84 219,97 C216,110 202,117 182,119 C150,126 120,126 104,119 C82,118 68,106 67,92 C67,86 68,81 70,78 Z"/><path d="M186,70 C198,50 210,36 226,26 L246,40 C236,48 230,58 227,72 C224,86 227,99 234,108 L202,114 C193,100 188,85 186,70 Z"/><path d="M221,22 L252,30 C261,33 263,42 256,49 L236,57 C227,49 220,36 221,22 Z"/><path d="M226,23 L222,7 L237,18 Z"/><path d="M188,64 C199,47 211,34 224,25 C214,45 208,59 205,76 C198,72 192,68 188,64 Z"/><path d="M120,68 L174,68 L169,90 L125,90 Z" fill="#c9920e"/><path d="M132,34 C144,29 157,35 161,48 L157,76 L130,76 C126,60 126,44 132,34 Z"/><path d="M135,38 C108,44 86,61 75,86 C94,83 116,76 133,65 Z"/><path d="M140,72 L156,100 L147,103 L130,78 Z"/><path d="M143,28 L158,32 L149,51 Z"/><path d="M135,14 L143,3 L155,12 Z"/><path d="M124,16 L166,11 L167,18 L125,23 Z"/></g><circle cx="145" cy="21" r="9" fill="#f2c14e"/><g stroke="#f2c14e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M196,108 L232,122 L262,110"/><path d="M201,110 L226,141 L254,149"/><path d="M193,112 L203,149 L224,170"/><path d="M185,110 L180,145 L192,168"/><path d="M84,108 L52,122 L24,110"/><path d="M79,110 L62,143 L38,155"/><path d="M90,112 L93,149 L82,172"/><path d="M100,110 L118,139 L112,164"/></g><path d="M153,47 L167,65" stroke="#f2c14e" stroke-width="7" stroke-linecap="round"/><path d="M165,66 L205,4 L211,6 L172,70 Z" fill="#f2c14e"/><path d="M205,4 L213,19 L198,18 Z" fill="#f2c14e"/><path d="M168,63 C194,58 216,52 235,47" stroke="#f2c14e" stroke-width="2.5" fill="none" opacity="0.85"/></svg>';
+  var icon = L.divIcon({ className: "", html: '<div class="sleipnir-mark">' + SLEIPNIR_SVG + '</div>', iconSize: [92, 60], iconAnchor: [46, 30] });
   var marker = L.marker([64.1, -21.9], { icon: icon }).addTo(map); // waiting near Iceland / the north
   var trail = L.polyline([], { color: "#ffd76a", weight: 2, opacity: 0.7 }).addTo(map);
 
