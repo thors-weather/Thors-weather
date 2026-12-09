@@ -102,8 +102,8 @@
   CITIES.sort(function (a, b) { return a[4] - b[4]; });
 
   var map = L.map("map", { worldCopyJump: true }).setView([25, 0], 2);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    maxZoom: 18, attribution: "© OpenStreetMap contributors © CARTO"
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 18, attribution: "Esri, Maxar, Earthstar Geographics"
   }).addTo(map);
 
   var icon = L.divIcon({ className: "", html: '<div class="odin-dot" style="width:22px;height:22px;"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
