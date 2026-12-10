@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odin's Ride — The All-Father Tracker | Thor's Weather</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  body { margin:0; background:#0a1423; color:#f0f0eb; font-family: Georgia, 'Times New Roman', serif; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 18px 14px 40px; }
+  h1 { color:#ffd76a; text-align:center; font-size: 34px; margin: 10px 0 2px; letter-spacing: 1px; }
+  .sub { text-align:center; color:#d4af37; margin: 0 0 6px; font-size: 17px; }
+  .lore { text-align:center; color:#cfd8e3; font-size: 15px; line-height:1.5; max-width: 640px; margin: 8px auto 16px; }
+  #map { height: 52vh; min-height: 340px; border: 2px solid #d4af37; border-radius: 14px; }
+  .panel { background: rgba(16,28,48,.95); border:1px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+  .big { font-size: 24px; color:#ffd76a; text-align:center; margin: 2px 0; }
+  .count { font-size: 19px; text-align:center; margin: 4px 0; color:#f0f0eb; }
+  .count b { color:#ffd76a; }
+  #stops { list-style:none; margin: 10px 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
+  #stops li { padding: 5px 2px; border-bottom: 1px solid rgba(212,175,55,.18); font-size: 15.5px; }
+  #stops li .t { color:#9fb4c8; font-size: 13.5px; }
+  .foot { text-align:center; color:#8fa5ba; font-size: 13.5px; margin-top: 16px; line-height: 1.5; }
+  a { color:#ffd76a; }
+  .odin-dot { background:#ffd76a; border:3px solid #7a5c00; border-radius:50%; box-shadow: 0 0 18px 6px rgba(255,215,106,.65); }
+  .sleipnir-mark { filter: drop-shadow(0 0 7px rgba(255,215,106,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.65)); }
+  .switch { text-align:center; margin: 4px 0 12px; }
+  .switch .who { color:#9fb4c8; font-size: 14px; letter-spacing: 2px; display:block; margin-bottom: 7px; }
+  .switch button { font-family: inherit; font-size: 16.5px; padding: 9px 16px; margin: 0 4px; border-radius: 999px; border: 1.5px solid #d4af37; background: transparent; color: #ffd76a; cursor: pointer; }
+  .switch button.on { background: #d4af37; color: #0a1423; font-weight: bold; }
+  .watch { text-align:center; margin: 0 auto 14px; max-width: 640px; background: rgba(16,28,48,.95); border:1px solid rgba(212,175,55,.55); border-radius: 12px; padding: 12px 14px; }
+  .watch .wt { color:#ffd76a; font-size: 17px; margin: 0 0 4px; }
+  .watch .wd { color:#cfd8e3; font-size: 14px; margin: 0 0 9px; line-height: 1.45; }
+  .watch select { font-family: inherit; font-size: 15.5px; padding: 8px 10px; border-radius: 8px; border: 1px solid #d4af37; background: #0a1423; color: #f0f0eb; max-width: 78%; }
+  .watch button { font-family: inherit; font-size: 15.5px; padding: 8px 14px; margin-left: 6px; border-radius: 999px; border: 1.5px solid #d4af37; background: #d4af37; color: #0a1423; font-weight: bold; cursor: pointer; }
+  .watch .wn { color:#9fb4c8; font-size: 13.5px; margin: 9px 0 0; }
+  #bellBanner { display:none; margin: 0 auto 14px; max-width: 640px; text-align:center; background: #7a1d12; border: 2px solid #ffd76a; color: #ffe9a8; border-radius: 12px; padding: 13px 16px; font-size: 19px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="rideTitle">🌌 ODIN'S RIDE</h1>
+  <p class="sub" id="rideSub">The All-Father Tracker — Thor's Weather</p>
+  <p class="lore" id="rideLore">Long before any tracker, the old poems named Odin <b>Jólnir — the Yule One</b> —
+  the long-bearded rider who crosses the midwinter night sky. On Yule night, we follow his ride around the world.</p>
+
+  <div class="switch">
+    <span class="who">WHO ARE YOU FOLLOWING?</span>
+    <button id="modeOdin" type="button">🐎 The Yule One</button>
+    <button id="modeSanta" type="button">🎅 Santa Claus</button>
+  </div>
+
+  <div id="bellBanner"></div>
+
+  <div id="map"></div>
+
+  <div class="watch">
+    <p class="wt">🔔 The Family Bell</p>
+    <p class="wd">Pick your town. Five minutes before he gets there, this page rings —
+    that's your cue to get the little ones to the window. The bell only rings on Christmas Eve.</p>
+    <select id="townPick"></select><button id="bellBtn" type="button">Set the bell</button>
+    <p class="wn" id="watchNote"></p>
+  </div>
+
+  <div class="panel">
+    <p class="big" id="statusLine">The ride has not begun…</p>
+    <p class="count" id="countLine"></p>
+    <ul id="stops"></ul>
+  </div>
+
+  <p class="foot">A bit of Yule fun from Thor's Weather — Weather Wielders of Asgard.<br>
+  The ride follows the night: it begins where Christmas Eve first falls, at the edge of the Pacific,
+  and rolls west with the dark. <a href="/">← Back to Thor's Weather</a></p>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// THE RIDE — one night, two riders. The watcher picks who they follow:
+// Jólnir the Yule One, or Santa Claus. Same map, same night math, same
+// stops — only the rider, the words, and the home gate change.
+// Ride window: Dec 24 06:00 UTC to Dec 25 12:00 UTC (30 hours),
+// following the night westward. ?test=1 compresses the ride into
+// ~2 minutes so it can be previewed any day of the year.
+(function () {
+  var TEST = /[?&]test=1/.test(location.search);
+  var RIDE_START = Date.UTC(2026, 11, 24, 6, 0, 0);
+  var RIDE_END = Date.UTC(2026, 11, 25, 12, 0, 0);
+  var TEST_SPAN = 120000; // 2 minutes
+
+  var MODE = "odin";
+  try { if (localStorage.getItem("thorsRideMode") === "santa") MODE = "santa"; } catch (e) {}
+
+  var SLEIPNIR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" width="92" height="60"><g fill="#f2c14e"><path d="M68,82 C40,88 22,108 18,134 C32,124 42,111 52,102 C58,96 66,92 72,90 Z"/><path d="M70,78 C100,64 160,60 196,68 C214,72 222,84 219,97 C216,110 202,117 182,119 C150,126 120,126 104,119 C82,118 68,106 67,92 C67,86 68,81 70,78 Z"/><path d="M186,70 C198,50 210,36 226,26 L246,40 C236,48 230,58 227,72 C224,86 227,99 234,108 L202,114 C193,100 188,85 186,70 Z"/><path d="M221,22 L252,30 C261,33 263,42 256,49 L236,57 C227,49 220,36 221,22 Z"/><path d="M226,23 L222,7 L237,18 Z"/><path d="M188,64 C199,47 211,34 224,25 C214,45 208,59 205,76 C198,72 192,68 188,64 Z"/><path d="M120,68 L174,68 L169,90 L125,90 Z" fill="#c9920e"/><path d="M132,34 C144,29 157,35 161,48 L157,76 L130,76 C126,60 126,44 132,34 Z"/><path d="M135,38 C108,44 86,61 75,86 C94,83 116,76 133,65 Z"/><path d="M140,72 L156,100 L147,103 L130,78 Z"/><path d="M143,28 L158,32 L149,51 Z"/><path d="M135,14 L143,3 L155,12 Z"/><path d="M124,16 L166,11 L167,18 L125,23 Z"/></g><circle cx="145" cy="21" r="9" fill="#f2c14e"/><g stroke="#f2c14e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M196,108 L232,122 L262,110"/><path d="M201,110 L226,141 L254,149"/><path d="M193,112 L203,149 L224,170"/><path d="M185,110 L180,145 L192,168"/><path d="M84,108 L52,122 L24,110"/><path d="M79,110 L62,143 L38,155"/><path d="M90,112 L93,149 L82,172"/><path d="M100,110 L118,139 L112,164"/></g><path d="M153,47 L167,65" stroke="#f2c14e" stroke-width="7" stroke-linecap="round"/><path d="M165,66 L205,4 L211,6 L172,70 Z" fill="#f2c14e"/><path d="M205,4 L213,19 L198,18 Z" fill="#f2c14e"/><path d="M168,63 C194,58 216,52 235,47" stroke="#f2c14e" stroke-width="2.5" fill="none" opacity="0.85"/></svg>';
+
+  // Santa's sleigh, drawn in the same gold as Sleipnir: sleigh at the
+  // left with Santa and his sack, two reindeer ahead at the right.
+  // No red nose — that deer belongs to somebody else's story.
+  var SLEIGH_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" width="92" height="60"><g fill="#f2c14e"><path d="M30,128 C30,108 48,100 78,100 L150,100 C168,100 176,110 174,124 L170,140 C140,152 60,150 30,128 Z"/><path d="M96,66 C96,50 110,42 122,50 L168,34 L164,58 L128,66 C124,80 126,92 132,102 L100,104 C94,90 93,77 96,66 Z"/><circle cx="112" cy="40" r="11"/><path d="M98,34 L128,22 L124,40 L102,44 Z"/><path d="M92,30 L104,12 L112,28 Z"/><path d="M158,84 C172,72 192,74 200,88 C206,99 200,110 188,112 L160,108 C154,100 153,91 158,84 Z"/><path d="M212,84 C222,66 236,54 252,50 L258,66 C248,72 242,80 240,92 L216,100 C211,95 210,89 212,84 Z"/><path d="M246,44 L262,54 C267,58 266,65 260,68 L244,66 C240,59 241,50 246,44 Z"/><path d="M250,46 L244,28 L258,40 Z"/><path d="M252,44 C256,34 262,26 270,20 L274,32 C267,38 260,42 252,44 Z"/><path d="M268,58 C278,46 290,40 300,42 L298,54 C290,58 280,60 268,58 Z"/></g><g stroke="#f2c14e" stroke-width="7" stroke-linecap="round" fill="none"><path d="M228,96 L244,124 L268,128"/><path d="M234,98 L236,128 L252,146"/><path d="M214,98 L204,126 L216,144"/><path d="M206,96 L188,118 L196,134"/></g><path d="M16,168 C60,158 120,156 176,160 L268,160 C292,160 306,150 308,136" stroke="#f2c14e" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M60,150 L56,166 M150,152 L148,162 M236,152 L240,162" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/><path d="M172,96 C192,88 206,80 220,70" stroke="#f2c14e" stroke-width="2.5" fill="none" opacity="0.85"/></svg>';
+
+  var MODES = {
+    odin: {
+      title: "🌌 ODIN'S RIDE",
+      docTitle: "Odin's Ride — The All-Father Tracker | Thor's Weather",
+      sub: "The All-Father Tracker — Thor's Weather",
+      lore: 'Long before any tracker, the old poems named Odin <b>Jólnir — the Yule One</b> — the long-bearded rider who crosses the midwinter night sky. On Yule night, we follow his ride around the world.',
+      svg: SLEIPNIR_SVG,
+      home: [70, -19], homeLabel: "⚡ ASGARD",
+      countdown: function (t) { return "🐎 The All-Father saddles Sleipnir in " + t; },
+      preRide: "The ride begins where Yule night falls first — Christmas Eve, at the edge of the Pacific.",
+      depart: "🌌 He has left Asgard — riding for the first stop: Kiritimati, Christmas Island",
+      onWay: "🌌 The ride is on — first stop coming up…",
+      done: "🌅 The ride is done. Every chimney visited. See you next Yule.",
+      bellSoon: function (town) { return "🔔 <b>5 MINUTES OUT — " + town + "!</b><br>The Yule One is almost there. Get the little ones to the window."; },
+      bellHere: function (town) { return "🎁 <b>He's here — " + town + "!</b><br>The Yule One rides over your town right now."; }
+    },
+    santa: {
+      title: "🎅 SANTA'S RIDE",
+      docTitle: "Santa's Ride — The Christmas Eve Tracker | Thor's Weather",
+      sub: "The Christmas Eve Tracker — Thor's Weather",
+      lore: "Every Christmas Eve, Santa Claus crosses the night sky in his sleigh, bringing gifts to children all over the world. On Christmas Eve, we follow his ride around the world.",
+      svg: SLEIGH_SVG,
+      home: [84, -19], homeLabel: "★ NORTH POLE",
+      countdown: function (t) { return "🛷 Santa is packing the sleigh in " + t; },
+      preRide: "The ride begins where Christmas Eve falls first — at the edge of the Pacific.",
+      depart: "✨ He has left the North Pole — riding for the first stop: Kiritimati, Christmas Island",
+      onWay: "✨ The ride is on — first stop coming up…",
+      done: "🌅 The ride is done. Every chimney visited. Merry Christmas — see you next year.",
+      bellSoon: function (town) { return "🔔 <b>5 MINUTES OUT — " + town + "!</b><br>Santa is almost there. Get the little ones to the window."; },
+      bellHere: function (town) { return "🎁 <b>He's here — " + town + "!</b><br>Santa rides over your town right now."; }
+    }
+  };
+  var R = MODES[MODE];
+
+  document.title = R.docTitle;
+  document.getElementById("rideTitle").textContent = R.title;
+  document.getElementById("rideSub").textContent = R.sub;
+  document.getElementById("rideLore").innerHTML = R.lore;
+  document.getElementById("modeOdin").className = MODE === "odin" ? "on" : "";
+  document.getElementById("modeSanta").className = MODE === "santa" ? "on" : "";
+  function setMode(m) {
+    if (m === MODE) return;
+    try { localStorage.setItem("thorsRideMode", m); } catch (e) {}
+    location.reload();
+  }
+  document.getElementById("modeOdin").addEventListener("click", function () { setMode("odin"); });
+  document.getElementById("modeSanta").addEventListener("click", function () { setMode("santa"); });
+
+  // Stops: [name, lat, lon, gifts] — gifts are playful numbers, bigger
+  // for bigger places. A stop is "visited" when the ride's night line
+  // (moving west from +180) passes its longitude.
+  var CITIES = [
+    ["Kiritimati, Christmas Island", 1.9, -157.4, 1200],
+    ["Auckland, New Zealand", -36.8, 174.8, 380000],
+    ["Sydney, Australia", -33.9, 151.2, 1150000],
+    ["Tokyo, Japan", 35.7, 139.7, 2900000],
+    ["Beijing, China", 39.9, 116.4, 3400000],
+    ["Bangkok, Thailand", 13.8, 100.5, 1900000],
+    ["Dhaka, Bangladesh", 23.8, 90.4, 2600000],
+    ["Delhi, India", 28.6, 77.2, 3900000],
+    ["Karachi, Pakistan", 24.9, 67.0, 2100000],
+    ["Dubai, UAE", 25.2, 55.3, 640000],
+    ["Riyadh, Saudi Arabia", 24.7, 46.7, 890000],
+    ["Moscow, Russia", 55.8, 37.6, 1700000],
+    ["Istanbul, Türkiye", 41.0, 28.9, 2000000],
+    ["Cairo, Egypt", 30.0, 31.2, 2400000],
+    ["Athens, Greece", 38.0, 23.7, 720000],
+    ["Johannesburg, South Africa", -26.2, 28.0, 810000],
+    ["Berlin, Germany", 52.5, 13.4, 690000],
+    ["Paris, France", 48.9, 2.4, 1500000],
+    ["London, England", 51.5, -0.1, 1600000],
+    ["Reykjavík, Iceland", 64.1, -21.9, 38000],
+    ["São Paulo, Brazil", -23.6, -46.6, 2300000],
+    ["Buenos Aires, Argentina", -34.6, -58.4, 1400000],
+    ["Santiago, Chile", -33.4, -70.7, 990000],
+    ["New York City, USA", 40.7, -74.0, 2100000],
+    ["Toronto, Canada", 43.7, -79.4, 760000],
+    ["Harleton, Texas, USA", 32.7, -94.5, 1500],
+    ["Chicago, USA", 41.9, -87.6, 980000],
+    ["Denver, USA", 39.7, -105.0, 620000],
+    ["Mexico City, Mexico", 19.4, -99.1, 2500000],
+    ["Los Angeles, USA", 34.1, -118.2, 1300000],
+    ["Anchorage, Alaska, USA", 61.2, -149.9, 65000],
+    ["Honolulu, Hawaii, USA", 21.3, -157.8, 210000]
+  ];
+  // progress point (0..1) at which each stop is reached, westward from +180
+  CITIES.forEach(function (c) { c.push((180 - c[2]) / 360); });
+  // Kiritimati sits just west of the date line (UTC+14, the first place
+  // on Earth to see Christmas Eve), so the ride reaches it first even
+  // though its longitude reads -157.
+  CITIES.forEach(function (c) { if (c[0].indexOf("Kiritimati") === 0) c[4] = 0.002; });
+  CITIES.sort(function (a, b) { return a[4] - b[4]; });
+
+  var map = L.map("map", { worldCopyJump: true }).setView([25, 0], 2);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 18, attribution: "Esri, Maxar, Earthstar Geographics"
+  }).addTo(map);
+
+  var icon = L.divIcon({ className: "", html: '<div class="sleipnir-mark">' + R.svg + '</div>', iconSize: [92, 60], iconAnchor: [46, 30] });
+  var HOME = R.home; // Asgard for the Yule One, the North Pole for Santa
+  var marker = L.marker(HOME, { icon: icon }).addTo(map); // waiting at home
+  L.marker(HOME, { interactive: false, icon: L.divIcon({ className: "", html: '<div style="color:#ffd76a;font-size:12px;letter-spacing:3px;text-shadow:0 0 6px #000,0 1px 2px #000;white-space:nowrap;">' + R.homeLabel + '</div>', iconSize: [110, 16], iconAnchor: [-52, 8] }) }).addTo(map);
+  var trail = L.polyline([], { color: "#ffd76a", weight: 2, opacity: 0.7 }).addTo(map);
+
+  var statusEl = document.getElementById("statusLine");
+  var countEl = document.getElementById("countLine");
+  var stopsEl = document.getElementById("stops");
+  var bannerEl = document.getElementById("bellBanner");
+  var trailPts = [];
+
+  // ---- The Family Bell -------------------------------------------------
+  // The watcher picks a town; five minutes before the rider reaches it
+  // (by the ride's own math) the page rings: a deep drum for the Yule
+  // One, sleigh bells for Santa. In test mode the lead shrinks so the
+  // bell can be heard in the 2-minute preview ride.
+  var LEAD = TEST ? 0.03 : (5 * 60 * 1000) / (RIDE_END - RIDE_START);
+  var townPick = document.getElementById("townPick");
+  var watchNote = document.getElementById("watchNote");
+  var watchedName = "";
+  try { watchedName = localStorage.getItem("thorsRideTown") || ""; } catch (e) {}
+  CITIES.forEach(function (c) {
+    var o = document.createElement("option");
+    o.value = c[0]; o.textContent = c[0];
+    if (c[0] === watchedName) o.selected = true;
+    townPick.appendChild(o);
+  });
+  if (!watchedName && townPick.options.length) watchedName = "";
+  function watchedCity() {
+    for (var i = 0; i < CITIES.length; i++) if (CITIES[i][0] === watchedName) return CITIES[i];
+    return null;
+  }
+  function noteText() {
+    var w = watchedCity();
+    if (!w) { watchNote.textContent = ""; return; }
+    watchNote.textContent = "🔔 Bell set for " + w[0] + " — it rings 5 minutes before he gets there.";
+  }
+  noteText();
+
+  var audioCtx = null;
+  function hearBell(soft) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t0 = audioCtx.currentTime + 0.02;
+      var vol = soft ? 0.15 : 0.5;
+      if (MODE === "odin") {
+        // three deep drum hits
+        for (var i = 0; i < 3; i++) {
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(110, t0 + i * 0.38);
+          o.frequency.exponentialRampToValueAtTime(42, t0 + i * 0.38 + 0.22);
+          g.gain.setValueAtTime(vol, t0 + i * 0.38);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + i * 0.38 + 0.3);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t0 + i * 0.38); o.stop(t0 + i * 0.38 + 0.32);
+        }
+      } else {
+        // sleigh bells: a bright jingling run, two notes trading places
+        var notes = [1975.5, 2637.0];
+        for (var j = 0; j < 9; j++) {
+          var o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+          o2.type = "triangle";
+          o2.frequency.value = notes[j % 2];
+          var st = t0 + j * 0.13;
+          g2.gain.setValueAtTime(vol * 0.55, st);
+          g2.gain.exponentialRampToValueAtTime(0.001, st + 0.11);
+          o2.connect(g2); g2.connect(audioCtx.destination);
+          o2.start(st); o2.stop(st + 0.12);
+        }
+      }
+    } catch (e) { /* the banner still shows even if sound is blocked */ }
+  }
+
+  var bellStage = 0; // 0 = waiting, 1 = 5-minutes-out rung, 2 = arrival rung
+  try {
+    var savedStage = localStorage.getItem("thorsRideBellStage") || "";
+    if (savedStage === RIDE_START + ":" + watchedName + ":1") bellStage = 1;
+    if (savedStage === RIDE_START + ":" + watchedName + ":2") bellStage = 2;
+  } catch (e) {}
+  function saveStage() {
+    try { localStorage.setItem("thorsRideBellStage", RIDE_START + ":" + watchedName + ":" + bellStage); } catch (e) {}
+  }
+  function ringBell(stage) {
+    var w = watchedCity();
+    if (!w) return;
+    bellStage = stage; saveStage();
+    bannerEl.innerHTML = stage === 1 ? R.bellSoon(w[0]) : R.bellHere(w[0]);
+    bannerEl.style.display = "block";
+    hearBell(false);
+    if (navigator.vibrate) navigator.vibrate(stage === 1 ? [200, 100, 200] : [300, 100, 300, 100, 300]);
+  }
+  document.getElementById("bellBtn").addEventListener("click", function () {
+    watchedName = townPick.value;
+    bellStage = 0; saveStage();
+    bannerEl.style.display = "none";
+    try { localStorage.setItem("thorsRideTown", watchedName); } catch (e) {}
+    noteText();
+    hearBell(true); // one soft ring, so you know the sound works
+  });
+
+  function checkBell(p) {
+    var w = watchedCity();
+    if (!w) return;
+    if (bellStage === 0 && p >= w[4] - LEAD && p < w[4]) ringBell(1);
+    else if (bellStage <= 1 && p >= w[4]) ringBell(2);
+  }
+  // ---- end of the Family Bell ------------------------------------------
+
+  function progress(now) {
+    if (TEST) {
+      var t0 = window.__odinTestStart || (window.__odinTestStart = Date.now());
+      return Math.min(1, (Date.now() - t0) / TEST_SPAN);
+    }
+    if (now < RIDE_START) return -1;
+    if (now > RIDE_END) return 2;
+    return (now - RIDE_START) / (RIDE_END - RIDE_START);
+  }
+
+  function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  function tick() {
+    var now = Date.now();
+    var p = progress(now);
+    if (p === -1) {
+      var ms = RIDE_START - now;
+      var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
+      statusEl.textContent = R.countdown(d + "d " + h + "h " + m + "m " + s + "s");
+      countEl.textContent = R.preRide;
+      return;
+    }
+    if (p === 2) {
+      statusEl.textContent = R.done;
+      countEl.innerHTML = "Gifts delivered: <b>" + fmt(CITIES.reduce(function (a, c) { return a + c[3]; }, 0)) + "</b>";
+      return;
+    }
+    var lon = 180 - p * 360;
+    var lat = 28 + 26 * Math.sin(p * Math.PI * 5);
+    if (p < 0.03) {
+      // The departure: the first leg of the ride is home -> the night
+      // line, flown over the first ~3% of the ride. Longitude runs west
+      // from home across the date line to the ride's longitude.
+      var q = p / 0.03;
+      var endLon = lon - 360; // unwrap westward
+      var dLon = HOME[1] + (endLon - HOME[1]) * q;
+      var dLat = HOME[0] + (lat - HOME[0]) * q;
+      if (dLon < -180) dLon += 360;
+      lat = dLat; lon = dLon;
+    }
+    marker.setLatLng([lat, lon]);
+    trailPts.push([lat, lon]);
+    if (trailPts.length > 400) trailPts.shift();
+    trail.setLatLngs(trailPts);
+    checkBell(p);
+    var gifts = 0, lastStop = null, nextStop = null, visited = [];
+    CITIES.forEach(function (c) {
+      if (p >= c[4]) { gifts += c[3]; lastStop = c; visited.push(c); }
+      else if (!nextStop) nextStop = c;
+    });
+    statusEl.textContent = lastStop ? "🎁 Just visited: " + lastStop[0] : (p < 0.03 ? R.depart : R.onWay);
+    countEl.innerHTML = "Gifts delivered: <b>" + fmt(gifts) + "</b>" + (nextStop ? " &nbsp;·&nbsp; Next: " + nextStop[0] : "");
+    stopsEl.innerHTML = visited.slice(-8).reverse().map(function (c) {
+      return "<li>✓ " + c[0] + " <span class='t'>— " + fmt(c[3]) + " gifts</span></li>";
+    }).join("");
+  }
+  tick();
+  setInterval(tick, TEST ? 250 : 1000);
+})();
+</script>
+</body>
+</html>
