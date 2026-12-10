@@ -268,7 +268,16 @@ input {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   padding: 8px 6px;
-  margin: 0 0 12px;
+  /* Rob, 2026-12-09: the bar sat on top of the "Weather Wielders of
+     Asgard" title art. The body background art (sized 100% auto, so its
+     height is 1.2 x viewport width) carries the title band — both gold
+     lines plus "Prophesied by the Norns" — in its top ~23%, so the band
+     ends ~27.6vw below the top of the page. Main adds 18px of top
+     padding, so this margin puts the bar's top edge right below the
+     band, under "Prophesied by the Norns", at any screen width. App
+     mode never shows this bar (display:none there), so the app is
+     untouched. */
+  margin: calc(28vw - 18px) 0 12px;
   background: rgba(10,20,35,0.95);
   border: 2px solid #c9a227;
   border-radius: 12px;
