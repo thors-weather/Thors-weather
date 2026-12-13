@@ -1171,6 +1171,55 @@ window.thorRenderMorningWord = function (place, data) {
     </div>
     <!-- END APP MODE: NEXT DAYS LIST -->
   </div>
+<!-- AIR STRIP (NOW) — slim, tap to open. Air quality/UV/dust from
+     Open-Meteo Air Quality (free). Pollen: free feed is Europe-only,
+     US pollen joins this strip when a US source lands. 2026-12-12. -->
+<div class="card" id="thorAirCard" data-thor-tab="now" style="background:rgba(10,20,35,0.92);border:1px solid rgba(120,150,190,0.5);cursor:pointer;">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <span style="color:#ffd76a;font-weight:bold;">🌿 AIR</span>
+    <span id="thorAirSummary" style="color:#dfe9f5;">Pick your town…</span>
+    <span style="color:#9db8d2;">▾</span>
+  </div>
+  <div id="thorAirDetail" style="display:none;color:#dfe9f5;margin-top:10px;line-height:1.6;"></div>
+</div>
+<script>
+window.thorAirByDate = {};
+window.thorRenderAir = function(place) {
+  var sum = document.getElementById("thorAirSummary");
+  var det = document.getElementById("thorAirDetail");
+  if (!sum || !place) return;
+  var url = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + place.latitude +
+    "&longitude=" + place.longitude +
+    "&current=us_aqi,uv_index,dust&hourly=us_aqi&forecast_days=10&timezone=auto";
+  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    var aqi = d.current && d.current.us_aqi;
+    var uv = d.current && d.current.uv_index;
+    var dust = d.current && d.current.dust;
+    function word(v){ return v==null?"—":v<=50?"Good":v<=100?"Moderate":v<=150?"Unhealthy for some":v<=200?"Unhealthy":"Very unhealthy"; }
+    function uvWord(v){ return v==null?"—":v<3?"Low":v<6?"Moderate":v<8?"High":v<11?"Very high":"Extreme"; }
+    sum.textContent = word(aqi) + " · UV " + uvWord(uv) + " · Pollen —";
+    det.innerHTML = "Air quality: <b>" + word(aqi) + "</b>" + (aqi!=null?" (AQI "+Math.round(aqi)+")":"") +
+      "<br>UV index: <b>" + uvWord(uv) + "</b>" + (uv!=null?" ("+Math.round(uv)+")":"") +
+      "<br>Dust: <b>" + (dust==null?"—":dust<20?"Low":dust<50?"Moderate":"High") + "</b>" +
+      "<br>Pollen: coming — US pollen source still being hunted. We won't fake a number.";
+    window.thorAirByDate = {};
+    if (d.hourly && d.hourly.time && d.hourly.us_aqi) {
+      d.hourly.time.forEach(function(t,i){
+        var day=t.slice(0,10), v=d.hourly.us_aqi[i];
+        if (v!=null && (window.thorAirByDate[day]==null || v>window.thorAirByDate[day])) window.thorAirByDate[day]=v;
+      });
+    }
+  }).catch(function(){ sum.textContent = "Air data unavailable right now"; });
+};
+document.addEventListener("click", function(e){
+  var card = document.getElementById("thorAirCard");
+  if (card && card.contains(e.target)) {
+    var det = document.getElementById("thorAirDetail");
+    det.style.display = det.style.display === "none" ? "block" : "none";
+  }
+});
+</script>
+<!-- END AIR STRIP -->
 <!-- MÁNI'S MOON (NOW) — free for everybody. Same moon math for all;
      the four style buttons only change the words. The style pick is
      saved on the device (localStorage "thorsMoonStyle"). Moon lines
@@ -2196,6 +2245,7 @@ if (typeof window.thorRenderAppHero === "function" &&
 if (typeof window.thorRenderMorningWord === "function") {
   window.thorRenderMorningWord(place, data);
 }
+if (typeof window.thorRenderAir === "function") { try { window.thorRenderAir(place); } catch (e) {} }
 if (typeof window.thorRenderHunt === "function") {
   try { window.thorRenderHunt(place, data); } catch (e) {}
 }
@@ -2231,6 +2281,10 @@ const thorDayDetailText = function (d, idx, hi, lo, rn) {
     try {
       parts.push(window.ThorMoon.daySegment(d.time[idx], place.latitude, place.longitude));
     } catch (e) {}
+  }
+  if (window.thorAirByDate && d.time && window.thorAirByDate[d.time[idx]] != null) {
+    var av = window.thorAirByDate[d.time[idx]];
+    parts.push("Air " + (av<=50?"Good":av<=100?"Moderate":av<=150?"Unhealthy for some":"Unhealthy"));
   }
   return parts.join(" · ");
 };
