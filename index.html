@@ -1190,7 +1190,7 @@ window.thorRenderAir = function(place) {
   if (!sum || !place) return;
   var url = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + place.latitude +
     "&longitude=" + place.longitude +
-    "&current=us_aqi,uv_index,dust&hourly=us_aqi&forecast_days=10&timezone=auto";
+    "&current=us_aqi,uv_index,dust&hourly=us_aqi&forecast_days=7&timezone=auto";
   fetch(url).then(function(r){ return r.json(); }).then(function(d){
     var aqi = d.current && d.current.us_aqi;
     var uv = d.current && d.current.uv_index;
