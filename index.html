@@ -975,6 +975,7 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="tenday" aria-selected="false"><span class="app-bottom-icon">📅</span><span class="app-bottom-label">10 DAY</span></button>
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="maps" aria-selected="false"><span class="app-bottom-icon">🗺️</span><span class="app-bottom-label">MAPS</span></button>
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="roadwatch" aria-selected="false"><span class="app-bottom-icon">🏍️</span><span class="app-bottom-label">ROAD</span></button>
+  <button type="button" class="app-bottom-btn" data-thor-tab-btn="hunt" aria-selected="false"><span class="app-bottom-icon">🏹</span><span class="app-bottom-label">HUNT</span></button>
 </nav>
 <!-- END APP MODE BOTTOM BAR -->
 
@@ -986,6 +987,7 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="tenday" aria-selected="false">10 DAY</button>
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="maps" aria-selected="false">MAPS</button>
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="roadwatch" aria-selected="false">ROAD WATCH</button>
+  <button type="button" class="thor-tabbtn" data-thor-tab-btn="hunt" aria-selected="false">HUNT</button>
 </nav>
 <!-- END THOR TABS -->
 <div id="alertBanner" data-thor-tab="now" role="alert" style="display:none;background:#8b2029;color:white;padding:16px;border-radius:10px;margin:12px 0;font-weight:bold;cursor:pointer;" onclick="document.getElementById('alertDetails').style.display='block';">
@@ -1360,6 +1362,13 @@ window.thorRenderMorningWord = function (place, data) {
   .thor-layer-btn { flex:1; padding:9px 0; border-radius:9px; border:1px solid rgba(255,215,106,.45); background:#16223d; color:#f2e9d0; font-size:14px; cursor:pointer; }
   .thor-layer-btn.on { background:#d9b65f; color:#0d1526; font-weight:bold; }
 </style>
+<!-- HUNT TAB (Rob, 2026-12-12): hunter's sky — wind, pressure, moon, legal light, Texas seasons -->
+<div class="card" id="huntCard" data-thor-tab="hunt" style="background:rgba(10,20,35,0.92);border:1px solid rgba(201,162,39,0.55);">
+  <h2 style="color:#ffd76a;margin-top:0;">🏹 Hunter's Sky</h2>
+  <div id="huntBody" style="color:#dfe9f5;line-height:1.8;">Pick your town and the hunter's sky will load here.</div>
+</div>
+<!-- END HUNT TAB -->
+
 <div class="card" id="mapsCard" data-thor-tab="maps" style="background:rgba(10,20,35,0.92);border:1px solid rgba(143,211,255,0.25);">
   <h2 style="text-align:center;">⚡ Weather Map — Live Radar &amp; Lightning</h2>
   <p style="text-align:center;">Live radar and lightning, right on this map. Press play and watch the storms move. The map follows the place you search.</p>
@@ -1803,7 +1812,7 @@ window.thorSetUnits = function (sys) {
   if (window.thorLastPlace) getWeather(true, window.thorLastPlace);
 };
 
-async function getWeather(autoLoad = false, gpsPlace = null) {
+async function getWeather(autoLoad = false, gpsPlace = null, quietRefresh = false) {
   autoLoad = autoLoad === true;
   // A place the user picked by hand this session beats the auto-load:
   // a late GPS answer must never override their search.
@@ -1821,6 +1830,9 @@ async function getWeather(autoLoad = false, gpsPlace = null) {
   $("alerts").textContent = "Checking official alerts...";
 $("alertBanner").style.display = "none";
 if (typeof window.thorSafetyStripUpdate === "function") window.thorSafetyStripUpdate([]);
+  // STALE-CONDITIONS REFRESH: count in-flight loads so the resume/periodic
+  // refresher never starts a duplicate fetch on top of one already running.
+  window.thorWeatherFetchInFlight = (window.thorWeatherFetchInFlight || 0) + 1;
    try {
     let place = gpsPlace;
 
@@ -2055,10 +2067,10 @@ document.getElementById("weatherRadar").src = "https://www.rainviewer.com/map.ht
       longitude: place.longitude,
       current:
         "temperature_2m,apparent_temperature,weather_code," +
-        "wind_speed_10m,relative_humidity_2m,pressure_msl",
+        "wind_speed_10m,wind_direction_10m,relative_humidity_2m,pressure_msl",
       hourly:
         "temperature_2m,weather_code,precipitation_probability," +
-        "apparent_temperature,relative_humidity_2m,dew_point_2m,wind_gusts_10m,pressure_msl",
+        "apparent_temperature,relative_humidity_2m,dew_point_2m,wind_gusts_10m,wind_speed_10m,wind_direction_10m,pressure_msl",
       temperature_unit: window.thorTempUnitParam(),
       wind_speed_unit: window.thorWindUnitParam(),
       timezone: "auto",
@@ -2085,6 +2097,7 @@ const freyrRainCodes = [
 ];
 
 if (
+  !quietRefresh &&
   freyrRainCodes.includes(Number(c.weather_code)) &&
   typeof playFreyrRain === "function"
 ) {
@@ -2095,6 +2108,7 @@ if (
 const njordWindSpeed = Number(c.wind_speed_10m);
 
 if (
+  !quietRefresh &&
   Number.isFinite(njordWindSpeed) &&
   njordWindSpeed >= 25 &&
   typeof playNjordWind === "function"
@@ -2181,6 +2195,9 @@ if (typeof window.thorRenderAppHero === "function" &&
 // HEIMDALL'S MORNING WORD: same render pass — the day in plain words.
 if (typeof window.thorRenderMorningWord === "function") {
   window.thorRenderMorningWord(place, data);
+}
+if (typeof window.thorRenderHunt === "function") {
+  try { window.thorRenderHunt(place, data); } catch (e) {}
 }
 
 // APP MODE: the next-days list is filled by this same render pass
@@ -2514,6 +2531,9 @@ $("alertBanner").style.display = features.length ? "block" : "none"; $("alertBan
     }
 
     $("status").textContent = "Weather lookup complete.";
+    // STALE-CONDITIONS REFRESH: stamp only a successful load, so a failed
+    // fetch never marks old conditions as fresh.
+    window.thorLastWeatherLoadAt = Date.now();
     // Smoothly scroll to the weather results after a successful search
 const weatherResults = document.getElementById("location");
 
@@ -2536,6 +2556,9 @@ if (blitzortungLink) {
 
     $("alerts").textContent =
       "Could not check alerts. Please try again.";
+  } finally {
+    window.thorWeatherFetchInFlight =
+      Math.max(0, (window.thorWeatherFetchInFlight || 1) - 1);
   }
 }
   // FOLLOW MY WEATHER - GPS TRACKING STATE
@@ -2637,6 +2660,29 @@ function thorAutoLoadOnOpen() {
   );
 }
 // END ASGARD AUTO-LOAD ON OPEN
+// STALE-CONDITIONS REFRESH: a WebView left open all morning must not keep
+// showing early-morning conditions. When the page comes back to the front
+// (or every 15 minutes while it stays visible), reload the SAME place
+// already on screen if the last successful load is over 10 minutes old.
+// Reloading window.thorLastPlace preserves manual searches, GPS/home
+// choices, and units; the #road-watch deep link and active GPS-follow
+// (which updates itself) are left alone.
+var THOR_WEATHER_STALE_MS = 10 * 60 * 1000;
+function thorRefreshWeatherIfStale() {
+  if (document.visibilityState && document.visibilityState !== "visible") return;
+  if (window.location.hash === "#road-watch") return;
+  if (followMyWeatherActive) return;
+  if (!window.thorLastPlace) return;
+  if (window.thorWeatherFetchInFlight) return;
+  var lastLoad = window.thorLastWeatherLoadAt || 0;
+  if (Date.now() - lastLoad < THOR_WEATHER_STALE_MS) return;
+  getWeather(true, window.thorLastPlace, true);
+}
+document.addEventListener("visibilitychange", thorRefreshWeatherIfStale);
+window.addEventListener("pageshow", thorRefreshWeatherIfStale);
+window.addEventListener("focus", thorRefreshWeatherIfStale);
+setInterval(thorRefreshWeatherIfStale, 15 * 60 * 1000);
+// END STALE-CONDITIONS REFRESH
 $("search").addEventListener("click", () => getWeather(false));
 // FOLLOW MY WEATHER - GPS BUTTON CONTROL
 const followMyWeatherButton = document.getElementById("followMyWeatherButton");
@@ -5630,6 +5676,86 @@ window.thorToggleDayDetail = function (panel) {
   });
 })();
 // ===== END MÁNI'S MOON =====
+</script>
+
+<script>
+// HUNT TAB render (Rob, 2026-12-12): plain hunter's sky from the same
+// Open-Meteo pass. Weather works for any town; season dates are Texas
+// 2026-27 (TPWD) until more states are added verified, one at a time.
+window.thorRenderHunt = function (place, data) {
+  var el = document.getElementById("huntBody");
+  if (!el || !data || !data.current) return;
+  var c = data.current, d = data.daily || {};
+  var dirs = ["North","Northeast","East","Southeast","South","Southwest","West","Northwest"];
+  var dirTxt = (c.wind_direction_10m != null)
+    ? dirs[Math.round(c.wind_direction_10m / 45) % 8] : "";
+  var wind = Math.round(c.wind_speed_10m);
+  var press = "";
+  if (c.pressure_msl != null) {
+    press = window.thorUnitSys && window.thorUnitSys() === "metric"
+      ? Math.round(c.pressure_msl) + " hPa"
+      : (c.pressure_msl * 0.02953).toFixed(2) + " inHg";
+    try {
+      var hp = data.hourly.pressure_msl, ht = data.hourly.time;
+      var nowHour = String(c.time).slice(0, 13), idx = -1;
+      for (var i = 0; i < ht.length; i++) if (String(ht[i]).slice(0,13) === nowHour) { idx = i; break; }
+      if (idx >= 3) {
+        var diff = hp[idx] - hp[idx - 3];
+        press += diff > 0.7 ? ", rising" : diff < -0.7 ? ", falling" : ", steady";
+      }
+    } catch (e) {}
+  }
+  var moonTxt = "";
+  try {
+    var today = (d.time && d.time[0]) || new Date().toISOString().slice(0,10);
+    var m = window.ThorMoon.info(today, place.latitude, place.longitude);
+    moonTxt = m.glyph + " " + m.name + ", " + m.lit + "% lit";
+  } catch (e) {}
+  function fmtT(x) { return x ? new Date(x).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : "--"; }
+  var legal = "--";
+  if (d.sunrise && d.sunrise[0] && d.sunset && d.sunset[0]) {
+    legal = fmtT(new Date(d.sunrise[0]).getTime() - 30*60000) + " – " +
+            fmtT(new Date(d.sunset[0]).getTime() + 30*60000);
+  }
+  var rain = (d.precipitation_probability_max && d.precipitation_probability_max[0] != null)
+    ? d.precipitation_probability_max[0] : null;
+  var score = 0, why = [];
+  if (wind >= 3 && wind <= 12) { score++; why.push("wind's steady"); }
+  if (/falling/.test(press)) { score++; why.push("pressure's falling"); }
+  if (rain != null && rain <= 40) { score++; why.push("rain holds off"); }
+  var call = score >= 3 ? "✅ Good time to sit — " + why.join(", ") + "."
+    : score === 2 ? "🟡 Fair — " + why.join(", ") + ". Worth a sit."
+    : "🔴 Tough sky — wind, pressure, or rain is against you. Pick your spot careful.";
+  var town = (place.name || "your town").replace(/^📍\s*/, "");
+  var html = "<div style='font-weight:bold;color:#ffd76a;'>" + town +
+    (place.admin1 ? ", " + place.admin1 : "") + "</div>" +
+    "🌬 Wind: <b>" + dirTxt + " " + wind + (window.thorWindUnit ? window.thorWindUnit() : " mph") + "</b><br>" +
+    "📉 Pressure: <b>" + press + "</b><br>" +
+    (moonTxt ? "🌙 Moon: <b>" + moonTxt + "</b><br>" : "") +
+    "🌅 Shooting light: <b>" + legal + "</b> <span style='font-size:12px;'>(30 min before sunrise to 30 after sunset — check your state rules)</span><br>" +
+    (rain != null ? "🌧 Rain chance today: <b>" + rain + "%</b><br>" : "") +
+    "<div style='margin:12px 0;padding:10px;border:1px solid rgba(201,162,39,0.55);border-radius:10px;font-weight:bold;'>" + call + "</div>";
+  // Texas seasons 2026-27 (TPWD, verified 2026-12-12). Other states: coming, verified one at a time.
+  var st = String(place.admin1 || "").toLowerCase();
+  if (st === "texas" || st === "tx") {
+    var now = new Date();
+    function inRange(a,b){ return now >= new Date(a+"T00:00:00") && now <= new Date(b+"T23:59:59"); }
+    var lines = [];
+    lines.push(inRange("2026-11-07","2027-01-03") ? "🦌 <b>Deer</b> — North Zone open thru Jan 3 · South thru Jan 17"
+      : inRange("2027-01-04","2027-01-17") ? "🦌 <b>Deer</b> — late season, North thru Jan 17 · South thru Jan 31"
+      : "🦌 <b>Deer</b> — season closed, opens again in the fall");
+    lines.push(inRange("2026-12-05","2027-01-31") ? "🦆 <b>Duck</b> — open thru Jan 31 (North & South splits)"
+      : "🦆 <b>Duck</b> — check TPWD for split dates");
+    lines.push(inRange("2026-12-18","2027-01-07") ? "🕊 <b>Dove</b> — second split open (North thru Jan 7)"
+      : now < new Date("2026-12-18T00:00:00") ? "🕊 <b>Dove</b> — second split opens Dec 18"
+      : "🕊 <b>Dove</b> — check TPWD for your zone");
+    html += "<div style='margin-top:8px;'>" + lines.join("<br>") +
+      "<div style='font-size:12px;margin-top:6px;'>Texas dates from TPWD. Always check your county rules before you hunt.</div></div>";
+  } else {
+    html += "<div style='margin-top:8px;'>Season dates for your state are coming — we add them verified, one state at a time. Texas is first.</div>";
+  }
+  el.innerHTML = html;
+};
 </script>
 </body>
 </html>
