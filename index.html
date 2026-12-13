@@ -5786,13 +5786,31 @@ window.thorRenderHunt = function (place, data) {
   }
   var rain = (d.precipitation_probability_max && d.precipitation_probability_max[0] != null)
     ? d.precipitation_probability_max[0] : null;
+  // Thor's ruling 2026-12-13: hunters don't give a crap about
+  // rain — rain never counts against the sit call. Positives are
+  // steady wind and falling pressure; SIT IT OUT is only for
+  // thunderstorms/lightning (WMO 95/96/99) or wind over 20 mph.
+  var stormCode = function (x) { return x === 95 || x === 96 || x === 99; };
+  var storm = stormCode(c.weather_code) ||
+    stormCode(d.weather_code && d.weather_code[0]);
   var score = 0, why = [];
   if (wind >= 3 && wind <= 12) { score++; why.push("wind's steady"); }
   if (/falling/.test(press)) { score++; why.push("pressure's falling"); }
-  if (rain != null && rain <= 40) { score++; why.push("rain holds off"); }
-  var call = score >= 3 ? "✅ Good time to sit — " + why.join(", ") + "."
-    : score === 2 ? "🟡 Fair — " + why.join(", ") + ". Worth a sit."
-    : "🔴 Tough sky — wind, pressure, or rain is against you. Pick your spot careful.";
+  var rainNote = (rain != null && rain > 40) ? " Rain don't stop a hunt." : "";
+  var call;
+  if (storm || wind > 20) {
+    call = "🔴 Sit it out — " + (storm && wind > 20
+      ? "thunderstorms and wind over 20 mph."
+      : storm ? "thunderstorms around — lightning is no joke."
+      : "wind over 20 mph is too strong.");
+  } else if (score >= 2) {
+    call = "✅ Good time to sit — " + why.join(", ") + "." + rainNote;
+  } else if (score === 1) {
+    call = "🟡 Fair — " + why.join(", ") + ". Worth a sit." + rainNote;
+  } else {
+    call = "🟡 Fair — " + (wind < 3 ? "wind's light" : "wind's a bit strong") +
+      ", but nothing dangerous. Worth a sit." + rainNote;
+  }
   var town = (place.name || "your town").replace(/^📍\s*/, "");
   var html = "<div style='font-weight:bold;color:#ffd76a;'>" + town +
     (place.admin1 ? ", " + place.admin1 : "") + "</div>" +
