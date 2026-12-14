@@ -2161,6 +2161,11 @@ for (const [i, j] of samplePoints) {
 
 // Play Thor once when lightning is detected
 if (lightningDetected) {
+  // THOR DROP AUTO: lightning near -> drop once/session
+  try {
+    window.thorSeverePending = true;
+    if (typeof window.thorDropAuto === "function") window.thorDropAuto();
+  } catch (e) {}
   warning.textContent =
     "⚡ NOAA reports lightning activity near this location. Seek shelter if thunderstorms are nearby.";
   warning.style.display = "block";
@@ -2614,6 +2619,17 @@ if (hourlyEl && data.hourly && Array.isArray(data.hourly.time)) {
 
       const result = await response.json();
       const features = result.features || [];
+      // THOR DROP AUTO: warning/watch at loaded place -> drop once/session
+      try {
+        var thorSevereAlert = features.some(function(f){
+          var ev = ((f && f.properties && f.properties.event) || "").toLowerCase();
+          return ev.indexOf("warning") !== -1 || ev.indexOf("watch") !== -1;
+        });
+        if (thorSevereAlert) {
+          window.thorSeverePending = true;
+          if (typeof window.thorDropAuto === "function") window.thorDropAuto();
+        }
+      } catch (e) {}
       // THOR'S WEATHER — THUNDERSTORM WARNING ANIMATION
 const thorThunderstormWarning = features.some(feature =>
   (feature.properties?.event || "").toLowerCase().includes("thunderstorm warning")
@@ -5983,8 +5999,10 @@ window.thorRenderHunt = function (place, data) {
 
 <!-- THOR DROP (v27): medallion drops with lightning flash when the
      Guardian widget is tapped in lightning/watch/warning state
-     (#thor-drop / window.thorDrop from Android), or the red alert
-     strip/banner is tapped. Calm = no show. Tap skips. No sound.
+     (#thor-drop / window.thorDrop from Android), the red alert
+     strip/banner is tapped, or automatically once per session
+     when a warning/watch/lightning-near is active at the loaded
+     place on app open. Calm = no show. Tap skips. No sound.
      Fully guarded: any failure leaves the app exactly as before. -->
 <style>
 #thorDropOverlay{position:fixed;inset:0;z-index:100000;display:none;
@@ -6040,7 +6058,17 @@ window.thorRenderHunt = function (place, data) {
       setTimeout(finish,2050);
     }catch(e){ playing=false; }
   };
+  /* Automatic drop: severe weather at loaded place on app open.
+     Once per session only; calm never calls this. */
+  window.thorDropAuto=function(){
+    try{
+      if(sessionStorage.getItem("thorDropAutoPlayed")) return;
+      sessionStorage.setItem("thorDropAutoPlayed","1");
+      window.thorDrop();
+    }catch(e){}
+  };
   try{
+    if(window.thorSeverePending) window.thorDropAuto();
     if(/(^|[#&])thor-drop/.test(location.hash||"")){
       if(document.readyState==="loading")
         document.addEventListener("DOMContentLoaded",function(){window.thorDrop();});
