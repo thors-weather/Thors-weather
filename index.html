@@ -5,6 +5,9 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Weather Wielders of Asgard</title>
 <!-- ASGARD HOME SCREEN APP CONFIGURATION -->
@@ -1834,8 +1837,14 @@ window.thorCenterMapsOnPlace = function (placeArg) {
         typeof L === "undefined") return;
     var lat = Number(place.latitude), lon = Number(place.longitude);
     if (!isFinite(lat) || !isFinite(lon)) return;
-    lightningMap.invalidateSize();
-    lightningMap.fitBounds(L.latLng(lat, lon).toBounds(32186));
+    // Remember the target even when the MAPS tab is hidden: getWeather
+    // usually runs on the NOW tab, where the map container is
+    // display:none (0x0). fitBounds at 0x0 picks a nonsense zoom, and
+    // Leaflet's invalidateSize pan-compensation then shoves the center
+    // off town when the tab opens (Thor's Arkansas screenshot,
+    // 2026-12-13). So: draw/move the dot now, center only when the
+    // container has real size; showThorTab re-calls this on open.
+    window.thorMapsPlace = { latitude: lat, longitude: lon };
     if (!window.thorMapsYouRing) {
       window.thorMapsYouRing = L.circle([lat, lon], {
         radius: 16093, color: "#d4af37", weight: 2,
@@ -1854,8 +1863,56 @@ window.thorCenterMapsOnPlace = function (placeArg) {
     } else {
       window.thorMapsYouMarker.setLatLng([lat, lon]);
     }
+    var el = lightningMap.getContainer ? lightningMap.getContainer() : null;
+    var w = el ? el.clientWidth : 0, h = el ? el.clientHeight : 0;
+    if (!w || !h) { window.thorMapsNeedsCenter = true; return; }
+    // pan:false — never let a size change drag the center off town.
+    // animate:false — an animated zoom interrupted by a resize or tab
+    // switch can land off-center; the jump lands exact every time.
+    lightningMap.invalidateSize({ pan: false });
+    lightningMap.fitBounds(L.latLng(lat, lon).toBounds(32186),
+      { animate: false });
+    window.thorMapsNeedsCenter = false;
   } catch (e) {}
 };
+// SELF-UPDATE (2026-12-13): the Android WebView can keep running an old
+// copy of this page after a deploy (Thor saw the pre-fix MAPS because
+// his page loaded before the upload landed). Vercel serves
+// must-revalidate + an ETag, but a page already open never re-asks.
+// So ask: HEAD this page no-store, compare ETag with the last one
+// seen; if it changed, reload once (session guard stops loops).
+// Never reload mid-journey (Road Watch open / #road-watch).
+window.thorPageSelfUpdate = function () {
+  try {
+    if (window.location.hash === "#road-watch") return;
+    var rw = document.getElementById("roadWatchContent");
+    if (rw && rw.style.display && rw.style.display !== "none") return;
+    var now = Date.now();
+    if (window.thorSelfUpdateAt && now - window.thorSelfUpdateAt < 600000) return;
+    window.thorSelfUpdateAt = now;
+    fetch(window.location.pathname + window.location.search,
+      { method: "HEAD", cache: "no-store" })
+      .then(function (r) {
+        var etag = r.headers.get("etag");
+        if (!etag) return;
+        var seen = null, reloaded = null;
+        try {
+          seen = localStorage.getItem("thorPageEtag");
+          reloaded = sessionStorage.getItem("thorPageReloadedFor");
+        } catch (e) {}
+        try { localStorage.setItem("thorPageEtag", etag); } catch (e) {}
+        if (seen && seen !== etag && reloaded !== etag) {
+          try { sessionStorage.setItem("thorPageReloadedFor", etag); } catch (e) {}
+          window.location.reload();
+        }
+      })
+      .catch(function () {});
+  } catch (e) {}
+};
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible") window.thorPageSelfUpdate();
+});
+window.addEventListener("pageshow", function () { window.thorPageSelfUpdate(); });
 // UNITS (Rob, 2026-12-08): the app is worldwide, so numbers speak the
 // reader's language — Fahrenheit / mph / inHg for U.S.-style countries,
 // Celsius / km/h / hPa for the rest of the world. A hand choice (the
@@ -3014,7 +3071,7 @@ document.getElementById("search").addEventListener("click", function () {
   loading="lazy">
 </iframe>
 </section>
-  <script>lightningMap=L.map('lightningMap').setView([39.5,-98.35],4);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(lightningMap);</script>
+  <script>lightningMap=L.map('lightningMap').setView([39.5,-98.35],4);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(lightningMap);if(window.thorLastPlace&&typeof window.thorCenterMapsOnPlace==="function")window.thorCenterMapsOnPlace();</script>
   <script>
   
 const noaaLightningLayer = L.tileLayer.wms(
@@ -3666,7 +3723,10 @@ function openLightningFullscreen() {
 
   setTimeout(function() {
     if (typeof lightningMap !== "undefined" && lightningMap) {
-      lightningMap.invalidateSize();
+      lightningMap.invalidateSize({ pan: false });
+      if (typeof window.thorCenterMapsOnPlace === "function") {
+        window.thorCenterMapsOnPlace();
+      }
     }
   }, 150);
 }
@@ -4933,16 +4993,22 @@ window.showThorTab = function (name) {
     btn.setAttribute("aria-selected", isActive ? "true" : "false");
   });
   if (name === "maps") {
-    setTimeout(function () {
-      try {
-        if (typeof lightningMap !== "undefined" && lightningMap) {
-          lightningMap.invalidateSize();
-          if (typeof window.thorCenterMapsOnPlace === "function") {
-            window.thorCenterMapsOnPlace();
+    // Center on the loaded town once the tab has real size, then again
+    // after layout settles (app-mode map height uses 100dvh, which can
+    // shift a beat after the tab opens). Idempotent; pan:false inside
+    // the helper keeps the center glued to town.
+    [60, 350].forEach(function (ms) {
+      setTimeout(function () {
+        try {
+          if (typeof lightningMap !== "undefined" && lightningMap) {
+            lightningMap.invalidateSize({ pan: false });
+            if (typeof window.thorCenterMapsOnPlace === "function") {
+              window.thorCenterMapsOnPlace();
+            }
           }
-        }
-      } catch (e) {}
-    }, 150);
+        } catch (e) {}
+      }, ms);
+    });
   }
   // THOR SCENE: pause the living sky when its tab is hidden
   if (typeof window.thorSceneTabVisibility === "function") {
