@@ -2110,7 +2110,7 @@ window.checkNearbyLightning = async function(lat, lon) {
     QUERY_LAYERS: "ldn_lightning_strike_density",
     STYLES: "",
     CRS: "CRS:84",
-    BBOX: `${lon - 0.145 / Math.cos(lat * Math.PI / 180)},${lat - 0.145},${lon + 0.145 / Math.cos(lat * Math.PI / 180)},${lat + 0.145}`,
+    BBOX: `${lon - 0.216 / Math.cos(lat * Math.PI / 180)},${lat - 0.216},${lon + 0.216 / Math.cos(lat * Math.PI / 180)},${lat + 0.216}`,
     WIDTH: "201",
     HEIGHT: "201",
     I: "100",
@@ -2139,24 +2139,19 @@ const samplePoints = [
 let lightningDetected = false;
 
 for (const [i, j] of samplePoints) {
-  url.searchParams.set("I", i);
-  url.searchParams.set("J", j);
-
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error("NOAA request failed");
-  }
-
-  const data = await response.json();
-  if (!Array.isArray(data.features) || data.features.length === 0) {
-  throw new Error("NOAA returned no lightning density features");
-}
-  const density = Number(data.features?.[0]?.properties?.Band1);
-
-  if (Number.isFinite(density) && density > 0) {
-    lightningDetected = true;
-    break;
-  }
+  try {
+    url.searchParams.set("I", i);
+    url.searchParams.set("J", j);
+    const response = await fetch(url);
+    if (!response.ok) continue;
+    const data = await response.json();
+    if (!Array.isArray(data.features) || data.features.length === 0) continue;
+    const density = Number(data.features?.[0]?.properties?.Band1);
+    if (Number.isFinite(density) && density > 0) {
+      lightningDetected = true;
+      break;
+    }
+  } catch (pointError) { continue; }
 }
 
 // Play Thor once when lightning is detected
@@ -2301,6 +2296,13 @@ if (
     } catch (e) {}
 
     $("conditions").textContent = thorCondWord;
+    // THOR DROP AUTO: thunderstorm overhead right now -> drop.
+    try {
+      if ([95, 96, 99].indexOf(Number(c.weather_code)) !== -1) {
+        window.thorSeverePending = true;
+        if (typeof window.thorDropAuto === "function") window.thorDropAuto();
+      }
+    } catch (e) {}
 
     // THOR SCENE: match the hero sky to the current weather
     if (typeof window.thorSetScene === "function") {
@@ -6042,9 +6044,9 @@ window.thorRenderHunt = function (place, data) {
     ov.style.display="none";}catch(e){} playing=false;}
   window.thorDrop=function(state){
     try{
-      if(state==="calm"||state===0||playing) return;
+      if(state==="calm"||state===0||playing) return false;
       var ov=document.getElementById("thorDropOverlay");
-      if(!ov) return;
+      if(!ov) return false;
       playing=true;
       ov.style.display="block";
       ov.classList.remove("td-play","td-fade");
@@ -6056,17 +6058,40 @@ window.thorRenderHunt = function (place, data) {
         setTimeout(function(){hide(ov);},260); }
       ov.onclick=finish;
       setTimeout(finish,2050);
-    }catch(e){ playing=false; }
+      return true;
+    }catch(e){ playing=false; return false; }
   };
   /* Automatic drop: severe weather at loaded place on app open.
-     Once per session only; calm never calls this. */
+     Once per page load, and at most once per 30 minutes across
+     opens (timestamp in localStorage). The old sessionStorage
+     flag is ignored: WebViews can keep it across swipe-close,
+     which silenced the drop for good. Calm never calls this. */
+  var autoPlayedThisLoad=false, autoDeferred=false;
   window.thorDropAuto=function(){
     try{
-      if(sessionStorage.getItem("thorDropAutoPlayed")) return;
-      sessionStorage.setItem("thorDropAutoPlayed","1");
-      window.thorDrop();
+      if(autoPlayedThisLoad) return;
+      var last=0;
+      try{ last=Number(localStorage.getItem("thorDropAutoPlayedAt"))||0; }catch(e){}
+      if(Date.now()-last < 30*60*1000) return;
+      if(document.visibilityState==="hidden"){
+        if(!autoDeferred){ autoDeferred=true;
+          document.addEventListener("visibilitychange",function(){
+            if(document.visibilityState==="visible"){ autoDeferred=false; window.thorDropAuto(); }
+          }); }
+        return;
+      }
+      if(window.thorDrop()){
+        autoPlayedThisLoad=true;
+        try{ localStorage.setItem("thorDropAutoPlayedAt",String(Date.now())); }catch(e){}
+        try{ sessionStorage.removeItem("thorDropAutoPlayed"); }catch(e){}
+      }
     }catch(e){}
   };
+  try{
+    window.addEventListener("pageshow",function(){
+      if(window.thorSeverePending) window.thorDropAuto();
+    });
+  }catch(e){}
   try{
     if(window.thorSeverePending) window.thorDropAuto();
     if(/(^|[#&])thor-drop/.test(location.hash||"")){
