@@ -568,7 +568,7 @@ body.app-mode .search-card h2 {
    data-thor-tab attribute, so showThorTab never sets its display and
    this rule always wins — for that widget only; the forecast widget
    (#forecastWidget) is untouched and stays on the 10 DAY tab. */
-body.app-mode #ccWidget { display: none !important; }
+#ccWidget { display: none !important; }
 /* The hero is tappable in app mode: tapping toggles a detail panel
    under the chips that mirrors the hidden widget's expanded rows
    (Feels Like / Humidity / Wind), in the widget's own row style, with
@@ -5153,7 +5153,6 @@ window.thorSafetyStripUpdate = function (features) {
 // app-mode class, and the render pass in getWeather only calls them
 // through typeof guards — so the website behaves exactly as before.
 window.thorRenderAppHero = function (info) {
-  if (!document.body.classList.contains("app-mode")) return;
   var hero = document.getElementById("appHero");
   if (!hero || !info) return;
   var town = document.getElementById("appHeroTown");
@@ -5191,7 +5190,6 @@ window.thorRenderAppHero = function (info) {
   var hint = document.getElementById("appHeroTapHint");
   if (!hero) return;
   hero.addEventListener("click", function () {
-    if (!document.body.classList.contains("app-mode")) return;
     var open = hero.classList.toggle("open");
     if (hint) hint.textContent = open ? "Tap to close ▴" : "Tap for details ▾";
   });
