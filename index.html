@@ -521,9 +521,9 @@ body.app-mode .search-card h2 {
    the top of the NOW tab (same calc as the search card's), and the
    search card then drops to a normal margin directly under it. */
 #appHero { display: none; }
-body.app-mode #appHero.has-data {
+#appHero.has-data {
   display: block;
-  margin-top: calc(28vw - 12px);
+  margin-top: 12px;
   background: linear-gradient(165deg, #12283f, #081020);
   border: 2px solid #c9a227;
   border-radius: 18px;
@@ -533,7 +533,7 @@ body.app-mode #appHero.has-data {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
   box-sizing: border-box;
 }
-body.app-mode #appHero.has-data + .search-card { margin-top: 12px !important; }
+#appHero.has-data ~ .search-card { margin-top: 12px !important; }
 .app-hero-town {
   color: #ffd76a;
   font-weight: bold;
@@ -573,14 +573,14 @@ body.app-mode #ccWidget { display: none !important; }
    under the chips that mirrors the hidden widget's expanded rows
    (Feels Like / Humidity / Wind), in the widget's own row style, with
    a hint line in the widget's own .thor-widget-tap style. */
-body.app-mode #appHero.has-data { cursor: pointer; }
+#appHero.has-data { cursor: pointer; }
 .app-hero-tap {
   margin: 10px 0 0;
   font-size: 12px;
   color: #8fd3ff;
 }
 .app-hero-details { display: none; text-align: left; margin-top: 4px; }
-body.app-mode #appHero.open .app-hero-details { display: block; }
+#appHero.open .app-hero-details { display: block; }
 .app-hero-row {
   display: flex;
   justify-content: space-between;
