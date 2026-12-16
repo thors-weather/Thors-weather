@@ -1463,7 +1463,8 @@ document.addEventListener("click", function(e){
       within 75 miles. Live free data: OpenStreetMap (Overpass) +
       Recreation.gov public search + hand-checked camps. Good Sam and
       Google are LINK-OUT only for ratings/reviews — never scraped or
-      copied. No fake ratings, prices, or hookups: unknown says check.
+      copied. No fake ratings, prices, hookups, amps, or dump stations:
+      unknown says check, never guessed.
       Love's RV sites are paid/bookable; a regular Love's lot is never
       promised as free overnight. -->
  <div class="card" id="rvCampsCard" data-thor-tab="rv" style="display:none;background:#0b0b18;border:1px solid rgba(201,162,39,0.55);">
@@ -1483,7 +1484,7 @@ document.addEventListener("click", function(e){
   <div id="rvCampList"></div>
   <button type="button" id="rvMoreBtn" style="display:none;width:100%;padding:16px;font-size:19px;font-weight:bold;border:2px solid #ffc93c;border-radius:14px;background:#1d1d38;color:#ffc93c;cursor:pointer;min-height:56px;margin:0 0 16px;">Show more camps</button>
   <p style="color:#ffc93c;font-weight:bold;font-size:18px;margin:14px 0 4px;">Tap a camp → rating links + weather</p>
-  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:0;">List from OpenStreetMap contributors + Recreation.gov + camps we checked by hand. Ratings and reviews live on Good Sam / Google / Recreation.gov — tap through, we do not copy them. “Check” means the free data does not say. Prices, hookups, and free spots can change — check before you go. Also: <a target="_blank" rel="noopener" href="https://www.loves.com/promos/lovesrvstops" style="color:#9fd0ff;">Love's RV Stops (paid/bookable)</a> • <a target="_blank" rel="noopener" href="https://www.blm.gov/visit" style="color:#9fd0ff;">BLM free dry camping rules</a></p>
+  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:0;">List from OpenStreetMap contributors + Recreation.gov + camps we checked by hand. Ratings and reviews live on Good Sam / Google / Recreation.gov — tap through, we do not copy them. “Check” means the free data does not say. Prices, hookups, amps, dump stations, and free spots can change — check before you go. Also: <a target="_blank" rel="noopener" href="https://www.loves.com/promos/lovesrvstops" style="color:#9fd0ff;">Love's RV Stops (paid/bookable)</a> • <a target="_blank" rel="noopener" href="https://www.blm.gov/visit" style="color:#9fd0ff;">BLM free dry camping rules</a></p>
  </div>
  <style>
   .rv-filter{padding:14px 22px;border-radius:999px;border:none;background:#2a2a44;color:#fff;font-size:17px;font-weight:bold;cursor:pointer;min-height:52px;}
@@ -1493,6 +1494,9 @@ document.addEventListener("click", function(e){
   .rv-camp .rv-sub{color:#ffc93c;font-weight:bold;font-size:19px;margin:0 0 6px;line-height:1.4;}
   .rv-camp .rv-line{color:#eef3fb;font-size:18px;margin:0 0 6px;line-height:1.45;}
   .rv-camp .rv-link{color:#9fd0ff;font-size:17px;font-weight:bold;}
+  .rv-badges{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px;}
+  .rv-badge{display:inline-block;padding:10px 16px;border-radius:999px;font-size:19px;font-weight:bold;line-height:1.2;border:2px solid #ffc93c;background:#ffc93c;color:#111;}
+  .rv-badge.rv-check{background:transparent;color:#dfe9f5;border-color:#8fa3bd;}
   .rv-detail{display:none;border-top:1px solid rgba(255,201,60,.5);margin-top:12px;padding-top:12px;cursor:default;}
   .rv-detail.open{display:block;}
   .rv-detail a{display:inline-block;margin:6px 8px 6px 0;padding:12px 16px;border-radius:999px;background:#ffc93c;color:#111;font-weight:bold;text-decoration:none;font-size:16px;}
@@ -1508,11 +1512,11 @@ document.addEventListener("click", function(e){
   // Hand-checked camps. Merged into the live list when in range.
   var CHECKED=[
    {name:"Randolph Rampy RV Park",town:"Tatum",state:"NM",price:"FREE",free:true,hookups:true,rated:false,
-    type:"RV park",line:"Full hookups • 3 nights max • first come",lat:33.2589,lon:-103.3118,source:"Checked by Thor's Weather",
+    type:"RV park",line:"Full hookups • 3 nights max • first come",amps:[20,30,50],dump:null,lat:33.2589,lon:-103.3118,source:"Checked by Thor's Weather",
     detail:"20/30/50 amp, water and sewer. Small town park — site count reports differ, so get there early. Checked Dec 15, 2026.",
     reviews:"https://www.campendium.com/rampy-park/page/2",reviewsLabel:"Campendium reviews"},
    {name:"Jal Lake Park",town:"Jal",state:"NM",price:"FREE*",free:true,hookups:true,rated:false,
-    type:"RV park",line:"Power + water • dump on site",lat:32.1134,lon:-103.1938,source:"Checked by Thor's Weather",
+    type:"RV park",line:"Power + water • dump on site",amps:null,dump:true,lat:32.1134,lon:-103.1938,source:"Checked by Thor's Weather",
     detail:"*Check before you go — price and stay limit (up to 3 days reported) still being verified. Checked Dec 15, 2026.",
     reviews:"",reviewsLabel:""}
   ];
@@ -1530,6 +1534,45 @@ document.addEventListener("click", function(e){
   function normName(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
   function titleCase(s){return String(s||"").toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase();})
     .replace(/\bRv\b/g,"RV").replace(/\bBlm\b/g,"BLM").replace(/\bUsfs\b/g,"USFS");}
+  // Amps + dump station: ONLY what the source data plainly says.
+  // Explicit text like "30/50 amp" or "dump station" counts; silence
+  // stays null and the card says "check" — never guessed.
+  function parseAmps(text){
+    var found={},m,re=/((?:\d{2}\s*(?:\/|,|&|and|-)\s*)+\d{2}|\d{2})\s*-?\s*amps?\b/gi;
+    text=String(text||"");
+    while((m=re.exec(text))){
+      var before=text.slice(Math.max(0,m.index-14),m.index).toLowerCase();
+      if(/\b(no|not|without)\s*$/.test(before))continue;
+      m[1].match(/\d{2}/g).forEach(function(n){
+        n=Number(n); if(n===20||n===30||n===50)found[n]=true;
+      });
+    }
+    var m2,re2=/\b(20|30|50)\s*A\b/g;
+    while((m2=re2.exec(text)))found[Number(m2[1])]=true;
+    var out=Object.keys(found).map(Number).sort(function(a,b){return a-b;});
+    return out.length?out:null;
+  }
+  function parseDump(text){
+    text=String(text||"").toLowerCase();
+    if(!/dump\s*(station)?/.test(text))return null;
+    if(/\b(no|not a|without a?)\s+(sanitary\s+)?dump/.test(text)||
+       /dump\s+station\s+(is\s+)?(not|no longer)\s+(available|provided|on site|open)/.test(text)||
+       /dump\s+station\s*:\s*(no|none|not available)/.test(text))return false;
+    if(/dump\s+station/.test(text)||/\bdump\s+(on site|available|provided)\b/.test(text))return true;
+    return null;
+  }
+  function osmAmpsDump(t){
+    var texts=[t.description||"",t.note||""];
+    Object.keys(t).forEach(function(k){
+      if(/amp/i.test(k)&&/^[0-9;\/ ,]+$/.test(String(t[k])))texts.push(String(t[k]).replace(/[;,]/g,"/")+" amp");
+      else if(/amp|socket|power|electric/i.test(k))texts.push(k+" "+t[k]);
+    });
+    var dump=null;
+    if(t.sanitary_dump_station==="yes")dump=true;
+    else if(t.sanitary_dump_station==="no")dump=false;
+    else dump=parseDump(texts.join(" "));
+    return {amps:parseAmps(texts.join(" ")),dump:dump};
+  }
   function goodSamUrl(c){
     var st=NAMES[c.state]||(center&&NAMES[center.state])||"";
     if(!st)return "https://www.goodsam.com/campgrounds-rv-parks/";
@@ -1628,10 +1671,10 @@ document.addEventListener("click", function(e){
         var hookups=t.power_supply==="yes"||t.camp_site==="serviced"||!!t.sockets||t.electricity==="yes"||(isLoves&&/hookup/i.test(name));
         var free=t.fee==="no"||/^(0|free|no charge)$/i.test(String(t.charge||"").trim());
         var price=free?"FREE":(t.charge?("Listed: "+t.charge+" — check"):(t.fee==="yes"||isLoves?"Paid — price check":"Price: check"));
+        var ad=osmAmpsDump(t);
         var bits=[];
         if(hookups)bits.push("Hookups listed");
         if(t.drinking_water==="yes")bits.push("Water");
-        if(t.sanitary_dump_station==="yes")bits.push("Dump station");
         if(t.internet_access==="wlan"||t.internet_access==="yes")bits.push("Wi-Fi listed");
         if(t.shower==="yes")bits.push("Showers");
         if(t.dog==="yes")bits.push("Dogs OK listed");
@@ -1640,9 +1683,9 @@ document.addEventListener("click", function(e){
         var st=stateCode(t["addr:state"]||"")||(String(t["addr:state"]||"").length===2?String(t["addr:state"]).toUpperCase():"");
         out.push({name:name,town:t["addr:city"]||"",state:st,lat:lat,lon:lon,
           type:t.tourism==="caravan_site"?"RV park":"Campground",
-          free:free,hookups:hookups,rated:false,rating:null,price:price,
+          free:free,hookups:hookups,amps:ad.amps,dump:ad.dump,rated:false,rating:null,price:price,
           line:bits.join(" • "),source:"OpenStreetMap",
-          detail:(hookups?"Hookups are listed in the map data — amps and water/sewer: check.":"Hookups: not listed in the free data — check before you go.")+
+          detail:(hookups?"Hookups are listed in the map data — water/sewer at your site: check.":"Hookups: not listed in the free data — check before you go.")+
                  (isLoves?" Love's RV sites are paid and bookable; a regular Love's lot is not a promised free overnight.":""),
           website:/^https?:\/\//.test(t.website||t["contact:website"]||"")?(t.website||t["contact:website"]):"",
           phone:t.phone||t["contact:phone"]||"",reviews:"",reviewsLabel:""});
@@ -1671,17 +1714,18 @@ document.addEventListener("click", function(e){
         if(t.access==="private"||t.access==="no")return;
         var addr=x.address||{};
         var isLoves=/love'?s/i.test(name);
-        var hookups=t.power_supply==="yes"||t.camp_site==="serviced"||(isLoves&&/hookup/i.test(name));
+        var hookups=t.power_supply==="yes"||t.camp_site==="serviced"||!!t.sockets||t.electricity==="yes"||(isLoves&&/hookup/i.test(name));
+        var ad=osmAmpsDump(t);
         var free=t.fee==="no";
         out.push({name:name,
           town:addr.city||addr.town||addr.village||addr.hamlet||"",
           state:((addr["ISO3166-2-lvl4"]||"").split("-")[1])||"",
           lat:parseFloat(x.lat),lon:parseFloat(x.lon),
           type:x.type==="caravan_site"?"RV park":"Campground",
-          free:free,hookups:hookups,rated:false,rating:null,
+          free:free,hookups:hookups,amps:ad.amps,dump:ad.dump,rated:false,rating:null,
           price:free?"FREE":(t.fee==="yes"||isLoves?"Paid — price check":"Price: check"),
           line:hookups?"Hookups listed":"",source:"OpenStreetMap",
-          detail:hookups?"Hookups are listed in the map data — amps and water/sewer: check.":"Hookups: not listed in the free data — check before you go.",
+          detail:hookups?"Hookups are listed in the map data — water/sewer at your site: check.":"Hookups: not listed in the free data — check before you go.",
           website:/^https?:\/\//.test(t.website||"")?t.website:"",
           phone:t.phone||"",reviews:"",reviewsLabel:""});
       });
@@ -1712,6 +1756,7 @@ document.addEventListener("click", function(e){
          out.push({name:titleCase(r.name),town:r.city||"",state:STATES[String(r.state_code||"").toLowerCase()]||"",
            lat:lat,lon:lon,type:"Federal campground",free:free,
            hookups:/full hookup|electric hookups? (are )?available|hookups? available/.test(desc),
+           amps:parseAmps(r.description||""),dump:parseDump(r.description||""),
            rated:!!(rating&&rating>=4.5&&nRatings>=10),rating:rating,nRatings:nRatings,
            price:price,line:equip.length?("Fits: "+equip.join(", ")):"",
            source:"Recreation.gov",
@@ -1736,14 +1781,22 @@ document.addEventListener("click", function(e){
     all=all.filter(function(c){return c.dist<=RADIUS_MI+0.5;});
     // Dedupe: same name near same spot — keep the richer record,
     // hand-checked and Recreation.gov ratings win.
-    function score(c){return (c.source==="Checked by Thor's Weather"?4:0)+(c.rating?3:0)+(c.hookups?1:0)+(c.town?1:0)+(c.website?1:0);}
+    function score(c){return (c.source==="Checked by Thor's Weather"?4:0)+(c.rating?3:0)+(c.hookups?1:0)+((c.amps&&c.amps.length)?1:0)+(c.dump!=null?1:0)+(c.town?1:0)+(c.website?1:0);}
     all.sort(function(a,b){return score(b)-score(a);});
     var kept=[];
     all.forEach(function(c){
-      var dup=kept.some(function(k){
-        return normName(k.name)===normName(c.name)&&distMi(k.lat,k.lon,c.lat,c.lon)<1.5;
+      var dup=null;
+      kept.forEach(function(k){
+        if(!dup&&normName(k.name)===normName(c.name)&&distMi(k.lat,k.lon,c.lat,c.lon)<1.5)dup=k;
       });
       if(!dup)kept.push(c);
+      else{
+        // Same camp in two sources: keep the richer card, but never
+        // lose plainly-stated amps/dump from the other record.
+        if(!(dup.amps&&dup.amps.length)&&c.amps&&c.amps.length)dup.amps=c.amps;
+        if(dup.dump==null&&c.dump!=null)dup.dump=c.dump;
+        if(!dup.hookups&&c.hookups)dup.hookups=true;
+      }
     });
     kept.sort(function(a,b){
       var ra=a.type==="RV park"?0:1,rb=b.type==="RV park"?0:1;
@@ -1816,9 +1869,14 @@ document.addEventListener("click", function(e){
       var ratingLine=c.rating?("★ "+c.rating.toFixed(1)+" ("+c.nRatings+" ratings, Recreation.gov)")
         :"Rating: check Good Sam / Google";
       var hookLine=c.hookups?"Hookups listed":"Hookups: check";
+      var ampsKnown=!!(c.amps&&c.amps.length);
+      var ampsBadge=ampsKnown?("⚡ "+c.amps.join(" + ")+" amp"):"⚡ Amps: check";
+      var dumpBadge=c.dump===true?"Dump: yes":(c.dump===false?"Dump: no":"Dump: check");
       var google="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c.name+" "+(place||(c.lat+","+c.lon))+" reviews");
       card.innerHTML="<h3>"+esc(c.name)+'</h3><p class="rv-sub">'+esc(sub)+'</p>'+
         '<p class="rv-line">'+esc(hookLine)+" • "+esc(ratingLine)+(c.line?"<br>"+esc(c.line):"")+'</p>'+
+        '<div class="rv-badges"><span class="rv-badge'+(ampsKnown?"":" rv-check")+'">'+esc(ampsBadge)+'</span>'+
+        '<span class="rv-badge'+(c.dump!=null?"":" rv-check")+'">'+esc(dumpBadge)+'</span></div>'+
         '<span class="rv-link">★ Rating links • Weather here</span>'+
         '<div class="rv-detail"><p class="rv-line">'+esc(c.detail||"")+'</p>'+
         '<p class="rv-line" style="color:#aebdd2;font-size:15px;">Source: '+esc(c.source)+'</p>'+
@@ -1847,7 +1905,7 @@ document.addEventListener("click", function(e){
   }
   function cacheGet(q){
     try{
-      var raw=localStorage.getItem("rvCacheV2:"+q.toLowerCase());
+      var raw=localStorage.getItem("rvCacheV3:"+q.toLowerCase());
       if(!raw)return null;
       var d=JSON.parse(raw);
       if(Date.now()-d.at>12*3600*1000)return null;
@@ -1855,7 +1913,7 @@ document.addEventListener("click", function(e){
     }catch(e){return null;}
   }
   function cacheSet(q,d){
-    try{localStorage.setItem("rvCacheV2:"+q.toLowerCase(),JSON.stringify(d));}catch(e){}
+    try{localStorage.setItem("rvCacheV3:"+q.toLowerCase(),JSON.stringify(d));}catch(e){}
   }
   function search(){
     var input=document.getElementById("rvSearchInput"),status=document.getElementById("rvStatus");
