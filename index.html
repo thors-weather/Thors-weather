@@ -293,7 +293,7 @@ input {
 .thor-tabbtn {
   flex: 1 1 0; min-width:0;
   min-height: 48px;
-  padding: 10px 14px;
+  padding: 10px 6px; font-size:14px;
   background: #0a1423;
   color: #ffd76a;
   border: 2px solid #c9a227;
@@ -468,7 +468,7 @@ body.app-mode #appNextDays { display: block; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
+  padding: 10px 6px; font-size:14px;
   background: #0d1a2e;
   color: #ffffff;
   font-weight: bold;
@@ -520,7 +520,7 @@ body.app-mode .search-card h2 {
    adds .has-data. In app mode it takes the title-art clearance slot at
    the top of the NOW tab (same calc as the search card's), and the
    search card then drops to a normal margin directly under it. */
-#appHero { display: none; }
+#appHero { display: none; scroll-margin-top: 90px; }
 #appHero.has-data {
   display: block;
   margin-top: 12px;
