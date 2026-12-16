@@ -34,6 +34,17 @@
   .watch button { font-family: inherit; font-size: 15.5px; padding: 8px 14px; margin-left: 6px; border-radius: 999px; border: 1.5px solid #d4af37; background: #d4af37; color: #0a1423; font-weight: bold; cursor: pointer; }
   .watch .wn { color:#9fb4c8; font-size: 13.5px; margin: 9px 0 0; }
   #bellBanner { display:none; margin: 0 auto 14px; max-width: 640px; text-align:center; background: #7a1d12; border: 2px solid #ffd76a; color: #ffe9a8; border-radius: 12px; padding: 13px 16px; font-size: 19px; line-height: 1.4; }
+  .feedTitle { color:#ffd76a; font-size: 20px; text-align:center; margin: 2px 0 2px; }
+  .feedSub { text-align:center; color:#9fb4c8; font-size: 13.5px; margin: 0 0 10px; }
+  #feed { list-style:none; margin: 0; padding: 0; max-height: 440px; overflow-y: auto; }
+  #feed li { padding: 10px 4px; border-bottom: 1px solid rgba(212,175,55,.18); }
+  #feed li:first-child { background: rgba(212,175,55,.08); border-radius: 8px; padding-left: 10px; padding-right: 10px; }
+  #feed .ft { color:#9fb4c8; font-size: 13px; letter-spacing: 1px; }
+  #feed .fh { color:#ffd76a; font-size: 17.5px; margin: 2px 0; }
+  #feed .fb { color:#f0f0eb; font-size: 15px; line-height: 1.45; }
+  #feed .fb b { color:#ffd76a; }
+  #feed .ff { color:#cfd8e3; font-style: italic; font-size: 14.5px; margin-top: 2px; }
+  .feedFoot { text-align:center; color:#8fa5ba; font-size: 13px; margin: 10px 0 0; }
 </style>
 </head>
 <body>
@@ -51,6 +62,59 @@
 
   <div id="bellBanner"></div>
 
+  
+<!-- ODIN EMAIL REMINDER (Thor approved Dec 16 2026): anybody, one email, no spam.
+     Signups POST to FormSubmit free relay -> battlethorr@gmail.com inbox.
+     First-ever submission triggers FormSubmit activation email Thor must click once. -->
+<div class="card" id="odinRemindCard" style="background:rgba(10,20,35,0.65);border:2px solid #d4af37;border-radius:12px;padding:18px;text-align:center;">
+  <h2 style="color:#ffd76a;margin:0 0 4px;font-size:30px;">🌌 ODIN'S RIDE — Dec 24</h2>
+  <p style="color:#fff;font-size:18px;margin:4px 0;">Anybody can sign up. No app needed.<br>We track him all night long, starting midnight Central.</p>
+  <form id="odinRemindForm" style="max-width:460px;margin:10px auto 0;">
+    <input type="email" id="odinRemindEmail" required placeholder="Your email address" autocomplete="email"
+      style="width:100%;box-sizing:border-box;font-size:19px;padding:14px;border-radius:10px;border:2px solid #d4af37;background:rgba(255,255,255,0.95);color:#111;">
+    <div style="display:flex;gap:10px;margin:12px 0;">
+      <label style="flex:1;background:rgba(212,175,55,0.25);border:2px solid #d4af37;border-radius:10px;padding:12px;color:#fff;font-size:17px;cursor:pointer;">
+        <input type="radio" name="odinRemindWhen" value="Day before (Dec 23)" checked> Day before<br><small>Dec 23</small></label>
+      <label style="flex:1;background:rgba(212,175,55,0.12);border:2px solid #d4af37;border-radius:10px;padding:12px;color:#fff;font-size:17px;cursor:pointer;">
+        <input type="radio" name="odinRemindWhen" value="20 minutes before (Dec 23, 11:40 PM Central)"> 20 min before<br><small>Dec 23, 11:40 PM Central</small></label>
+    </div>
+    <button type="submit" id="odinRemindBtn"
+      style="width:100%;font-size:22px;font-weight:bold;padding:15px;border:none;border-radius:10px;background:#d4af37;color:#14100a;cursor:pointer;">REMIND ME</button>
+    <p id="odinRemindMsg" style="color:#ffd76a;font-size:17px;min-height:22px;margin:10px 0 0;"></p>
+    <p style="color:#cfe0f2;font-size:14px;margin:4px 0 0;">One email. No spam. Want off the list? Reply to the email or write battlethorr@gmail.com and we delete your address.</p>
+  </form>
+</div>
+<script>
+(function(){
+  var f=document.getElementById("odinRemindForm"); if(!f) return;
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var email=document.getElementById("odinRemindEmail").value.trim();
+    var when=(f.querySelector('input[name="odinRemindWhen"]:checked')||{}).value||"Day before (Dec 23)";
+    var msg=document.getElementById("odinRemindMsg"), btn=document.getElementById("odinRemindBtn");
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent="That email looks off — check it and try again.";return;}
+    btn.disabled=true; btn.textContent="SENDING…";
+    fetch("https://formsubmit.co/ajax/battlethorr@gmail.com",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({_subject:"Odin's Ride reminder signup",email:email,remind_when:when,_template:"table",_captcha:"false"})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d && (d.success===true||d.success==="true")){
+        msg.textContent="⚡ You're in! One email, "+when.toLowerCase()+".";
+        btn.textContent="YOU'RE IN ⚡"; f.reset();
+      } else { throw new Error("relay"); }
+    })
+    .catch(function(){
+      btn.disabled=false; btn.textContent="REMIND ME";
+      msg.innerHTML='Did not go through. <a style="color:#ffd76a;" href="mailto:battlethorr@gmail.com?subject='+
+        encodeURIComponent("Odin's Ride reminder signup")+'&body='+
+        encodeURIComponent("Remind me: "+when+"\nMy email: "+email)+'">Tap here to sign up by email instead.</a>';
+    });
+  });
+})();
+</script>
+<!-- END ODIN EMAIL REMINDER -->
+
   <div id="map"></div>
 
   <div class="watch">
@@ -65,6 +129,13 @@
     <p class="big" id="statusLine">The ride has not begun…</p>
     <p class="count" id="countLine"></p>
     <ul id="stops"></ul>
+  </div>
+
+  <div class="panel">
+    <p class="feedTitle">📜 Ride updates</p>
+    <p class="feedSub">A new segment every half hour, all night long — newest on top.</p>
+    <ul id="feed"></ul>
+    <p class="feedFoot">🌌 Odin's Ride — brought to you by the Weather Wielders of Asgard app.</p>
   </div>
 
   <p class="foot">A bit of Yule fun from Thor's Weather — Weather Wielders of Asgard.<br>
@@ -317,6 +388,106 @@
 
   function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 
+  // ---- Ride updates feed ------------------------------------------------
+  // One segment every half hour of ride time, written by the same clock
+  // that moves the marker — so ?test=1 rolls segments in every ~2 seconds.
+  // Segment i is stamped at RIDE_START + i*30min and reports the ride as
+  // of that moment: last town visited, next town, gifts so far. Times are
+  // shown in Texas time (CST, UTC-6 in December).
+  var feedEl = document.getElementById("feed");
+  var SEG_COUNT = 60; // 30 hours of ride / half-hour segments
+  var FLAVOR = MODE === "odin" ? [
+    "Sleipnir's eight legs drum on the cold night air.",
+    "Huginn and Muninn scout the dark ahead of him.",
+    "The long beard streams behind him in the wind.",
+    "Town by town, he follows the night westward.",
+    "Somewhere below, a child is still awake, listening.",
+    "The spear Gungnir catches the starlight as he rides.",
+    "Quiet chimneys, warm windows, one rider over all of it.",
+    "The old poems never said he was in a hurry — only that he comes."
+  ] : [
+    "The sleigh bells carry soft over the rooftops.",
+    "The reindeer know this road by heart.",
+    "Town by town, he follows the night westward.",
+    "Somewhere below, a child is still awake, listening.",
+    "Quiet chimneys, warm windows, one sleigh over all of it.",
+    "He checks the list twice — even at this speed."
+  ];
+
+  function segTimeLabel(i) {
+    var d = new Date(RIDE_START + i * 1800000 - 6 * 3600000); // CST
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    var h = d.getUTCHours(), m = d.getUTCMinutes();
+    var ap = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return months[d.getUTCMonth()] + " " + d.getUTCDate() + " · " + h12 + ":" + (m < 10 ? "0" : "") + m + " " + ap + " CST";
+  }
+
+  function segmentHTML(i) {
+    var p = i / SEG_COUNT;
+    var pPrev = (i - 1) / SEG_COUNT;
+    var gifts = 0, lastStop = null, nextStop = null, fresh = [];
+    CITIES.forEach(function (c) {
+      if (p >= c[4]) {
+        gifts += c[3]; lastStop = c;
+        if (i > 0 && pPrev < c[4]) fresh.push(c);
+      } else if (!nextStop) nextStop = c;
+    });
+    var head, flavor = FLAVOR[i % FLAVOR.length];
+    if (i === 0) {
+      head = MODE === "odin" ? "🐎 THE RIDE IS ON — he has left Asgard" : "🛷 THE RIDE IS ON — he has left the North Pole";
+      flavor = "First light falls on Christmas Island. Follow him live, town by town.";
+    } else if (fresh.length) {
+      head = "🎁 Just visited: " + fresh[fresh.length - 1][0];
+      if (fresh.length > 1) head += " (and " + fresh.slice(0, -1).map(function (c) { return c[0]; }).join(", ") + " since the last update)";
+    } else {
+      head = MODE === "odin" ? "🌌 On the wing, riding the night west" : "✨ On the wing, riding the night west";
+    }
+    // The two moments Texas families wait for get their own lines.
+    fresh.forEach(function (c) {
+      if (c[0].indexOf("New York") === 0) flavor = "America, he's HERE.";
+      if (c[0].indexOf("Harleton") === 0) flavor = "He just passed over home ground. Texas, he's been and gone — if you're still up, he's already seen the tree.";
+    });
+    var body = "";
+    if (lastStop) body += "Last stop: " + lastStop[0] + "<br>";
+    body += nextStop ? "Next stop: " + nextStop[0] + "<br>" : "Every stop visited — heading home.<br>";
+    body += "Gifts delivered: <b>" + fmt(gifts) + "</b>";
+    return "<li><div class='ft'>" + segTimeLabel(i) + "</div>" +
+      "<div class='fh'>" + head + "</div>" +
+      "<div class='fb'>" + body + "</div>" +
+      "<div class='ff'>" + flavor + "</div></li>";
+  }
+
+  var feedKey = "";
+  function renderFeed(p) {
+    var key, html = "";
+    if (p === -1) {
+      key = "pre";
+      if (key === feedKey) return;
+      html = "<li><div class='ft'>CHRISTMAS EVE</div>" +
+        "<div class='fh'>" + (MODE === "odin" ? "🐎 The ride begins at midnight, Texas time" : "🛷 The ride begins at midnight, Texas time") + "</div>" +
+        "<div class='fb'>When the clock strikes twelve on Christmas Eve, the first segment lands here — then a new one every half hour, all night long.</div>" +
+        "<div class='ff'>" + (MODE === "odin" ? "Until then, Sleipnir rests and the All-Father watches." : "Until then, the sleigh is packed and the reindeer rest.") + "</div></li>";
+    } else if (p === 2 || p >= 1) {
+      key = "done";
+      if (key === feedKey) return;
+      var total = CITIES.reduce(function (a, c) { return a + c[3]; }, 0);
+      html = "<li><div class='ft'>DEC 25 · DAWN, TEXAS TIME</div>" +
+        "<div class='fh'>🌅 The ride is done</div>" +
+        "<div class='fb'>Every town visited, <b>" + fmt(total) + "</b> gifts delivered. Thank you for riding with us.</div>" +
+        "<div class='ff'>" + (MODE === "odin" ? "See you next Yule. Strength and honor. — Thor, from Texas" : "Merry Christmas — see you next year. Strength and honor. — Thor, from Texas") + "</div></li>";
+      for (var i = SEG_COUNT - 1; i >= 0; i--) html += segmentHTML(i);
+    } else {
+      var cur = Math.min(SEG_COUNT - 1, Math.floor(p * SEG_COUNT));
+      key = "seg" + cur;
+      if (key === feedKey) return;
+      for (var j = cur; j >= 0; j--) html += segmentHTML(j);
+    }
+    feedKey = key;
+    feedEl.innerHTML = html;
+  }
+  // ---- end of ride updates feed -----------------------------------------
+
   function tick() {
     var now = Date.now();
     var p = progress(now);
@@ -325,11 +496,13 @@
       var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
       statusEl.textContent = R.countdown(d + "d " + h + "h " + m + "m " + s + "s");
       countEl.textContent = R.preRide;
+      renderFeed(p);
       return;
     }
     if (p === 2) {
       statusEl.textContent = R.done;
       countEl.innerHTML = "Gifts delivered: <b>" + fmt(CITIES.reduce(function (a, c) { return a + c[3]; }, 0)) + "</b>";
+      renderFeed(p);
       return;
     }
     var lon = 180 - p * 360;
@@ -357,6 +530,7 @@
     });
     statusEl.textContent = lastStop ? "🎁 Just visited: " + lastStop[0] : (p < 0.03 ? R.depart : R.onWay);
     countEl.innerHTML = "Gifts delivered: <b>" + fmt(gifts) + "</b>" + (nextStop ? " &nbsp;·&nbsp; Next: " + nextStop[0] : "");
+    renderFeed(p);
     stopsEl.innerHTML = visited.slice(-8).reverse().map(function (c) {
       return "<li>✓ " + c[0] + " <span class='t'>— " + fmt(c[3]) + " gifts</span></li>";
     }).join("");

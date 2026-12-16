@@ -1156,6 +1156,59 @@ body.app-mode #roadWatchContent.rw-open {
   <!-- HEIMDALL'S MORNING WORD (Rob, 2026-12-08): the day's forecast in
        one or two plain sentences, free for everybody. The sent version
        (free app notification / paid text) is saved for opening day. -->
+  
+<!-- ODIN EMAIL REMINDER (Thor approved Dec 16 2026): anybody, one email, no spam.
+     Signups POST to FormSubmit free relay -> battlethorr@gmail.com inbox.
+     First-ever submission triggers FormSubmit activation email Thor must click once. -->
+<div class="card" id="odinRemindCard" data-thor-tab="now" style="background:rgba(10,20,35,0.65);border:2px solid #d4af37;border-radius:12px;padding:18px;text-align:center;">
+  <h2 style="color:#ffd76a;margin:0 0 4px;font-size:30px;">🌌 ODIN'S RIDE — Dec 24</h2>
+  <p style="color:#fff;font-size:18px;margin:4px 0;">Anybody can sign up. No app needed.<br>We track him all night long, starting midnight Central.</p>
+  <form id="odinRemindForm" style="max-width:460px;margin:10px auto 0;">
+    <input type="email" id="odinRemindEmail" required placeholder="Your email address" autocomplete="email"
+      style="width:100%;box-sizing:border-box;font-size:19px;padding:14px;border-radius:10px;border:2px solid #d4af37;background:rgba(255,255,255,0.95);color:#111;">
+    <div style="display:flex;gap:10px;margin:12px 0;">
+      <label style="flex:1;background:rgba(212,175,55,0.25);border:2px solid #d4af37;border-radius:10px;padding:12px;color:#fff;font-size:17px;cursor:pointer;">
+        <input type="radio" name="odinRemindWhen" value="Day before (Dec 23)" checked> Day before<br><small>Dec 23</small></label>
+      <label style="flex:1;background:rgba(212,175,55,0.12);border:2px solid #d4af37;border-radius:10px;padding:12px;color:#fff;font-size:17px;cursor:pointer;">
+        <input type="radio" name="odinRemindWhen" value="20 minutes before (Dec 23, 11:40 PM Central)"> 20 min before<br><small>Dec 23, 11:40 PM Central</small></label>
+    </div>
+    <button type="submit" id="odinRemindBtn"
+      style="width:100%;font-size:22px;font-weight:bold;padding:15px;border:none;border-radius:10px;background:#d4af37;color:#14100a;cursor:pointer;">REMIND ME</button>
+    <p id="odinRemindMsg" style="color:#ffd76a;font-size:17px;min-height:22px;margin:10px 0 0;"></p>
+    <p style="color:#cfe0f2;font-size:14px;margin:4px 0 0;">One email. No spam. Want off the list? Reply to the email or write battlethorr@gmail.com and we delete your address.</p>
+  </form>
+</div>
+<script>
+(function(){
+  var f=document.getElementById("odinRemindForm"); if(!f) return;
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var email=document.getElementById("odinRemindEmail").value.trim();
+    var when=(f.querySelector('input[name="odinRemindWhen"]:checked')||{}).value||"Day before (Dec 23)";
+    var msg=document.getElementById("odinRemindMsg"), btn=document.getElementById("odinRemindBtn");
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent="That email looks off — check it and try again.";return;}
+    btn.disabled=true; btn.textContent="SENDING…";
+    fetch("https://formsubmit.co/ajax/battlethorr@gmail.com",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({_subject:"Odin's Ride reminder signup",email:email,remind_when:when,_template:"table",_captcha:"false"})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d && (d.success===true||d.success==="true")){
+        msg.textContent="⚡ You're in! One email, "+when.toLowerCase()+".";
+        btn.textContent="YOU'RE IN ⚡"; f.reset();
+      } else { throw new Error("relay"); }
+    })
+    .catch(function(){
+      btn.disabled=false; btn.textContent="REMIND ME";
+      msg.innerHTML='Did not go through. <a style="color:#ffd76a;" href="mailto:battlethorr@gmail.com?subject='+
+        encodeURIComponent("Odin's Ride reminder signup")+'&body='+
+        encodeURIComponent("Remind me: "+when+"\nMy email: "+email)+'">Tap here to sign up by email instead.</a>';
+    });
+  });
+})();
+</script>
+<!-- END ODIN EMAIL REMINDER -->
+
   <div class="card" id="morningWordCard" data-thor-tab="now" style="background:rgba(10,20,35,0.65);border:1px solid #d4af37;border-radius:12px;padding:16px;">
     <h2 style="margin:0 0 8px;color:#ffd76a;font-size:19px;">🗣️ Heimdall's Morning Word</h2>
     <p id="morningWordText" style="margin:0;font-size:16.5px;line-height:1.5;">Pick your town and I'll give you the day in plain words.</p>
