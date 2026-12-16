@@ -1458,7 +1458,129 @@ document.addEventListener("click", function(e){
   <div id="savedLightningLocations"></div>
 </div>
 </div>
- <div class="card" data-thor-tab="rv" style="display:none"><h2 style="text-align:center">🛡️ RV Camps</h2><p style="text-align:center">RV parks, BLM land, Love's stops, dump & water near your town. Coming with live map pins.</p><p style="text-align:center">Wind warning for tall rigs included.</p></div>
+ <!-- RV CAMPS (Thor approved preview Dec 16 2026): state search,
+      FREE / HIGH RATED / HOOKUPS filters, Tatum first. Reviews link
+      out only — never copied. Love's sites are paid/bookable; a regular
+      Love's lot is never promised as free overnight. -->
+ <div class="card" id="rvCampsCard" data-thor-tab="rv" style="display:none;background:#0b0b18;border:1px solid rgba(201,162,39,0.55);">
+  <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">🛡️ RV CAMPS</h2>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Pick your state. Pick your camp.</p>
+  <label for="rvStateInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;">Type state</label>
+  <input id="rvStateInput" type="text" value="New Mexico" autocomplete="off" placeholder="Example: New Mexico or NM"
+    style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;" role="group" aria-label="Thin it out">
+    <button type="button" class="rv-filter" data-rv-filter="free" aria-pressed="true">FREE</button>
+    <button type="button" class="rv-filter" data-rv-filter="rated" aria-pressed="false">HIGH RATED</button>
+    <button type="button" class="rv-filter" data-rv-filter="hookups" aria-pressed="false">HOOKUPS</button>
+    <button type="button" class="rv-filter" data-rv-filter="all" aria-pressed="false">ALL</button>
+  </div>
+  <div id="rvCampList"></div>
+  <p style="color:#ffc93c;font-weight:bold;font-size:18px;margin:14px 0 4px;">Tap a camp → reviews + weather</p>
+  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:0;">High rated means 4.5 stars or better, checked by hand, source and date shown. We link out to reviews — we do not copy them. Free spots: check before you go, rules can change.</p>
+ </div>
+ <style>
+  .rv-filter{padding:14px 22px;border-radius:999px;border:none;background:#2a2a44;color:#fff;font-size:17px;font-weight:bold;cursor:pointer;min-height:52px;}
+  .rv-filter[aria-pressed="true"]{background:#ffc93c;color:#111;}
+  .rv-camp{background:#1d1d38;border:2px solid #ffc93c;border-radius:18px;padding:18px;margin:0 0 16px;color:#fff;cursor:pointer;text-align:left;width:100%;box-sizing:border-box;font:inherit;}
+  .rv-camp h3{margin:0 0 6px;font-size:25px;color:#fff;}
+  .rv-camp .rv-sub{color:#ffc93c;font-weight:bold;font-size:19px;margin:0 0 6px;}
+  .rv-camp .rv-line{color:#eef3fb;font-size:18px;margin:0 0 6px;line-height:1.45;}
+  .rv-camp .rv-link{color:#9fd0ff;font-size:17px;}
+  .rv-detail{display:none;border-top:1px solid rgba(255,201,60,.5);margin-top:12px;padding-top:12px;cursor:default;}
+  .rv-detail.open{display:block;}
+  .rv-detail a{display:inline-block;margin:6px 8px 6px 0;padding:12px 16px;border-radius:999px;background:#ffc93c;color:#111;font-weight:bold;text-decoration:none;font-size:16px;}
+  .rv-weather{color:#cfe8ff;font-size:17px;line-height:1.5;margin:8px 0;}
+  .rv-empty{background:#1d1d38;border:2px dashed #ffc93c;border-radius:18px;padding:18px;color:#fff;font-size:18px;line-height:1.55;}
+  .rv-empty a{color:#9fd0ff;font-weight:bold;}
+ </style>
+ <script>
+ (function(){
+  var STATES={alabama:"AL",alaska:"AK",arizona:"AZ",arkansas:"AR",california:"CA",colorado:"CO",connecticut:"CT",delaware:"DE",florida:"FL",georgia:"GA",hawaii:"HI",idaho:"ID",illinois:"IL",indiana:"IN",iowa:"IA",kansas:"KS",kentucky:"KY",louisiana:"LA",maine:"ME",maryland:"MD",massachusetts:"MA",michigan:"MI",minnesota:"MN",mississippi:"MS",missouri:"MO",montana:"MT",nebraska:"NE",nevada:"NV","new hampshire":"NH","new jersey":"NJ","new mexico":"NM","new york":"NY","north carolina":"NC","north dakota":"ND",ohio:"OH",oklahoma:"OK",oregon:"OR",pennsylvania:"PA","rhode island":"RI","south carolina":"SC","south dakota":"SD",tennessee:"TN",texas:"TX",utah:"UT",vermont:"VT",virginia:"VA",washington:"WA","west virginia":"WV",wisconsin:"WI",wyoming:"WY"};
+  var NAMES={}; Object.keys(STATES).forEach(function(k){NAMES[STATES[k]]=k.replace(/\b\w/g,function(c){return c.toUpperCase();});});
+  // Checked camps only. Add one by one, by hand. No copied reviews.
+  var CAMPS=[
+   {name:"Randolph Rampy RV Park",town:"Tatum",state:"NM",price:"FREE",free:true,hookups:true,rated:false,
+    line:"Full hookups • 3 nights max • first come",lat:33.2589,lon:-103.3118,
+    detail:"20/30/50 amp, water and sewer. Small town park — site count reports differ, so get there early. Checked Dec 15, 2026.",
+    reviews:"https://www.campendium.com/rampy-park/page/2"},
+   {name:"Jal Lake Park",town:"Jal",state:"NM",price:"FREE*",free:true,hookups:true,rated:false,
+    line:"Power + water • dump on site",lat:32.1134,lon:-103.1938,
+    detail:"*Check before you go — price and stay limit (up to 3 days reported) still being verified. Checked Dec 15, 2026.",
+    reviews:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Jal Lake Park Jal NM reviews")},
+   {name:"Love's RV Stop",town:"Bookable sites",state:"",price:"paid",free:false,hookups:true,rated:false,
+    line:"30/50 amp • water • Wi-Fi at many",lat:null,lon:null,
+    detail:"Love's RV sites are paid and bookable. A regular Love's lot is not a promised free overnight — ask inside, never count on it.",
+    reviews:"https://www.loves.com/promos/lovesrvstops",reviewsLabel:"Love's booking"},
+   {name:"BLM Land",town:"Free dry camping",state:"",price:"",free:true,hookups:false,rated:false,
+    line:"Usually 14 days max, then move",lat:null,lon:null,
+    detail:"Free dry camping on public land. Local field-office rules win over the general rule — check the office for that spot.",
+    reviews:"https://www.blm.gov/visit",reviewsLabel:"BLM camping rules"}
+  ];
+  var filter="free";
+  function stateCode(v){v=(v||"").trim().toLowerCase();if(!v)return "";if(v.length===2&&NAMES[v.toUpperCase()])return v.toUpperCase();return STATES[v]||"";}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function matches(c,code){
+    if(c.state&&code&&c.state!==code)return false;
+    if(filter==="free")return c.free;
+    if(filter==="hookups")return c.hookups;
+    if(filter==="rated")return c.rated;
+    return true;
+  }
+  function weather(el,c){
+    if(c.lat==null){el.textContent="Weather: pick a town above and Thor's Weather watches it.";return;}
+    el.textContent="Weather here: loading…";
+    fetch("https://api.open-meteo.com/v1/forecast?latitude="+c.lat+"&longitude="+c.lon+"&current=temperature_2m,wind_speed_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph")
+     .then(function(r){return r.json();}).then(function(d){
+       var cur=d&&d.current; if(!cur)throw 0;
+       el.textContent="Weather here now: "+Math.round(cur.temperature_2m)+"° • wind "+Math.round(cur.wind_speed_10m)+" mph, gusts "+Math.round(cur.wind_gusts_10m)+" mph"+(cur.wind_gusts_10m>=35?" — tall rigs, take care.":".");
+     }).catch(function(){el.textContent="Weather here: could not load right now. Search "+c.town+" up top.";});
+  }
+  function render(){
+    var input=document.getElementById("rvStateInput"),list=document.getElementById("rvCampList");
+    if(!input||!list)return;
+    var code=stateCode(input.value),shown=CAMPS.filter(function(c){return matches(c,code);});
+    list.innerHTML="";
+    if(!shown.length){
+      var where=code?NAMES[code]:(input.value.trim()||"that state");
+      var q=encodeURIComponent("high rated RV parks in "+where);
+      list.innerHTML='<div class="rv-empty">No checked camp here yet for <b>'+esc(where)+'</b>'+(filter==="rated"?" at 4.5 stars or better":"")+
+       '. We add camps one by one, checked by hand — no guessing.<br><br>'+
+       '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+q+'">See RV parks in '+esc(where)+' on Google Maps →</a><br>'+
+       '<a target="_blank" rel="noopener" href="https://www.recreation.gov/">Federal camps on Recreation.gov →</a></div>';
+      return;
+    }
+    shown.forEach(function(c){
+      var card=document.createElement("div");card.className="rv-camp";card.setAttribute("role","button");card.setAttribute("tabindex","0");
+      card.setAttribute("aria-expanded","false");
+      var sub=c.state?(c.town+", "+c.state+(c.price?" • "+c.price:"")):(c.town+(c.price?" • "+c.price:""));
+      card.innerHTML="<h3>"+esc(c.name)+'</h3><p class="rv-sub">'+esc(sub)+'</p><p class="rv-line">'+esc(c.line)+
+        '</p><span class="rv-link">★ Reviews • Weather here</span>'+
+        '<div class="rv-detail"><p class="rv-line">'+esc(c.detail)+'</p><p class="rv-weather"></p>'+
+        '<a target="_blank" rel="noopener" href="'+esc(c.reviews)+'">★ '+(c.reviewsLabel||"Read reviews")+'</a>'+
+        (c.state?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c.name+" "+c.town+" "+c.state)+'">Directions</a>':"")+"</div>";
+      function toggle(e){
+        if(e&&e.target&&e.target.tagName==="A")return;
+        var d=card.querySelector(".rv-detail"),open=d.classList.toggle("open");
+        card.setAttribute("aria-expanded",open?"true":"false");
+        if(open)weather(card.querySelector(".rv-weather"),c);
+      }
+      card.addEventListener("click",toggle);
+      card.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(e);}});
+      list.appendChild(card);
+    });
+  }
+  document.querySelectorAll(".rv-filter").forEach(function(b){
+    b.addEventListener("click",function(){
+      filter=b.getAttribute("data-rv-filter");
+      document.querySelectorAll(".rv-filter").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+      render();
+    });
+  });
+  var inp=document.getElementById("rvStateInput");
+  if(inp)inp.addEventListener("input",render);
+  render();
+ })();
+ </script>
  <div id="premiumComingSoon" data-thor-tab="now" style="max-width:600px; margin:20px auto; padding:18px; background:rgba(10,20,35,0.85); border:1px solid #8fd3ff; border-radius:12px; color:white; text-align:center;">
   <h3 style="margin-top:0;">⚡ Weather Wielders of Asgard Premium</h3>
   <p style="font-size:18px; font-weight:bold; color:#8fd3ff;">
