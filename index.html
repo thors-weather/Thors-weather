@@ -1432,7 +1432,7 @@ document.addEventListener("click", function(e){
     <div class="thor-radar-row">
       <button type="button" class="thor-radar-play" id="thorRadarPlay" aria-label="Play or pause the radar">⏸</button>
       <input type="range" class="thor-radar-slider" id="thorRadarSlider" min="0" max="0" value="0" step="1">
-      <span class="thor-radar-time" id="thorRadarTime">Radar…</span>
+      <span class="thor-radar-time" id="thorRadarTime">Radar…</span><button type="button" id="thorRadarSpeed">Speed 1x</button>
     </div>
     <div class="thor-radar-layers">
       <button type="button" class="thor-layer-btn on" id="thorLayerRadar">🌧️ Radar ✓</button>
@@ -3143,7 +3143,7 @@ setInterval(function() {
       satLayer.setUrl(tileUrl(satFrames[Math.min(frameIdx, satFrames.length - 1)], "sat"));
     }
     slider.value = frameIdx;
-    if (radarFrames.length) timeEl.textContent = fmtTime(radarFrames[frameIdx].time);
+    if (radarFrames.length) timeEl.textContent = fmtTime(radarFrames[0].time)+" → "+fmtTime(radarFrames[radarFrames.length-1].time)+"  •  "+fmtTime(radarFrames[frameIdx].time);
   }
   function step() {
     if (!radarFrames.length) return;
@@ -3154,8 +3154,9 @@ setInterval(function() {
     playing = p;
     playBtn.textContent = p ? "⏸" : "▶";
     if (timer) { clearInterval(timer); timer = null; }
-    if (p) timer = setInterval(step, 800);
+    if (p) timer = setInterval(step, window._thorRadarMs||1600);
   }
+  document.getElementById("thorRadarSpeed").addEventListener("click",function(){var speeds=[1600,800,400];var i=speeds.indexOf(window._thorRadarMs||1600);window._thorRadarMs=speeds[(i+1)%3];this.textContent="Speed "+(window._thorRadarMs==1600?"1x":window._thorRadarMs==800?"2x":"3x");if(playing)setPlaying(true);});
   function setBtn(btn, on, label) {
     btn.classList.toggle("on", on);
     btn.textContent = label + (on ? " ✓" : "");
