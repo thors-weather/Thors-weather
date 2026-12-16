@@ -5989,13 +5989,14 @@ window.thorRenderHunt = function (place, data) {
     lines.push(inRange("2026-11-07","2027-01-03") ? "🦌 <b>Deer</b> — North Zone open thru Jan 3 · South thru Jan 17"
       : inRange("2027-01-04","2027-01-17") ? "🦌 <b>Deer</b> — late season, North thru Jan 17 · South thru Jan 31"
       : "🦌 <b>Deer</b> — season closed, opens again in the fall");
+    lines.push("🏹 <b>Archery deer</b> — Oct 3–Nov 6, 2026");
     lines.push(inRange("2026-12-05","2027-01-31") ? "🦆 <b>Duck</b> — open thru Jan 31 (North & South splits)"
       : "🦆 <b>Duck</b> — check TPWD for split dates");
     lines.push(inRange("2026-12-18","2027-01-07") ? "🕊 <b>Dove</b> — second split open (North thru Jan 7)"
       : now < new Date("2026-12-18T00:00:00") ? "🕊 <b>Dove</b> — second split opens Dec 18"
       : "🕊 <b>Dove</b> — check TPWD for your zone");
     html += "<div style='margin-top:8px;'>" + lines.join("<br>") +
-      "<div style='font-size:12px;margin-top:6px;'>Texas dates from TPWD. Always check your county rules before you hunt.</div></div>";
+      "<div style='font-size:12px;margin-top:6px;'>Texas dates from TPWD. County rules decide doe vs buck legal — check your county before you hunt. County checker coming.</div></div>";
   } else {
     html += "<div style='margin-top:8px;'>Season dates for your state are coming — we add them verified, one state at a time. Texas is first.</div>";
   }
