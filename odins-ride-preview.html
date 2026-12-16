@@ -64,8 +64,8 @@
 
   
 <!-- ODIN EMAIL REMINDER (Thor approved Dec 16 2026): anybody, one email, no spam.
-     Signups POST to FormSubmit free relay -> battlethorr@gmail.com inbox.
-     First-ever submission triggers FormSubmit activation email Thor must click once. -->
+     Signups POST to FormSubmit random-string endpoint -> Thor's inbox.
+     No mailto step for anybody. Thor clicks Activate Form in his email once. -->
 <div class="card" id="odinRemindCard" style="background:rgba(10,20,35,0.65);border:2px solid #d4af37;border-radius:12px;padding:18px;text-align:center;">
   <h2 style="color:#ffd76a;margin:0 0 4px;font-size:30px;">🌌 FIRST ANNUAL ODIN'S RIDE — Dec 24</h2>
   <p style="color:#fff;font-size:18px;margin:4px 0;">Anybody can sign up. No app needed.<br>We track him all night long, starting midnight Central.</p>
@@ -87,29 +87,65 @@
 <script>
 (function(){
   var f=document.getElementById("odinRemindForm"); if(!f) return;
+  // FormSubmit random-string endpoint (hides Thor's address, works on
+  // thorsweather.com, vercel.app and in the app WebView alike).
+  var ENDPOINT="https://formsubmit.co/ajax/b283e32733cb69387339bc01cf5de887";
+  var CLASSIC="https://formsubmit.co/b283e32733cb69387339bc01cf5de887";
+  function done(msg,btn,when){
+    msg.textContent="\u26a1 You're in! One email, "+when.toLowerCase()+".";
+    btn.disabled=true; btn.textContent="YOU'RE IN \u26a1"; f.reset();
+  }
+  function classicPost(email,when,msg,btn){
+    // No-CORS fallback: plain form POST into a hidden frame, so the
+    // signup still goes straight through if fetch is blocked.
+    var fr=document.createElement("iframe");
+    fr.style.display="none"; fr.name="odinRemindFrame";
+    document.body.appendChild(fr);
+    var cf=document.createElement("form");
+    cf.method="POST"; cf.action=CLASSIC; cf.target="odinRemindFrame";
+    cf.style.display="none";
+    var fields={_subject:"Odin's Ride reminder signup",email:email,_replyto:email,
+      remind_when:when,_template:"table",_captcha:"false",_url:location.href,_honey:""};
+    for(var k in fields){
+      var i=document.createElement("input");
+      i.type="hidden"; i.name=k; i.value=fields[k]; cf.appendChild(i);
+    }
+    document.body.appendChild(cf);
+    var settled=false;
+    fr.onload=function(){
+      if(settled) return; settled=true;
+      done(msg,btn,when);
+      setTimeout(function(){fr.remove();cf.remove();},500);
+    };
+    setTimeout(function(){
+      if(settled) return; settled=true;
+      btn.disabled=false; btn.textContent="REMIND ME";
+      msg.textContent="Did not go through. Tap REMIND ME again.";
+      fr.remove(); cf.remove();
+    },12000);
+    cf.submit();
+  }
   f.addEventListener("submit",function(e){
     e.preventDefault();
     var email=document.getElementById("odinRemindEmail").value.trim();
     var when=(f.querySelector('input[name="odinRemindWhen"]:checked')||{}).value||"Day before (Dec 23)";
     var msg=document.getElementById("odinRemindMsg"), btn=document.getElementById("odinRemindBtn");
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent="That email looks off — check it and try again.";return;}
-    btn.disabled=true; btn.textContent="SENDING…";
-    fetch("https://formsubmit.co/ajax/battlethorr@gmail.com",{method:"POST",
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent="That email looks off \u2014 check it and try again.";return;}
+    btn.disabled=true; btn.textContent="SENDING\u2026"; msg.textContent="";
+    fetch(ENDPOINT,{method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({_subject:"Odin's Ride reminder signup",email:email,remind_when:when,_template:"table",_captcha:"false"})})
+      body:JSON.stringify({_subject:"Odin's Ride reminder signup",email:email,_replyto:email,
+        remind_when:when,_template:"table",_captcha:"false",_url:location.href,_honey:""})})
     .then(function(r){return r.json();})
     .then(function(d){
-      if(d && (d.success===true||d.success==="true")){
-        msg.textContent="⚡ You're in! One email, "+when.toLowerCase()+".";
-        btn.textContent="YOU'RE IN ⚡"; f.reset();
-      } else { throw new Error("relay"); }
+      var ok=d&&(d.success===true||d.success==="true");
+      // Before Thor's one-time activation click, FormSubmit holds the
+      // signup and delivers it once activated \u2014 still received.
+      var held=d&&/activ/i.test(d.message||"");
+      if(ok||held){ done(msg,btn,when); }
+      else { classicPost(email,when,msg,btn); }
     })
-    .catch(function(){
-      btn.disabled=false; btn.textContent="REMIND ME";
-      msg.innerHTML='Did not go through. <a style="color:#ffd76a;" href="mailto:battlethorr@gmail.com?subject='+
-        encodeURIComponent("Odin's Ride reminder signup")+'&body='+
-        encodeURIComponent("Remind me: "+when+"\nMy email: "+email)+'">Tap here to sign up by email instead.</a>';
-    });
+    .catch(function(){ classicPost(email,when,msg,btn); });
   });
 })();
 </script>
