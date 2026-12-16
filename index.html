@@ -268,7 +268,7 @@ input {
 .thor-tabbar {
   display: flex;
   gap: 6px;
-  overflow-x: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   padding: 8px 6px;
   /* Rob, 2026-12-09: the bar sat on top of the "Weather Wielders of
@@ -302,7 +302,7 @@ input {
   font-weight: bold;
   letter-spacing: 0.4px;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: nowrap; overflow:hidden; text-overflow:clip; font-size:13px;
 }
 .thor-tabbtn.active {
   background: #ffd76a;
