@@ -960,6 +960,21 @@ body.app-mode #roadWatchContent.rw-open > #roadWatchMap {
   text-overflow: ellipsis;
 }
 body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
+
+/* ROAD INSIDE APP (Thor Dec 16 2026): no banner page, no full-screen
+   overlay eating tabs. Road opens in its tab; bars stay visible. */
+#thorsRoadWatch > h2, #roadwatchChariotButton,
+#roadwatchChariotInstruction { display:none !important; }
+#roadWatchContent {
+  position:static !important; inset:auto !important; z-index:auto !important;
+  width:auto !important; height:auto !important; max-height:none !important;
+  overflow:visible !important;
+}
+body.app-mode #roadWatchContent.rw-open {
+  height:calc(100dvh - 48px - 84px - 28px) !important;
+  max-height:calc(100dvh - 48px - 84px - 28px) !important;
+  overflow:hidden !important;
+}
 </style>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -6785,6 +6800,36 @@ window.thorRenderHunt = function (place, data) {
       if(el) el.addEventListener("click",function(){window.thorDrop();});
     });
   }catch(e){}
+})();
+</script>
+
+<script>
+// ROAD ONE TAP (Thor Dec 16 2026): TRAVEL > ROAD opens road right
+// away inside the tab (no chariot/banner step); Back goes straight
+// to main NOW screen. Tabs/bottom bar stay visible (CSS above).
+(function(){
+  var content=document.getElementById("roadWatchContent");
+  var toggle=document.getElementById("roadWatchToggle");
+  var closeBtn=document.getElementById("roadWatchCloseButton");
+  if(closeBtn) closeBtn.textContent="\u2190 Back to Weather";
+  var orig=window.showThorTab;
+  if(typeof orig==="function" && content && toggle){
+    window.showThorTab=function(name){
+      orig(name);
+      if(name==="roadwatch"){
+        if(content.style.display==="none") toggle.click();
+      } else if(content.style.display!=="none" && closeBtn){
+        closeBtn.click();
+      }
+    };
+  }
+  if(closeBtn){
+    closeBtn.addEventListener("click",function(event){
+      if(event && event.isTrusted && typeof window.showThorTab==="function"){
+        window.showThorTab("now");
+      }
+    });
+  }
 })();
 </script>
 </body>
