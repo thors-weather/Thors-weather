@@ -296,7 +296,7 @@ input {
 .thor-tabbar {
   display: flex;
   gap: 6px;
-  overflow-x: hidden;
+  overflow: visible; /* TRAVEL dropdown must drop below the bar */
   -webkit-overflow-scrolling: touch;
   padding: 8px 6px;
   /* Rob, 2026-12-09: the bar sat on top of the "Weather Wielders of
@@ -336,6 +336,53 @@ input {
   background: #ffd76a;
   color: #0a1423;
 }
+
+/* TRAVEL MENU (Thor, Dec 16 2026): ROAD + RV + FLIGHTS under one
+   goat TRAVEL tab. Computer: hover drops the menu down (top bar).
+   Phone/app: tap TRAVEL, menu pops up from the bottom bar.
+   Clear-box style, big readable buttons. */
+.thor-travel-wrap { position: relative; flex: 1 1 0; min-width: 0; display: flex; }
+.thor-travel-wrap > .thor-tabbtn,
+.thor-travel-wrap > .app-bottom-btn { flex: 1 1 0; width: 100%; }
+.thor-travel-menu {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  min-width: 262px; max-width: 86vw; z-index: 900;
+  background: rgba(10,20,35,0.88); border: 2px solid #c9a227;
+  border-radius: 14px; padding: 8px; box-sizing: border-box;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.15s ease, visibility 0.15s;
+}
+#thorTabBar .thor-travel-menu { top: calc(100% + 10px); }
+#appBottomBar .thor-travel-menu { bottom: calc(100% + 10px); }
+@media (max-width: 640px) {
+  /* TRAVEL sits near the right edge on phones — keep the menu on screen */
+  .thor-travel-menu { left: auto; right: -44px; transform: none; }
+}
+.thor-travel-wrap.open .thor-travel-menu,
+.thor-travel-wrap:focus-within .thor-travel-menu {
+  opacity: 1; visibility: visible; pointer-events: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .thor-travel-wrap:hover .thor-travel-menu {
+    opacity: 1; visibility: visible; pointer-events: auto;
+  }
+}
+.thor-travel-item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  min-height: 58px; padding: 12px 16px; box-sizing: border-box;
+  background: rgba(10,20,35,0.60); color: #ffffff;
+  border: 2px solid rgba(201,162,39,0.55); border-radius: 10px;
+  font-family: inherit; font-size: 19px; font-weight: bold;
+  letter-spacing: 0.4px; text-align: left; cursor: pointer;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  -webkit-tap-highlight-color: transparent;
+}
+.thor-travel-item + .thor-travel-item { margin-top: 8px; }
+.thor-travel-item .thor-travel-icon { font-size: 24px; line-height: 1; }
+.thor-travel-item small { font-size: 13px; font-weight: normal; color: #ffd76a; }
+.thor-travel-item.active { background: #ffd76a; color: #0a1423; text-shadow: none; }
+.thor-travel-item.active small { color: #0a1423; }
 
 /* Norse restyle: gold section headings inside cards */
 .card h2 { color: #ffd76a; letter-spacing: 0.3px; }
@@ -1006,8 +1053,14 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="hourly" aria-selected="false"><span class="app-bottom-icon">🕐</span><span class="app-bottom-label">HOURLY</span></button>
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="tenday" aria-selected="false"><span class="app-bottom-icon">📅</span><span class="app-bottom-label">10 DAY</span></button>
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="maps" aria-selected="false"><span class="app-bottom-icon">🗺️</span><span class="app-bottom-label">MAPS</span></button>
-  <button type="button" class="app-bottom-btn" data-thor-tab-btn="roadwatch" aria-selected="false"><span class="app-bottom-icon">🐐</span><span class="app-bottom-label">ROAD</span></button>
-  <button type="button" class="app-bottom-btn" data-thor-tab-btn="rv" aria-selected="false"><span class="app-bottom-icon">🛡️</span><span class="app-bottom-label">RV</span></button>
+  <div class="thor-travel-wrap">
+    <button type="button" class="app-bottom-btn" data-thor-travel-btn="1" aria-haspopup="true" aria-expanded="false" aria-selected="false"><span class="app-bottom-icon">🐐</span><span class="app-bottom-label">TRAVEL ▾</span></button>
+    <div class="thor-travel-menu" role="menu" aria-label="Travel">
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="roadwatch" aria-selected="false"><span class="thor-travel-icon">🐐</span>ROAD</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="rv" aria-selected="false"><span class="thor-travel-icon">🛡️</span>RV CAMPS</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS <small>coming soon</small></button>
+  </div>
+  </div>
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="hunt" aria-selected="false"><span class="app-bottom-icon">🏹</span><span class="app-bottom-label">HUNT</span></button>
 </nav>
 <!-- END APP MODE BOTTOM BAR -->
@@ -1019,8 +1072,14 @@ body.app-mode .rw-suggest { width: 100%; max-width: none; margin: 4px 0 2px; }
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="hourly" aria-selected="false">HOURLY</button>
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="tenday" aria-selected="false">10 DAY</button>
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="maps" aria-selected="false">MAPS</button>
-  <button type="button" class="thor-tabbtn" data-thor-tab-btn="roadwatch" aria-selected="false">🐐 ROAD</button>
-  <button type="button" class="thor-tabbtn" data-thor-tab-btn="rv" aria-selected="false">🛡️ RV</button>
+  <div class="thor-travel-wrap">
+    <button type="button" class="thor-tabbtn" data-thor-travel-btn="1" aria-haspopup="true" aria-expanded="false" aria-selected="false">🐐 TRAVEL ▾</button>
+    <div class="thor-travel-menu" role="menu" aria-label="Travel">
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="roadwatch" aria-selected="false"><span class="thor-travel-icon">🐐</span>ROAD</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="rv" aria-selected="false"><span class="thor-travel-icon">🛡️</span>RV CAMPS</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS <small>coming soon</small></button>
+  </div>
+  </div>
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="hunt" aria-selected="false">HUNT</button>
 </nav>
 <!-- END THOR TABS -->
@@ -2006,6 +2065,18 @@ document.addEventListener("click", function(e){
   render();
  })();
  </script>
+ <!-- FLIGHTS (Thor, Dec 16 2026): honest placeholder under TRAVEL.
+      Not built yet — no fake flight data. Road + RV work now. -->
+ <div class="card" id="flightsCard" data-thor-tab="flights" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);text-align:center;">
+  <h2 style="color:#ffc93c;margin:0 0 8px;font-size:34px;">✈️ FLIGHTS</h2>
+  <p style="color:#ffd76a;font-weight:bold;font-size:22px;margin:0 0 12px;">Coming soon</p>
+  <p style="color:#ffffff;font-size:19px;line-height:1.6;margin:0 auto 18px;max-width:520px;text-shadow:0 1px 4px rgba(0,0,0,0.9);">Not built yet, so no flight times here — we will not guess. When it comes: delays, ground stops, and weather at your airport, in plain words.</p>
+  <p style="color:#dfe9f5;font-size:18px;margin:0 0 16px;">Road and RV work right now:</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+    <button type="button" data-thor-tab-btn="roadwatch" aria-selected="false" style="min-height:58px;padding:14px 26px;font-size:19px;font-weight:bold;border:2px solid #c9a227;border-radius:12px;background:rgba(10,20,35,0.60);color:#ffd76a;cursor:pointer;">🐐 ROAD</button>
+    <button type="button" data-thor-tab-btn="rv" aria-selected="false" style="min-height:58px;padding:14px 26px;font-size:19px;font-weight:bold;border:2px solid #c9a227;border-radius:12px;background:rgba(10,20,35,0.60);color:#ffd76a;cursor:pointer;">🛡️ RV CAMPS</button>
+  </div>
+ </div>
  <div id="premiumComingSoon" data-thor-tab="now" style="max-width:600px; margin:20px auto; padding:18px; background:rgba(10,20,35,0.62); border:1px solid #8fd3ff; border-radius:12px; color:white; text-align:center;">
   <h3 style="margin-top:0;">⚡ Weather Wielders of Asgard Premium</h3>
   <p style="font-size:18px; font-weight:bold; color:#8fd3ff;">
@@ -5563,6 +5634,23 @@ window.showThorTab = function (name) {
     btn.classList.toggle("active", isActive);
     btn.setAttribute("aria-selected", isActive ? "true" : "false");
   });
+  // TRAVEL menu: the goat tab lights while ROAD / RV / FLIGHTS is open,
+  // and picking one closes the menu.
+  var inTravel = name === "roadwatch" || name === "rv" || name === "flights";
+  document.querySelectorAll("[data-thor-travel-btn]").forEach(function (btn) {
+    btn.classList.toggle("active", inTravel);
+    btn.setAttribute("aria-selected", inTravel ? "true" : "false");
+    btn.setAttribute("aria-expanded", "false");
+  });
+  document.querySelectorAll(".thor-travel-wrap.open").forEach(function (w) {
+    w.classList.remove("open");
+  });
+  // Drop focus inside the menu too, or :focus-within would hold it open
+  // on a phone after the tap that picked ROAD / RV / FLIGHTS.
+  if (document.activeElement && document.activeElement.closest &&
+      document.activeElement.closest(".thor-travel-wrap")) {
+    document.activeElement.blur();
+  }
   if (name === "maps") {
     // Center on the loaded town once the tab has real size, then again
     // after layout settles (app-mode map height uses 100dvh, which can
@@ -5592,6 +5680,47 @@ document.querySelectorAll("[data-thor-tab-btn]").forEach(function (btn) {
   btn.addEventListener("click", function () {
     window.showThorTab(btn.getAttribute("data-thor-tab-btn"));
   });
+});
+// TRAVEL menu tap (phone/app): tap TRAVEL to open, tap again or tap
+// anywhere else to close. Computer also opens on hover (CSS above).
+document.querySelectorAll("[data-thor-travel-btn]").forEach(function (btn) {
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var wrap = btn.parentElement;
+    var wasOpen = wrap.classList.contains("open");
+    document.querySelectorAll(".thor-travel-wrap.open").forEach(function (w) {
+      w.classList.remove("open");
+    });
+    document.querySelectorAll("[data-thor-travel-btn]").forEach(function (b) {
+      b.setAttribute("aria-expanded", "false");
+    });
+    if (!wasOpen) {
+      wrap.classList.add("open");
+      btn.setAttribute("aria-expanded", "true");
+    } else {
+      btn.blur(); // else :focus-within holds the menu open on phones
+    }
+  });
+});
+document.addEventListener("click", function (e) {
+  if (!e.target.closest || !e.target.closest(".thor-travel-wrap")) {
+    document.querySelectorAll(".thor-travel-wrap.open").forEach(function (w) {
+      w.classList.remove("open");
+    });
+    document.querySelectorAll("[data-thor-travel-btn]").forEach(function (b) {
+      b.setAttribute("aria-expanded", "false");
+    });
+  }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") {
+    document.querySelectorAll(".thor-travel-wrap.open").forEach(function (w) {
+      w.classList.remove("open");
+    });
+    document.querySelectorAll("[data-thor-travel-btn]").forEach(function (b) {
+      b.setAttribute("aria-expanded", "false");
+    });
+  }
 });
 window.showThorTab("now");
 // END THOR TABS
