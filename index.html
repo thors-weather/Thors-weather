@@ -2729,6 +2729,7 @@ $("alertBanner").style.display = features.length ? "block" : "none"; $("alertBan
     }
 
     $("status").textContent = "Weather lookup complete.";
+    try{var _c=document.getElementById("city").value.trim(); if(_c) localStorage.setItem("asgardHomeWeather",_c);}catch(e){} // thorAutoSaveHome
     // STALE-CONDITIONS REFRESH: stamp only a successful load, so a failed
     // fetch never marks old conditions as fresh.
     window.thorLastWeatherLoadAt = Date.now();
