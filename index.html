@@ -1128,6 +1128,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="fairs" aria-selected="false"><span class="thor-travel-icon">🏰</span>FAIRS</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="cams" aria-selected="false"><span class="thor-travel-icon">📷</span>WEATHER CAMS</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="ski" aria-selected="false"><span class="thor-travel-icon">⛷️</span>ULLR'S SKI <small>(SKI)</small></button>
   </div>
   </div>
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="hunt" aria-selected="false"><span class="app-bottom-icon">🏹</span><span class="app-bottom-label">HUNT</span></button>
@@ -1150,6 +1151,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="fairs" aria-selected="false"><span class="thor-travel-icon">🏰</span>FAIRS</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="cams" aria-selected="false"><span class="thor-travel-icon">📷</span>WEATHER CAMS</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="ski" aria-selected="false"><span class="thor-travel-icon">⛷️</span>ULLR'S SKI <small>(SKI)</small></button>
   </div>
   </div>
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="hunt" aria-selected="false">HUNT</button>
@@ -1223,6 +1225,16 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     <p style="color:#8fd3ff;font-size:14px;margin:8px 0 0;">Tap for full surf ›</p>
   </div>
 
+
+  <!-- ULLR'S SKI — NOW CARD (Thor, Dec 17 2026): mountain towns
+       only (within 75 mi of a listed resort). Tap opens Ullr's Ski. -->
+  <div class="card" id="skiNowCard" data-thor-tab="now" data-active="0"
+       role="button" tabindex="0" aria-label="Ullr's Ski report"
+       style="display:none;cursor:pointer;background:rgba(10,20,35,0.65);border:2px solid rgba(201,162,39,0.55);border-radius:12px;padding:16px;">
+    <h2 style="color:#ffc93c;margin:0 0 6px;font-size:26px;">⛷️ Ullr's Ski</h2>
+    <div id="skiNowBody" style="color:#eef3fb;font-size:18px;line-height:1.5;">Checking the snow…</div>
+    <p style="color:#8fd3ff;font-size:14px;margin:8px 0 0;">Tap for full ski report ›</p>
+  </div>
 
   <!-- FIRE DANGER — NOW CARD (Thor, Dec 16 2026, option B): always
        on NOW for the loaded town. Tap opens the FIRE page (why the
@@ -3567,6 +3579,282 @@ document.addEventListener("click", function(e){
  })();
  </script>
 
+ <!-- ULLR'S SKI (Thor, Dec 17 2026): Ullr, Norse ski-god, Thor's
+      stepson, runs the ski lane. TRAVEL menu always; NOW card only
+      within 75 mi of a listed resort. Data: Open-Meteo snowfall/temp/
+      wind/sun (model, CC BY 4.0) + USDA SNOTEL measured snowpack
+      (public domain, nearest station named) + NWS winter alerts.
+      Resort base/lifts/runs are the resort's numbers — link out,
+      never copied. No OpenSnow/OnTheSnow numbers. -->
+ <div class="card" id="skiCard" data-thor-tab="ski" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
+  <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">⛷️ ULLR'S SKI</h2>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Ski snow, in plain words. Ullr is the Norse ski-god — Thor's stepson. Search a resort, town, state, or ZIP, or tap a resort below.</p>
+  <label for="skiSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Resort, town, state, or ZIP</label>
+  <input id="skiSearchInput" type="text" autocomplete="off" placeholder="Example: Angel Fire, Colorado, 87510"
+    style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
+  <button type="button" id="skiSearchBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">⛷️ CHECK THE SNOW</button>
+  <p id="skiStatus" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:18px;line-height:1.5;margin:12px 0;">New Mexico and Colorado first — closest snow for Texas drivers.</p>
+  <div id="skiResult"></div>
+  <div id="skiList"></div>
+  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:14px 0 0;">Snow coming and temps: <a target="_blank" rel="noopener" href="https://open-meteo.com/" style="color:#9fd0ff;">Open-Meteo</a> (model, CC BY 4.0). Measured snowpack: USDA SNOTEL, nearest station named on the card. Winter alerts: National Weather Service. Base depth, lifts, and runs are the resort's own numbers — tap their snow report. Roads can close in a storm; check your state road page before you drive.</p>
+ </div>
+ <style>
+  .ski-pick{display:block;width:100%;text-align:left;margin:0 0 8px;padding:14px 16px;border-radius:12px;border:2px solid rgba(201,162,39,0.55);background:rgba(29,29,56,0.68);color:#fff;font-size:18px;cursor:pointer;min-height:52px;}
+  .ski-pick b{color:#ffd76a;}
+ </style>
+ <script>
+ (function(){
+  /* Hand list checked Dec 17, 2026 (plan: ski-plan-dec17.md).
+     Plain facts + official link. snotel = nearest USDA station
+     (triplet, name, elevation ft, miles from resort), verified
+     against the NRCS station list that day. East resorts: no
+     SNOTEL — model + NWS + resort link only. */
+  var RESORTS=[
+   {name:"Angel Fire Resort",town:"Angel Fire",state:"NM",lat:36.39,lon:-105.28,url:"https://www.angelfireresort.com/",snotel:["1170:NM:SNTL","Palo",9330,3]},
+   {name:"Taos Ski Valley",town:"Taos Ski Valley",state:"NM",lat:36.60,lon:-105.45,url:"https://www.skitaos.com/",snotel:["1168:NM:SNTL","Taos Powderhorn",11020,1]},
+   {name:"Red River Ski Area",town:"Red River",state:"NM",lat:36.71,lon:-105.40,url:"https://www.redriverskiarea.com/",snotel:["715:NM:SNTL","Red River Pass #2",9840,3]},
+   {name:"Ski Santa Fe",town:"Santa Fe",state:"NM",lat:35.80,lon:-105.80,url:"https://skisantafe.com/",snotel:["922:NM:SNTL","Santa Fe",11480,2]},
+   {name:"Breckenridge",town:"Breckenridge",state:"CO",lat:39.48,lon:-106.07,url:"https://www.breckenridge.com/",snotel:["415:CO:SNTL","Copper Mountain",10500,6]},
+   {name:"Vail",town:"Vail",state:"CO",lat:39.64,lon:-106.37,url:"https://www.vail.com/",snotel:["842:CO:SNTL","Vail Mountain",10290,2]},
+   {name:"Aspen Snowmass",town:"Aspen",state:"CO",lat:39.21,lon:-106.95,url:"https://www.aspensnowmass.com/",snotel:["669:CO:SNTL","North Lost Trail",9190,14]},
+   {name:"Winter Park",town:"Winter Park",state:"CO",lat:39.89,lon:-105.76,url:"https://www.winterparkresort.com/",snotel:["1186:CO:SNTL","Fool Creek",11130,6]},
+   {name:"Steamboat",town:"Steamboat Springs",state:"CO",lat:40.46,lon:-106.80,url:"https://www.steamboat.com/",snotel:["457:CO:SNTL","Dry Lake",8240,5]},
+   {name:"Telluride",town:"Telluride",state:"CO",lat:37.94,lon:-107.85,url:"https://tellurideskiresort.com/",snotel:["1344:CO:SNTL","Alta Lakes",11290,4]},
+   {name:"Park City Mountain",town:"Park City",state:"UT",lat:40.65,lon:-111.51,url:"https://www.parkcitymountain.com/",snotel:["814:UT:SNTL","Thaynes Canyon",9260,2]},
+   {name:"Snowbird",town:"Snowbird",state:"UT",lat:40.58,lon:-111.66,url:"https://www.snowbird.com/",snotel:["766:UT:SNTL","Snowbird",9170,1]},
+   {name:"Alta",town:"Alta",state:"UT",lat:40.59,lon:-111.64,url:"https://www.alta.com/",snotel:["1308:UT:SNTL","Atwater",8750,0]},
+   {name:"Mammoth Mountain",town:"Mammoth Lakes",state:"CA",lat:37.63,lon:-119.03,url:"https://www.mammothmountain.com/",snotel:["846:CA:SNTL","Virginia Lakes Ridge",9400,33]},
+   {name:"Palisades Tahoe",town:"Olympic Valley",state:"CA",lat:39.20,lon:-120.24,url:"https://www.palisadestahoe.com/",snotel:["784:CA:SNTL","Palisades Tahoe",8010,2]},
+   {name:"Heavenly",town:"South Lake Tahoe",state:"CA",lat:38.94,lon:-119.94,url:"https://www.skiheavenly.com/",snotel:["518:CA:SNTL","Heavenly Valley",8540,2]},
+   {name:"Jackson Hole",town:"Teton Village",state:"WY",lat:43.59,lon:-110.83,url:"https://www.jacksonhole.com/",snotel:["689:WY:SNTL","Phillips Bench",8170,7]},
+   {name:"Big Sky Resort",town:"Big Sky",state:"MT",lat:45.29,lon:-111.40,url:"https://bigskyresort.com/",snotel:["590:MT:SNTL","Lone Mountain",8820,2]},
+   {name:"Whitefish Mountain",town:"Whitefish",state:"MT",lat:48.48,lon:-114.35,url:"https://skiwhitefish.com/",snotel:["469:MT:SNTL","Emery Creek",4340,19]},
+   {name:"Sun Valley",town:"Sun Valley",state:"ID",lat:43.70,lon:-114.36,url:"https://www.sunvalley.com/",snotel:["895:ID:SNTL","Chocolate Gulch",6310,6]},
+   {name:"Crystal Mountain",town:"Enumclaw",state:"WA",lat:46.94,lon:-121.50,url:"https://www.crystalmountainresort.com/",snotel:["642:WA:SNTL","Morse Lake",5400,3]},
+   {name:"Stevens Pass",town:"Stevens Pass",state:"WA",lat:47.75,lon:-121.09,url:"https://www.stevenspass.com/",snotel:["791:WA:SNTL","Stevens Pass",3940,0]},
+   {name:"Mt. Bachelor",town:"Bend",state:"OR",lat:43.98,lon:-121.69,url:"https://www.mtbachelor.com/",snotel:["815:OR:SNTL","Three Creeks Meadow",5680,12]},
+   {name:"Arizona Snowbowl",town:"Flagstaff",state:"AZ",lat:35.33,lon:-111.71,url:"https://www.snowbowl.ski/",snotel:["927:AZ:SNTL","Snowslide Canyon",9720,3]},
+   {name:"Alyeska Resort",town:"Girdwood",state:"AK",lat:60.97,lon:-149.10,url:"https://www.alyeskaresort.com/",snotel:["1103:AK:SNTL","Mt. Alyeska",1500,1]},
+   {name:"Stowe",town:"Stowe",state:"VT",lat:44.53,lon:-72.78,url:"https://www.stowe.com/"},
+   {name:"Killington",town:"Killington",state:"VT",lat:43.60,lon:-72.82,url:"https://www.killington.com/"},
+   {name:"Sunday River",town:"Newry",state:"ME",lat:44.47,lon:-70.86,url:"https://www.sundayriver.com/"},
+   {name:"Whiteface",town:"Wilmington",state:"NY",lat:44.37,lon:-73.86,url:"https://whiteface.com/"},
+   {name:"Snowshoe Mountain",town:"Snowshoe",state:"WV",lat:38.41,lon:-79.99,url:"https://www.snowshoemtn.com/"},
+   {name:"Beech Mountain",town:"Beech Mountain",state:"NC",lat:36.20,lon:-81.87,url:"https://www.beechmountainresort.com/"},
+   {name:"Sugar Mountain",town:"Sugar Mountain",state:"NC",lat:36.13,lon:-81.86,url:"https://skisugar.com/"},
+   {name:"Boyne Mountain",town:"Boyne Falls",state:"MI",lat:45.16,lon:-84.93,url:"https://www.boynemountain.com/"},
+   {name:"Lutsen Mountains",town:"Lutsen",state:"MN",lat:47.66,lon:-90.71,url:"https://www.lutsen.com/"}
+  ];
+  var inp=document.getElementById("skiSearchInput"),btn=document.getElementById("skiSearchBtn"),
+      status=document.getElementById("skiStatus"),result=document.getElementById("skiResult"),
+      list=document.getElementById("skiList");
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function miles(a,b,c,d){var R=3959,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p;
+    var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);
+    return 2*R*Math.asin(Math.sqrt(h));}
+  function fmtIn(v){return v==null?"?":(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,"");}
+  function clock(iso){if(!iso)return "?";var t=iso.slice(11,16).split(":"),h=+t[0];
+    return ((h%12)||12)+":"+t[1]+" "+(h>=12?"PM":"AM");}
+  function renderList(rows,label){
+    list.innerHTML='<p class="sf-line" style="margin:14px 0 8px;"><b>'+esc(label)+'</b></p>'+
+      rows.map(function(r){
+        var d=r._mi!=null?" · about "+Math.round(r._mi)+" miles":"";
+        return '<button type="button" class="ski-pick" data-ski-name="'+esc(r.name)+'">⛷️ <b>'+
+          esc(r.name)+'</b> — '+esc(r.town)+", "+esc(r.state)+esc(d)+'</button>';
+      }).join("");
+    list.querySelectorAll("[data-ski-name]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var r=RESORTS.filter(function(x){return x.name===b.getAttribute("data-ski-name");})[0];
+        if(r)showResort(r);
+      });
+    });
+  }
+  function fetchSnow(r){
+    var wx="https://api.open-meteo.com/v1/forecast?latitude="+r.lat+"&longitude="+r.lon+
+      "&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m"+
+      "&hourly=snowfall&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,snowfall_sum"+
+      "&past_days=2&forecast_days=8&temperature_unit=fahrenheit&wind_speed_unit=mph"+
+      "&precipitation_unit=inch&timezone=auto";
+    var jobs=[fetch(wx).then(function(x){if(!x.ok)throw new Error("wx");return x.json();})];
+    jobs.push(fetch("https://api.weather.gov/alerts/active?point="+r.lat+","+r.lon)
+      .then(function(x){return x.ok?x.json():null;}).catch(function(){return null;}));
+    if(r.snotel){
+      jobs.push(fetch("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets="+
+        encodeURIComponent(r.snotel[0])+"&elements=SNWD,WTEQ&duration=DAILY&beginDate=-7&endDate=0"+
+        "&periodRef=END&centralTendencyType=NONE&returnFlags=false&returnOriginalValues=false&returnSuspectData=false")
+        .then(function(x){return x.ok?x.json():null;}).catch(function(){return null;}));
+    }else jobs.push(Promise.resolve(null));
+    return Promise.all(jobs).then(function(res){
+      var d=res[0],cur=d.current||{},hr=d.hourly||{},dy=d.daily||{};
+      var nowIdx=0,best=1e18;
+      (hr.time||[]).forEach(function(t,i){
+        var diff=Math.abs(new Date(t)-new Date(cur.time||t));
+        if(diff<best){best=diff;nowIdx=i;}});
+      function sumSnow(a,b){var s=0;for(var i=Math.max(0,a);i<Math.min(b,(hr.snowfall||[]).length);i++)
+        s+=hr.snowfall[i]||0;return s;}
+      var today=(cur.time||"").slice(0,10),di=(dy.time||[]).indexOf(today);
+      if(di<0)di=2;
+      var alerts=((res[1]||{}).features||[]).map(function(f){return (f.properties||{}).event;})
+        .filter(function(e){return /winter|blizzard|avalanche|freeze|frost|ice|snow/i.test(e||"");});
+      var pack=null,swe=null,packDate="";
+      if(res[2]&&res[2][0]){
+        (res[2][0].data||[]).forEach(function(el){
+          var vals=(el.values||[]).filter(function(v){return v.value!=null;});
+          if(!vals.length)return;
+          var last=vals[vals.length-1];
+          if(el.stationElement.elementCode==="SNWD"){pack=last.value;packDate=last.date;}
+          if(el.stationElement.elementCode==="WTEQ")swe=last.value;
+        });
+      }
+      return {temp:cur.temperature_2m,code:cur.weather_code,
+        wind:cur.wind_speed_10m,gust:cur.wind_gusts_10m,
+        past24:sumSnow(nowIdx-24,nowIdx),next24:sumSnow(nowIdx,nowIdx+24),
+        next72:sumSnow(nowIdx,nowIdx+72),
+        next7:(dy.snowfall_sum||[]).slice(di,di+7).reduce(function(a,b){return a+(b||0);},0),
+        hi:(dy.temperature_2m_max||[])[di],lo:(dy.temperature_2m_min||[])[di],
+        sunrise:(dy.sunrise||[])[di],sunset:(dy.sunset||[])[di],
+        alerts:alerts,pack:pack,swe:swe,packDate:packDate};
+    });
+  }
+  function callFor(s){
+    var rainNow=[51,53,55,56,57,61,63,65,66,67,80,81,82].indexOf(s.code)>=0;
+    var badAlert=s.alerts.some(function(e){return /blizzard|winter storm warning|avalanche warning/i.test(e);});
+    if(badAlert)return["SIT OUT","Winter warning up there — roads and lifts can close. Wait it out."];
+    if((s.gust||0)>=40)return["SIT OUT","Gusts near "+Math.round(s.gust)+" mph — lifts can stop in wind like that."];
+    if(rainNow)return["SIT OUT","Rain falling on the snow right now. Slush and ice after."];
+    if(s.past24>=4||s.next72>=6){
+      if((s.wind||0)<25)return["GO","Fresh snow — "+fmtIn(s.past24)+" in. fell, "+fmtIn(s.next72)+" in. coming in 3 days."];
+      return["MAYBE","Fresh snow, but wind near "+Math.round(s.wind)+" mph. Check lifts before you go."];
+    }
+    if(s.pack!=null&&s.pack<=2&&s.next72<1&&(s.hi||0)>40)
+      return["SIT OUT","Thin snowpack and warm, with no snow coming. Not worth the drive yet."];
+    if(s.next72>=2)return["MAYBE","Snow is coming — "+fmtIn(s.next72)+" in. in the next 3 days. Better after it falls."];
+    return["MAYBE","No fresh snow lately. Old snow can still ski fine — check the resort report."];
+  }
+  function showResort(r){
+    status.textContent="Checking snow at "+r.name+"…";
+    result.innerHTML="";
+    fetchSnow(r).then(function(s){
+      var c=callFor(s);
+      var packLine=r.snotel?
+        (s.pack!=null?"Measured snowpack: <b>"+fmtIn(s.pack)+" in.</b>"+
+          (s.swe!=null?" (water in snow "+fmtIn(s.swe)+" in.)":"")+
+          " at "+esc(r.snotel[1])+" station, "+r.snotel[3]+" mi away, "+
+          r.snotel[2].toLocaleString()+" ft"+(s.packDate?", "+esc(s.packDate):"")+
+          ". That is the mountain snowpack, not the resort base."
+          :"Measured snowpack not loading — check the resort report.")
+        :"No USDA snow station near here — snow numbers above are the weather model. Resort report has the real base.";
+      var alertLine=s.alerts.length?
+        '<p class="sf-line">⚠️ <b>'+esc(s.alerts.join(" · "))+'</b> — National Weather Service.</p>':"";
+      result.innerHTML='<div class="sf-call"><h3>⛷️ '+esc(r.name)+'</h3>'+
+        '<p class="sf-line">'+esc(r.town)+", "+esc(r.state)+'</p>'+
+        '<p class="sf-line" style="font-size:26px;"><b>'+c[0]+'</b> — '+esc(c[1])+'</p>'+
+        '<p class="sf-line">New snow last 24 hours: <b>'+fmtIn(s.past24)+' in.</b> (model)</p>'+
+        '<p class="sf-line">Snow coming: <b>'+fmtIn(s.next24)+' in.</b> next 24 hours · <b>'+
+          fmtIn(s.next72)+' in.</b> in 3 days · <b>'+fmtIn(s.next7)+' in.</b> in 7 days (model)</p>'+
+        '<p class="sf-line">Now <b>'+Math.round(s.temp)+'°</b> · today hi <b>'+Math.round(s.hi)+
+          '°</b> lo <b>'+Math.round(s.lo)+'°</b> · wind <b>'+Math.round(s.wind)+
+          ' mph</b> gusting <b>'+Math.round(s.gust)+' mph</b></p>'+
+        '<p class="sf-line">Sunrise <b>'+clock(s.sunrise)+'</b> · sunset <b>'+clock(s.sunset)+'</b> (resort time)</p>'+
+        '<p class="sf-line">'+packLine+'</p>'+alertLine+
+        '<div class="sf-links"><a target="_blank" rel="noopener" href="'+esc(r.url)+'">Resort snow report</a>'+
+        '<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+
+          encodeURIComponent(r.name+" "+r.town+" "+r.state)+'">Directions</a></div></div>';
+      status.textContent=r.name+" — "+c[0]+". Tap another resort below, or search again.";
+    }).catch(function(){
+      status.textContent="Snow numbers not loading for "+r.name+". Try again, or tap the resort link below.";
+      result.innerHTML='<div class="sf-call"><h3>⛷️ '+esc(r.name)+'</h3>'+
+        '<p class="sf-line">'+esc(r.town)+", "+esc(r.state)+'</p>'+
+        '<div class="sf-links"><a target="_blank" rel="noopener" href="'+esc(r.url)+'">Resort snow report</a></div></div>';
+    });
+  }
+  window.thorSkiShow=showResort;
+  btn.addEventListener("click",function(){
+    var q=(inp.value||"").trim(),ql=q.toLowerCase();
+    if(!q){renderList(RESORTS,"All resorts — New Mexico and Colorado first");return;}
+    var hits=RESORTS.filter(function(r){
+      return r.name.toLowerCase().indexOf(ql)>=0||r.town.toLowerCase().indexOf(ql)>=0||
+        r.state.toLowerCase()===ql;});
+    if(hits.length===1){showResort(hits[0]);renderList(hits,"Match");return;}
+    if(hits.length>1){status.textContent=hits.length+" resorts match — tap one.";
+      renderList(hits,"Matches for "+q);return;}
+    status.textContent="Finding "+q+"…";
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&countrycodes=us&q="+encodeURIComponent(q))
+    .then(function(x){if(!x.ok)throw new Error("geo");return x.json();})
+    .then(function(j){
+      if(!j||!j.length)throw new Error("geo");
+      var lat=+j[0].lat,lon=+j[0].lon,ad=j[0].address||{};
+      var rows=RESORTS.map(function(r){r._mi=miles(lat,lon,r.lat,r.lon);return r;})
+        .sort(function(a,b){return a._mi-b._mi;});
+      var place=ad.city||ad.town||ad.village||ad.county||q;
+      status.textContent="Nearest resorts to "+place+" first — tap one for snow.";
+      renderList(rows.slice(0,12),"Nearest to "+place);
+      showResort(rows[0]);
+    }).catch(function(){
+      status.textContent="Could not find "+q+". Try a resort name, town, state, or ZIP.";
+    });
+  });
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")btn.click();});
+  renderList(RESORTS,"All resorts — New Mexico and Colorado first");
+  /* NOW card: mountain towns only (within 75 mi of a listed resort). */
+  var nowKey="",nowSeq=0,nowResort=null;
+  window.thorSkiPlaceUpdate=function(place){
+    try{
+      if(!place)return;
+      var lat=Number(place.latitude),lon=Number(place.longitude);
+      if(!isFinite(lat)||!isFinite(lon))return;
+      var best=null;
+      RESORTS.forEach(function(r){var d=miles(lat,lon,r.lat,r.lon);
+        if(!best||d<best.mi)best={r:r,mi:d};});
+      var card=document.getElementById("skiNowCard"),
+          body=document.getElementById("skiNowBody");
+      if(!card||!body)return;
+      if(!best||best.mi>75){
+        nowKey="";nowSeq++;nowResort=null;
+        card.setAttribute("data-active","0");card.style.display="none";return;
+      }
+      nowResort=best.r;
+      card.setAttribute("data-active","1");
+      var nowBtn=document.querySelector('[data-thor-tab-btn="now"]');
+      if(!nowBtn||nowBtn.classList.contains("active"))card.style.display="";
+      var key=best.r.name;
+      if(key===nowKey)return;
+      nowKey=key;body.textContent="Checking the snow…";
+      var my=++nowSeq;
+      fetchSnow(best.r).then(function(s){
+        if(my!==nowSeq)return;
+        var c=callFor(s);
+        body.innerHTML="<b style=\"color:#ffd76a;\">"+c[0]+"</b> — "+esc(best.r.name)+
+          " ("+Math.round(best.mi)+" mi): new snow <b>"+fmtIn(s.past24)+
+          " in.</b> · coming 3 days <b>"+fmtIn(s.next72)+" in.</b> · <b>"+
+          Math.round(s.temp)+"°</b> wind <b>"+Math.round(s.wind)+" mph</b>.";
+      }).catch(function(){
+        if(my!==nowSeq)return;
+        body.textContent="Snow numbers not loading. Tap to open Ullr's Ski.";
+      });
+    }catch(e){}
+  };
+  (function(){
+    var card=document.getElementById("skiNowCard");
+    if(!card)return;
+    function open(){
+      if(typeof window.showThorTab==="function")window.showThorTab("ski");
+      if(nowResort)showResort(nowResort);
+    }
+    card.addEventListener("click",open);
+    card.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+  })();
+  if(window.thorLastPlace)window.thorSkiPlaceUpdate(window.thorLastPlace);
+  var watchKey="";
+  setInterval(function(){
+    var p=window.thorLastPlace;if(!p)return;
+    var k=Number(p.latitude).toFixed(3)+","+Number(p.longitude).toFixed(3);
+    if(k!==watchKey){watchKey=k;window.thorSkiPlaceUpdate(p);}
+  },4000);
+ })();
+ </script>
+
  <!-- FIRE PAGE (Thor, Dec 16 2026, option B): opened by tapping the
       FIRE DANGER card on NOW. No extra tab, no TRAVEL dropdown —
       the card is the door. Burn-ban status is never guessed: we
@@ -4417,6 +4705,7 @@ if (typeof window.thorSafetyStripUpdate === "function") window.thorSafetyStripUp
     window.thorLastPlace = place;
     if (typeof window.thorSurfPlaceUpdate === "function") window.thorSurfPlaceUpdate(place);
     if (typeof window.thorFirePlaceUpdate === "function") window.thorFirePlaceUpdate(place);
+    if (typeof window.thorSkiPlaceUpdate === "function") window.thorSkiPlaceUpdate(place);
     window.thorSetAutoUnits(place.country_code);
     window.thorSyncUnitSwitch();
 
@@ -7357,6 +7646,11 @@ window.showThorTab = function (name) {
         name === "now" && el.getAttribute("data-active") === "1" ? "" : "none";
       return;
     }
+    if (el.id === "skiNowCard") {
+      el.style.display =
+        name === "now" && el.getAttribute("data-active") === "1" ? "" : "none";
+      return;
+    }
     if (el.id === "safetyStrip") {
       // The safety strip manages its own visibility in
       // thorSafetyStripUpdate; only restore it on the NOW tab when a
@@ -7375,7 +7669,7 @@ window.showThorTab = function (name) {
   });
   // TRAVEL menu: the goat tab lights while ROAD / RV / FLIGHTS is open,
   // and picking one closes the menu.
-  var inTravel = name === "roadwatch" || name === "rv" || name === "flights" || name === "surf" || name === "fairs" || name === "cams";
+  var inTravel = name === "roadwatch" || name === "rv" || name === "flights" || name === "surf" || name === "fairs" || name === "cams" || name === "ski";
   document.querySelectorAll("[data-thor-travel-btn]").forEach(function (btn) {
     btn.classList.toggle("active", inTravel);
     btn.setAttribute("aria-selected", inTravel ? "true" : "false");
