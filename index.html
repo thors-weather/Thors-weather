@@ -2489,6 +2489,93 @@ document.addEventListener("click", function(e){
       status.textContent="Could not check "+q+". Check the spelling, or try the next beach town.";
     });
   }
+
+  /* FLIGHT NUMBER (Thor, Dec 16 2026): airline+number -> FlightAware
+     live page (ICAO ident, AA100 -> AAL100, verified) + adsb.lol live
+     position when the plane is in the sky (free, no key, ODbL; live
+     position only, no schedule/status — never guessed). OpenSky is
+     non-commercial/research only, so not used. */
+  var AIRLINES={AA:["AAL","American","https://www.aa.com/travelInformation/flights/status"],
+   DL:["DAL","Delta","https://www.delta.com/flightstatus"],
+   UA:["UAL","United","https://www.united.com/en/us/flightstatus"],
+   WN:["SWA","Southwest","https://www.southwest.com/air/flight-status/"],
+   AS:["ASA","Alaska","https://www.alaskaair.com/flightstatus"],
+   B6:["JBU","JetBlue","https://www.jetblue.com/flight-tracker-and-status"],
+   F9:["FFT","Frontier","https://www.flyfrontier.com/flight-status/"],
+   NK:["NKS","Spirit","https://www.spirit.com/flight-status"],
+   G4:["AAY","Allegiant","https://www.allegiantair.com/flight-status"],
+   HA:["HAL","Hawaiian","https://www.hawaiianairlines.com/flight-status"],
+   SY:["SCX","Sun Country","https://www.suncountry.com/flight-status"],
+   MX:["MXY","Breeze","https://www.flybreeze.com/flight-status"],
+   XP:["VXP","Avelo","https://www.aveloair.com/flight-status"],
+   AC:["ACA","Air Canada","https://www.aircanada.com/us/en/aco/home/flight-status.html"],
+   BA:["BAW","British Airways","https://www.britishairways.com/travel/flightstatus"],
+   LH:["DLH","Lufthansa","https://www.lufthansa.com/us/en/flight-status"],
+   AF:["AFR","Air France","https://wwws.airfrance.us/flight-status"],
+   KL:["KLM","KLM","https://www.klm.com/flight-status"],
+   AM:["AMX","Aeromexico","https://aeromexico.com/en-us/flight-status"],
+   QF:["QFA","Qantas","https://www.qantas.com/us/en/travel-info/flight-status.html"]};
+  var fInp=document.getElementById("flightNumInput"),
+      fBtn=document.getElementById("flightNumBtn"),
+      fOut=document.getElementById("flightNumResult");
+  function parseFlight(q){
+    q=(q||"").toUpperCase().replace(/[\s-]/g,"");
+    var m=/^([A-Z][A-Z0-9])(\d{1,4}[A-Z]?)$/.exec(q);
+    if(!m||!AIRLINES[m[1]]){
+      var m3=/^([A-Z]{3})(\d{1,4}[A-Z]?)$/.exec(q);
+      if(m3)m=m3;
+    }
+    if(!m)return null;
+    var code=m[1],num=m[2],info=null,icao=code;
+    if(AIRLINES[code]){info=AIRLINES[code];icao=info[0];}
+    else{Object.keys(AIRLINES).forEach(function(k){
+      if(AIRLINES[k][0]===code)info=AIRLINES[k];});}
+    return{iata:code,num:num,icao:icao,ident:icao+num,
+      name:info?info[1]:code,airlineUrl:info?info[2]:""};
+  }
+  function airportNote(){
+    if(!lastAirport||!cache)return "";
+    var hit=null;cache.delays.forEach(function(d){if(d.code===lastAirport)hit=d;});
+    var city=AIRPORTS[lastAirport]||lastAirport;
+    return hit?'<p class="sf-line">Heads up: FAA delay at '+esc(lastAirport)+" "+esc(city)+
+      " — "+esc(hit.kind.toLowerCase())+" ("+esc(hit.reason)+"). If that is your airport, your flight may run late.</p>"
+      :'<p class="sf-line">No big FAA delay at '+esc(lastAirport)+" "+esc(city)+
+      " right now. Your one flight can still run late.</p>";
+  }
+  function livePos(ident,el){
+    var url="https://api.adsb.lol/v2/callsign/"+ident;
+    var tries=[url,"https://test.cors.workers.dev/?"+url];
+    function go(i){
+      if(i>=tries.length){el.innerHTML="Live sky check would not load. Tap FlightAware above for the live map.";return;}
+      fetch(tries[i]).then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(j){
+        var ac=j&&j.ac&&j.ac[0];
+        if(!ac){el.innerHTML="Not seen in the sky right now. It may not have left yet, may have landed, or may be out of receiver range. FlightAware above has the times.";return;}
+        var alt=ac.alt_baro==="ground"?"on the ground":
+          (ac.alt_baro?Math.round(ac.alt_baro).toLocaleString()+" ft up":"");
+        var spd=ac.gs?Math.round(ac.gs*1.15)+" mph":"";
+        el.innerHTML="<b>In the sky right now</b>"+(alt?" — "+alt:"")+(spd?", "+spd:"")+
+          (ac.t?", plane "+esc(ac.t):"")+". Live position: adsb.lol (ODbL).";
+      }).catch(function(){go(i+1);});
+    }
+    go(0);
+  }
+  function checkFlight(){
+    var f=parseFlight(fInp.value);
+    if(!f){fOut.innerHTML='<div class="sf-call" style="margin-top:12px;"><p class="sf-line">Type airline letters + number, like <b>AA1234</b>.</p></div>';return;}
+    var fa="https://www.flightaware.com/live/flight/"+f.ident;
+    fOut.innerHTML='<div class="sf-call" style="margin-top:12px;"><h3 style="font-size:26px;">✈️ '+
+      esc(f.name)+" "+esc(f.num)+'</h3>'+
+      '<p class="sf-line" id="flightLivePos">Checking if it is in the sky…</p>'+
+      airportNote()+
+      '<div class="sf-links"><a target="_blank" rel="noopener" href="'+fa+'">Live map + times — FlightAware</a>'+
+      (f.airlineUrl?'<a target="_blank" rel="noopener" href="'+f.airlineUrl+'">'+esc(f.name)+' flight status</a>':"")+
+      '</div><p class="sf-line">Times, gate, and delays live on those pages — we do not guess them here.</p></div>';
+    livePos(f.ident,document.getElementById("flightLivePos"));
+    window.open(fa,"_blank","noopener");
+  }
+  fBtn.addEventListener("click",checkFlight);
+  fInp.addEventListener("keydown",function(e){if(e.key==="Enter")checkFlight();});
   btn.addEventListener("click",search);
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")search();});
   var autoDone=false;
@@ -2507,7 +2594,13 @@ document.addEventListener("click", function(e){
       public read-throughs; if all fail we say so and link the FAA. -->
  <div class="card" id="flightsCard" data-thor-tab="flights" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
   <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">✈️ FLIGHTS</h2>
-  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">FAA delays in plain words. Type an airport code or town.</p>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">FAA delays in plain words. Type your flight, or an airport code or town.</p>
+  <label for="flightNumInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Your flight number</label>
+  <input id="flightNumInput" type="text" autocomplete="off" placeholder="Example: AA1234, DL456, UA789, WN101"
+    style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;text-transform:uppercase;">
+  <button type="button" id="flightNumBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">✈️ CHECK FLIGHT</button>
+  <div id="flightNumResult" aria-live="polite"></div>
+  <hr style="border:none;border-top:1px solid rgba(201,162,39,0.45);margin:18px 0;">
   <label for="flightsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Airport code or town</label>
   <input id="flightsSearchInput" type="text" value="DFW" autocomplete="off" placeholder="Example: DFW, GGG, Longview, Ontario, LAX"
     style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
@@ -2636,7 +2729,7 @@ document.addEventListener("click", function(e){
       if(!hit&&AIRPORTS[c].toLowerCase().indexOf(low)>=0)hit=c;});
     return hit;
   }
-  var cache=null,cacheAt=0,seq=0;
+  var cache=null,cacheAt=0,seq=0,lastAirport="";
   function search(){
     var code=resolve(inp.value||"");
     if(!code){status.textContent="Type an airport code like DFW, or a town like Longview.";return;}
@@ -2645,7 +2738,7 @@ document.addEventListener("click", function(e){
     var fresh=cache&&Date.now()-cacheAt<60000;
     (fresh?Promise.resolve(cache):fetchFAA().then(parse)).then(function(data){
       if(my!==seq)return;
-      cache=data;cacheAt=Date.now();
+      cache=data;cacheAt=Date.now();lastAirport=code;
       var hit=null;
       data.delays.forEach(function(d){if(d.code===code)hit=d;});
       var city=AIRPORTS[code]||code;
@@ -2672,6 +2765,93 @@ document.addEventListener("click", function(e){
       out.innerHTML='<div class="sf-call"><p class="sf-line">Tap <b>FAA airport status</b> below for '+esc(code)+'.</p></div>';
     });
   }
+
+  /* FLIGHT NUMBER (Thor, Dec 16 2026): airline+number -> FlightAware
+     live page (ICAO ident, AA100 -> AAL100, verified) + adsb.lol live
+     position when the plane is in the sky (free, no key, ODbL; live
+     position only, no schedule/status — never guessed). OpenSky is
+     non-commercial/research only, so not used. */
+  var AIRLINES={AA:["AAL","American","https://www.aa.com/travelInformation/flights/status"],
+   DL:["DAL","Delta","https://www.delta.com/flightstatus"],
+   UA:["UAL","United","https://www.united.com/en/us/flightstatus"],
+   WN:["SWA","Southwest","https://www.southwest.com/air/flight-status/"],
+   AS:["ASA","Alaska","https://www.alaskaair.com/flightstatus"],
+   B6:["JBU","JetBlue","https://www.jetblue.com/flight-tracker-and-status"],
+   F9:["FFT","Frontier","https://www.flyfrontier.com/flight-status/"],
+   NK:["NKS","Spirit","https://www.spirit.com/flight-status"],
+   G4:["AAY","Allegiant","https://www.allegiantair.com/flight-status"],
+   HA:["HAL","Hawaiian","https://www.hawaiianairlines.com/flight-status"],
+   SY:["SCX","Sun Country","https://www.suncountry.com/flight-status"],
+   MX:["MXY","Breeze","https://www.flybreeze.com/flight-status"],
+   XP:["VXP","Avelo","https://www.aveloair.com/flight-status"],
+   AC:["ACA","Air Canada","https://www.aircanada.com/us/en/aco/home/flight-status.html"],
+   BA:["BAW","British Airways","https://www.britishairways.com/travel/flightstatus"],
+   LH:["DLH","Lufthansa","https://www.lufthansa.com/us/en/flight-status"],
+   AF:["AFR","Air France","https://wwws.airfrance.us/flight-status"],
+   KL:["KLM","KLM","https://www.klm.com/flight-status"],
+   AM:["AMX","Aeromexico","https://aeromexico.com/en-us/flight-status"],
+   QF:["QFA","Qantas","https://www.qantas.com/us/en/travel-info/flight-status.html"]};
+  var fInp=document.getElementById("flightNumInput"),
+      fBtn=document.getElementById("flightNumBtn"),
+      fOut=document.getElementById("flightNumResult");
+  function parseFlight(q){
+    q=(q||"").toUpperCase().replace(/[\s-]/g,"");
+    var m=/^([A-Z][A-Z0-9])(\d{1,4}[A-Z]?)$/.exec(q);
+    if(!m||!AIRLINES[m[1]]){
+      var m3=/^([A-Z]{3})(\d{1,4}[A-Z]?)$/.exec(q);
+      if(m3)m=m3;
+    }
+    if(!m)return null;
+    var code=m[1],num=m[2],info=null,icao=code;
+    if(AIRLINES[code]){info=AIRLINES[code];icao=info[0];}
+    else{Object.keys(AIRLINES).forEach(function(k){
+      if(AIRLINES[k][0]===code)info=AIRLINES[k];});}
+    return{iata:code,num:num,icao:icao,ident:icao+num,
+      name:info?info[1]:code,airlineUrl:info?info[2]:""};
+  }
+  function airportNote(){
+    if(!lastAirport||!cache)return "";
+    var hit=null;cache.delays.forEach(function(d){if(d.code===lastAirport)hit=d;});
+    var city=AIRPORTS[lastAirport]||lastAirport;
+    return hit?'<p class="sf-line">Heads up: FAA delay at '+esc(lastAirport)+" "+esc(city)+
+      " — "+esc(hit.kind.toLowerCase())+" ("+esc(hit.reason)+"). If that is your airport, your flight may run late.</p>"
+      :'<p class="sf-line">No big FAA delay at '+esc(lastAirport)+" "+esc(city)+
+      " right now. Your one flight can still run late.</p>";
+  }
+  function livePos(ident,el){
+    var url="https://api.adsb.lol/v2/callsign/"+ident;
+    var tries=[url,"https://test.cors.workers.dev/?"+url];
+    function go(i){
+      if(i>=tries.length){el.innerHTML="Live sky check would not load. Tap FlightAware above for the live map.";return;}
+      fetch(tries[i]).then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(j){
+        var ac=j&&j.ac&&j.ac[0];
+        if(!ac){el.innerHTML="Not seen in the sky right now. It may not have left yet, may have landed, or may be out of receiver range. FlightAware above has the times.";return;}
+        var alt=ac.alt_baro==="ground"?"on the ground":
+          (ac.alt_baro?Math.round(ac.alt_baro).toLocaleString()+" ft up":"");
+        var spd=ac.gs?Math.round(ac.gs*1.15)+" mph":"";
+        el.innerHTML="<b>In the sky right now</b>"+(alt?" — "+alt:"")+(spd?", "+spd:"")+
+          (ac.t?", plane "+esc(ac.t):"")+". Live position: adsb.lol (ODbL).";
+      }).catch(function(){go(i+1);});
+    }
+    go(0);
+  }
+  function checkFlight(){
+    var f=parseFlight(fInp.value);
+    if(!f){fOut.innerHTML='<div class="sf-call" style="margin-top:12px;"><p class="sf-line">Type airline letters + number, like <b>AA1234</b>.</p></div>';return;}
+    var fa="https://www.flightaware.com/live/flight/"+f.ident;
+    fOut.innerHTML='<div class="sf-call" style="margin-top:12px;"><h3 style="font-size:26px;">✈️ '+
+      esc(f.name)+" "+esc(f.num)+'</h3>'+
+      '<p class="sf-line" id="flightLivePos">Checking if it is in the sky…</p>'+
+      airportNote()+
+      '<div class="sf-links"><a target="_blank" rel="noopener" href="'+fa+'">Live map + times — FlightAware</a>'+
+      (f.airlineUrl?'<a target="_blank" rel="noopener" href="'+f.airlineUrl+'">'+esc(f.name)+' flight status</a>':"")+
+      '</div><p class="sf-line">Times, gate, and delays live on those pages — we do not guess them here.</p></div>';
+    livePos(f.ident,document.getElementById("flightLivePos"));
+    window.open(fa,"_blank","noopener");
+  }
+  fBtn.addEventListener("click",checkFlight);
+  fInp.addEventListener("keydown",function(e){if(e.key==="Enter")checkFlight();});
   btn.addEventListener("click",search);
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")search();});
   var autoDone=false;
