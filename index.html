@@ -984,6 +984,35 @@ body.app-mode #roadWatchContent.rw-open {
   max-height:calc(100dvh - 48px - 84px - 28px) !important;
   overflow:hidden !important;
 }
+
+/* ODIN FESTIVE BANNER (Thor Dec 16 2026): slim gold-lights countdown
+   on every page/tab, tap -> email signup. Hides after Dec 25. */
+.odin-fest-banner{position:sticky;top:0;z-index:620;display:block;width:100%;
+ box-sizing:border-box;margin:0;padding:14px 10px 8px;border:none;border-bottom:2px solid #d4af37;
+ background:linear-gradient(180deg,rgba(24,16,4,.96),rgba(10,20,35,.96));
+ color:#fff;font-family:Arial,sans-serif;text-align:center;cursor:pointer;
+ box-shadow:0 6px 18px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}
+body.app-mode .odin-fest-banner{top:48px}
+.odin-fest-banner::before{content:"";position:absolute;top:3px;left:0;right:0;height:10px;
+ background-image:radial-gradient(circle at 5px 5px,#ffe9a3 2.6px,rgba(255,215,106,.25) 4.5px,transparent 6px);
+ background-size:34px 10px;background-repeat:repeat-x;animation:odinTwinkle 1.6s ease-in-out infinite alternate}
+@keyframes odinTwinkle{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.odin-fest-banner::before{animation:none}}
+.odin-fest-title{display:block;color:#ffd76a;font-weight:bold;letter-spacing:.6px;
+ font-size:clamp(14px,4.2vw,19px);text-shadow:0 1px 5px #000}
+.odin-fest-count{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}
+.odin-fest-box{background:rgba(212,175,55,.22);border:1.5px solid #d4af37;border-radius:8px;
+ padding:2px 8px;color:#fff;font-weight:bold;font-size:clamp(14px,4vw,18px);min-width:52px;box-sizing:border-box}
+.odin-fest-box small{display:block;color:#ffd76a;font-size:9px;letter-spacing:1.5px;font-weight:bold}
+.odin-fest-tap{color:#ffe9a3;font-size:13px;font-weight:bold;text-decoration:underline}
+body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
+.odin-fest-lights{height:12px;margin:-6px -6px 8px;
+ background-image:radial-gradient(circle at 6px 6px,#ffe9a3 3px,rgba(255,215,106,.25) 5px,transparent 7px);
+ background-size:36px 12px;background-repeat:repeat-x;animation:odinTwinkle 1.6s ease-in-out infinite alternate}
+.odin-card-count{display:flex;justify-content:center;gap:8px;margin:10px auto 4px;flex-wrap:wrap}
+.odin-card-count .odin-fest-box{font-size:26px;min-width:72px;padding:6px 10px}
+.odin-card-count .odin-fest-box small{font-size:10px}
+.odin-fest-flash{outline:4px solid #ffd76a !important;outline-offset:3px}
 </style>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -1067,6 +1096,19 @@ body.app-mode #roadWatchContent.rw-open {
   <span id="appHeaderAlerts" class="app-header-badge" style="display:none;">⚠ 0</span>
 </div>
 <!-- END APP MODE HEADER -->
+<!-- ODIN FESTIVE COUNTDOWN BANNER (Thor Dec 16 2026) -->
+<button type="button" class="odin-fest-banner" id="odinFestBanner" style="display:none;"
+  aria-label="First Annual Odin's Ride, December 24. Tap to sign up for the email reminder.">
+  <span class="odin-fest-title">✨ FIRST ANNUAL ODIN'S RIDE — Dec 24 ✨</span>
+  <span class="odin-fest-count" id="odinFestCount">
+    <span class="odin-fest-box"><span data-odin-d>--</span><small>DAYS</small></span>
+    <span class="odin-fest-box"><span data-odin-h>--</span><small>HRS</small></span>
+    <span class="odin-fest-box"><span data-odin-m>--</span><small>MIN</small></span>
+    <span class="odin-fest-box"><span data-odin-s>--</span><small>SEC</small></span>
+    <span class="odin-fest-tap" id="odinFestTap">Tap to sign up ✉️</span>
+  </span>
+</button>
+
 
 <!-- APP MODE: fixed bottom tab bar, WeatherBug-style (app only, hidden
      on the website). Its buttons share data-thor-tab-btn with the top
@@ -1202,6 +1244,15 @@ body.app-mode #roadWatchContent.rw-open {
      No mailto step for anybody. Thor clicks Activate Form in his email once. -->
 <div class="card" id="odinRemindCard" data-thor-tab="now" style="background:rgba(10,20,35,0.65);border:2px solid #d4af37;border-radius:12px;padding:18px;text-align:center;">
   <h2 style="color:#ffd76a;margin:0 0 4px;font-size:30px;">🌌 FIRST ANNUAL ODIN'S RIDE — Dec 24</h2>
+  <div class="odin-fest-lights" aria-hidden="true"></div>
+  <div class="odin-card-count" data-odin-card-count aria-label="Countdown to Odin's Ride">
+    <span class="odin-fest-box"><span data-odin-d>--</span><small>DAYS</small></span>
+    <span class="odin-fest-box"><span data-odin-h>--</span><small>HRS</small></span>
+    <span class="odin-fest-box"><span data-odin-m>--</span><small>MIN</small></span>
+    <span class="odin-fest-box"><span data-odin-s>--</span><small>SEC</small></span>
+  </div>
+  <p style="color:#ffe9a3;font-size:16px;margin:2px 0 0;">NORAD tracks Santa. We track the Yule One.</p>
+
   <p style="color:#fff;font-size:18px;margin:4px 0;">Anybody can sign up. No app needed.<br>We track him all night long, starting midnight Central.</p>
   <form id="odinRemindForm" style="max-width:460px;margin:10px auto 0;">
     <input type="email" id="odinRemindEmail" required placeholder="Your email address" autocomplete="email"
@@ -7945,6 +7996,62 @@ window.thorRenderHunt = function (place, data) {
   }
 })();
 </script>
+
+<script>
+/* ODIN FESTIVE COUNTDOWN (Thor Dec 16 2026): ticks every second to
+   Dec 24, 2026 midnight Central (06:00 UTC). Riding words Dec 24-25,
+   banner hides after Dec 25 (midnight Central end of Dec 25). */
+(function(){
+  var TARGET=Date.UTC(2026,11,24,6,0,0), HIDE=Date.UTC(2026,11,26,6,0,0);
+  function parts(now){
+    var ms=TARGET-now;
+    if(now>=HIDE) return {state:"gone",d:0,h:0,m:0,s:0};
+    if(ms<=0) return {state:"riding",d:0,h:0,m:0,s:0};
+    var t=Math.floor(ms/1000);
+    return {state:"counting",d:Math.floor(t/86400),h:Math.floor(t%86400/3600),
+            m:Math.floor(t%3600/60),s:t%60};
+  }
+  window.__odinFest={target:TARGET,hide:HIDE,parts:parts};
+  var banner=document.getElementById("odinFestBanner");
+  function pad(n){return (n<10?"0":"")+n;}
+  function setAll(attr,val){var els=document.querySelectorAll("["+attr+"]");
+    for(var i=0;i<els.length;i++) els[i].textContent=val;}
+  function tick(){
+    var p=parts(Date.now());
+    if(p.state==="gone"){
+      if(banner) banner.style.display="none";
+      document.body.classList.remove("odin-banner-on");
+      var cc=document.querySelectorAll("[data-odin-card-count]");
+      for(var i=0;i<cc.length;i++) cc[i].style.display="none";
+      return;
+    }
+    if(banner){
+      banner.style.display="block";
+      document.body.classList.add("odin-banner-on");
+      document.documentElement.style.setProperty("--odinBannerH",banner.offsetHeight+"px");
+    }
+    setAll("data-odin-d",p.d); setAll("data-odin-h",pad(p.h));
+    setAll("data-odin-m",pad(p.m)); setAll("data-odin-s",pad(p.s));
+    var tap=document.getElementById("odinFestTap");
+    if(tap&&p.state==="riding") tap.textContent="HE'S RIDING NOW — tap to sign up ✉️";
+  }
+  if(banner) banner.addEventListener("click",function(){
+    if(typeof window.showThorTab==="function") window.showThorTab("now");
+    var card=document.getElementById("odinRemindCard");
+    if(!card){ location.href="/#odinRemindCard"; return; }
+    setTimeout(function(){
+      card.scrollIntoView({behavior:"smooth",block:"center"});
+      card.classList.add("odin-fest-flash");
+      setTimeout(function(){card.classList.remove("odin-fest-flash");},2200);
+      var em=document.getElementById("odinRemindEmail");
+      if(em) setTimeout(function(){try{em.focus({preventScroll:true});}catch(e){}},650);
+    },60);
+  });
+  window.addEventListener("resize",tick);
+  tick(); setInterval(tick,1000);
+})();
+</script>
+<!-- END ODIN FESTIVE COUNTDOWN -->
 </body>
 </html>
  
