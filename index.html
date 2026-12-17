@@ -346,7 +346,7 @@ input {
 .thor-travel-wrap > .app-bottom-btn { flex: 1 1 0; width: 100%; }
 .thor-travel-menu {
   position: absolute; left: 50%; transform: translateX(-50%);
-  min-width: 262px; max-width: 86vw; z-index: 900;
+  min-width: 330px; max-width: 92vw; z-index: 900;
   background: rgba(10,20,35,0.88); border: 2px solid #c9a227;
   border-radius: 14px; padding: 8px; box-sizing: border-box;
   box-shadow: 0 10px 28px rgba(0,0,0,0.6);
@@ -1073,7 +1073,8 @@ body.app-mode #roadWatchContent.rw-open {
     <div class="thor-travel-menu" role="menu" aria-label="Travel">
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="roadwatch" aria-selected="false"><span class="thor-travel-icon">🐐</span>ROAD</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="rv" aria-selected="false"><span class="thor-travel-icon">🛡️</span>RV CAMPS</button>
-    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS <small>coming soon</small></button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="surf" data-thor-surf-item="1" style="display:none;" aria-selected="false"><span class="thor-travel-icon">🌊</span>WAVES OF JÖRMUNGANDR <small>(SURF)</small></button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS</button>
   </div>
   </div>
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="hunt" aria-selected="false"><span class="app-bottom-icon">🏹</span><span class="app-bottom-label">HUNT</span></button>
@@ -1092,7 +1093,8 @@ body.app-mode #roadWatchContent.rw-open {
     <div class="thor-travel-menu" role="menu" aria-label="Travel">
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="roadwatch" aria-selected="false"><span class="thor-travel-icon">🐐</span>ROAD</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="rv" aria-selected="false"><span class="thor-travel-icon">🛡️</span>RV CAMPS</button>
-    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS <small>coming soon</small></button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="surf" data-thor-surf-item="1" style="display:none;" aria-selected="false"><span class="thor-travel-icon">🌊</span>WAVES OF JÖRMUNGANDR <small>(SURF)</small></button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS</button>
   </div>
   </div>
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="hunt" aria-selected="false">HUNT</button>
@@ -2169,18 +2171,403 @@ document.addEventListener("click", function(e){
   render();
  })();
  </script>
- <!-- FLIGHTS (Thor, Dec 16 2026): honest placeholder under TRAVEL.
-      Not built yet — no fake flight data. Road + RV work now. -->
- <div class="card" id="flightsCard" data-thor-tab="flights" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);text-align:center;">
-  <h2 style="color:#ffc93c;margin:0 0 8px;font-size:34px;">✈️ FLIGHTS</h2>
-  <p style="color:#ffd76a;font-weight:bold;font-size:22px;margin:0 0 12px;">Coming soon</p>
-  <p style="color:#ffffff;font-size:19px;line-height:1.6;margin:0 auto 18px;max-width:520px;text-shadow:0 1px 4px rgba(0,0,0,0.9);">Not built yet, so no flight times here — we will not guess. When it comes: delays, ground stops, and weather at your airport, in plain words.</p>
-  <p style="color:#dfe9f5;font-size:18px;margin:0 0 16px;">Road and RV work right now:</p>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
-    <button type="button" data-thor-tab-btn="roadwatch" aria-selected="false" style="min-height:58px;padding:14px 26px;font-size:19px;font-weight:bold;border:2px solid #c9a227;border-radius:12px;background:rgba(10,20,35,0.60);color:#ffd76a;cursor:pointer;">🐐 ROAD</button>
-    <button type="button" data-thor-tab-btn="rv" aria-selected="false" style="min-height:58px;padding:14px 26px;font-size:19px;font-weight:bold;border:2px solid #c9a227;border-radius:12px;background:rgba(10,20,35,0.60);color:#ffd76a;cursor:pointer;">🛡️ RV CAMPS</button>
-  </div>
+
+ <!-- WAVES OF JÖRMUNGANDR / SURF (Thor, Dec 16 2026): coast-only.
+      Menu item shows ONLY when the saved/current town is within
+      100 miles of the US ocean coast (West / East / Gulf incl.
+      TX, LA, FL). Inland: no SURF button at all. Inside, a beach
+      search always works. Data: Open-Meteo Marine (waves/swell,
+      CC BY 4.0) + Open-Meteo forecast (wind/air/sun) + NOAA
+      CO-OPS tides (nearest station, labeled) + NOAA buoy link.
+      No Surfline/Windy numbers — their terms ban copying. -->
+ <div class="card" id="surfCard" data-thor-tab="surf" style="display:none;background:rgba(11,11,24,0.65);border:1px solid rgba(201,162,39,0.55);">
+  <h2 style="color:#ffc93c;margin:0 0 4px;font-size:32px;">🌊 WAVES OF JÖRMUNGANDR</h2>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Surf, in plain words. Type a beach town.</p>
+  <label for="surfSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Beach town</label>
+  <input id="surfSearchInput" type="text" autocomplete="off" placeholder="Example: Huntington Beach, CA or Galveston, TX"
+    style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
+  <button type="button" id="surfSearchBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">🌊 CHECK THE WAVES</button>
+  <p id="surfStatus" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:18px;line-height:1.5;margin:12px 0;">Tap CHECK THE WAVES.</p>
+  <div id="surfResult"></div>
+  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:14px 0 0;">Waves and swell: <a target="_blank" rel="noopener" href="https://open-meteo.com/en/docs/marine-weather-api" style="color:#9fd0ff;">Open-Meteo Marine</a> (model, CC BY 4.0). Tides: NOAA, nearest station named above. Buoy numbers are real measured waves — tap the buoy link to check. Always look at the water yourself before you go in.</p>
  </div>
+ <style>
+  .sf-call{border-radius:18px;padding:18px;margin:0 0 16px;color:#fff;border:2px solid #ffc93c;background:rgba(29,29,56,0.68);}
+  .sf-call h3{margin:0 0 6px;font-size:30px;color:#ffc93c;}
+  .sf-line{color:#eef3fb;font-size:19px;margin:0 0 8px;line-height:1.45;}
+  .sf-line b{color:#ffd76a;}
+  .sf-links a{display:inline-block;margin:6px 8px 6px 0;padding:12px 16px;border-radius:999px;background:#ffc93c;color:#111;font-weight:bold;text-decoration:none;font-size:16px;}
+ </style>
+ <script>
+ (function(){
+  // Coast points [lat, lon, seaBearingDeg] every ~50-80 mi along the
+  // US ocean coast. Distance to nearest point = rough miles to coast.
+  // Honest approx: good enough for show/hide at 100 mi, labeled as such.
+  var COAST=[
+   // West: WA OR CA (sea to the west)
+   [48.4,-124.7,260],[47.0,-124.1,260],[46.3,-124.0,260],[45.0,-124.0,260],[43.9,-124.1,260],[42.8,-124.4,260],[41.7,-124.2,260],[40.4,-124.4,250],[39.3,-123.8,250],[38.3,-123.1,250],[37.7,-122.5,260],[36.6,-121.9,250],[35.2,-120.9,240],[34.4,-120.0,220],[34.0,-118.8,200],[33.7,-118.0,200],[32.9,-117.3,250],[32.5,-117.1,250],
+   // Gulf TX LA MS AL FL panhandle (sea south / southeast)
+   [25.9,-97.2,120],[27.0,-97.2,120],[28.0,-96.8,140],[28.9,-95.3,150],[29.3,-94.8,150],[29.7,-93.8,170],[29.5,-92.3,180],[29.2,-90.9,180],[29.9,-89.4,160],[30.4,-88.9,180],[30.2,-87.4,180],[30.4,-86.6,180],[30.2,-85.4,180],[29.8,-84.3,190],[28.9,-82.8,260],[27.9,-82.7,260],[26.9,-82.1,260],[26.1,-81.8,260],[25.2,-81.1,240],[24.6,-81.8,200],
+   // East FL GA SC NC VA MD DE NJ NY New England (sea east/southeast)
+   [25.8,-80.1,90],[26.8,-80.0,90],[28.4,-80.6,90],[29.9,-81.3,90],[30.4,-81.4,90],[31.1,-81.4,110],[32.0,-81.0,110],[32.8,-79.9,120],[33.7,-78.8,130],[34.6,-76.7,130],[35.9,-75.7,110],[37.0,-75.9,110],[38.4,-75.1,110],[39.4,-74.4,110],[40.5,-74.0,120],[41.1,-71.9,150],[41.7,-70.0,140],[42.9,-70.8,120],[43.7,-70.2,130],[44.8,-66.9,140],
+   // AK + HI
+   [61.2,-149.9,220],[58.3,-134.4,220],[64.5,-165.4,240],[71.3,-156.8,0],[21.3,-157.9,180],[19.7,-155.1,120],[20.9,-156.4,180],[22.0,-159.5,180]
+  ];
+  function distMi(a,b,c,d){var R=3958.8,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p;
+    var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);
+    return 2*R*Math.asin(Math.sqrt(h));}
+  function coastNear(lat,lon){var best=null;
+    COAST.forEach(function(c){var d=distMi(lat,lon,c[0],c[1]);
+      if(!best||d<best.mi)best={mi:d,sea:c[2]};});
+    return best;}
+  window.thorSurfCoastDist=function(lat,lon){return coastNear(Number(lat),Number(lon)).mi;};
+  // Show/hide the menu item from the loaded town.
+  var lastKey="";
+  window.thorSurfPlaceUpdate=function(place){
+    try{
+      if(!place)return;
+      var lat=Number(place.latitude),lon=Number(place.longitude);
+      if(!isFinite(lat)||!isFinite(lon))return;
+      var show=coastNear(lat,lon).mi<=100;
+      document.querySelectorAll("[data-thor-surf-item]").forEach(function(b){
+        b.style.display=show?"":"none";});
+      var inp=document.getElementById("surfSearchInput");
+      if(inp&&!inp.value&&place.name)
+        inp.value=place.name+(place.admin1?", "+place.admin1:"");
+    }catch(e){}
+  };
+  // First load: use loaded place, else geocode the saved town.
+  function initVisibility(){
+    if(window.thorLastPlace){window.thorSurfPlaceUpdate(window.thorLastPlace);return;}
+    var saved="";try{saved=localStorage.getItem("asgardHomeWeather")||"";}catch(e){}
+    if(!saved)return;
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(saved))
+      .then(function(r){return r.json();})
+      .then(function(j){if(j&&j[0])window.thorSurfPlaceUpdate({latitude:j[0].lat,longitude:j[0].lon,name:saved});})
+      .catch(function(){});
+  }
+  initVisibility();
+  // GPS / later loads change thorLastPlace without the hook in some paths.
+  setInterval(function(){
+    var p=window.thorLastPlace;if(!p)return;
+    var k=p.latitude+","+p.longitude;
+    if(k!==lastKey){lastKey=k;window.thorSurfPlaceUpdate(p);}
+  },4000);
+
+  var inp=document.getElementById("surfSearchInput"),
+      btn=document.getElementById("surfSearchBtn"),
+      status=document.getElementById("surfStatus"),
+      out=document.getElementById("surfResult");
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function compass(deg){var d=["N","NE","E","SE","S","SW","W","NW"];
+    return d[Math.round(((deg%360)+360)%360/45)%8];}
+  function fmtTime(iso){if(!iso)return"";
+    var t=iso.slice(11,16).split(":"),h=Number(t[0]),m=t[1];
+    var ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+m+" "+ap;}
+  function geocode(q){
+    return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=us&addressdetails=1&q="+encodeURIComponent(q))
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.length)return{lat:Number(j[0].lat),lon:Number(j[0].lon),
+          name:j[0].display_name.split(",").slice(0,2).join(",")};
+        var town=q.split(",")[0].trim();
+        return fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&countryCode=US&name="+encodeURIComponent(town))
+          .then(function(r){return r.json();})
+          .then(function(g){var x=(g.results||[])[0];
+            if(!x)throw new Error("notfound");
+            return{lat:x.latitude,lon:x.longitude,
+              name:x.name+(x.admin1?", "+x.admin1:"")};});
+      });
+  }
+  function tides(lat,lon){
+    return fetch("https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions")
+      .then(function(r){return r.json();})
+      .then(function(j){
+        var best=null;
+        (j.stations||[]).forEach(function(st){
+          var d=distMi(lat,lon,Number(st.lat),Number(st.lng));
+          if(!best||d<best.mi)best={mi:d,st:st};});
+        if(!best||best.mi>75)return null;
+        var now=new Date(),end=new Date(Date.now()+3*864e5);
+        function ymd(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");}
+        var url="https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=thorsweather&begin_date="+ymd(now)+"&end_date="+ymd(end)+"&datum=MLLW&station="+best.st.id+"&time_zone=lst_ldt&units=english&interval=hilo&format=json";
+        return fetch(url).then(function(r){return r.json();})
+          .then(function(t){
+            var preds=(t.predictions||[]).filter(function(x){
+              return new Date(x.t.replace(" ","T"))>new Date(Date.now()-36e5);});
+            return{station:best.st.name,mi:Math.round(best.mi),preds:preds.slice(0,2)};
+          });
+      }).catch(function(){return null;});
+  }
+  var seq=0;
+  function search(){
+    var q=(inp.value||"").trim();
+    if(!q){status.textContent="Type a beach town first.";return;}
+    var my=++seq;
+    status.textContent="Checking the waves at "+q+"…";
+    out.innerHTML="";
+    geocode(q).then(function(place){
+      var near=coastNear(place.lat,place.lon);
+      if(near.mi>100){
+        if(my!==seq)return;
+        status.textContent="No surf at "+place.name+" — about "+Math.round(near.mi)+" miles from the ocean. Try a beach town.";
+        return null;
+      }
+      var marine="https://marine-api.open-meteo.com/v1/marine?latitude="+place.lat+"&longitude="+place.lon+
+        "&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature"+
+        "&hourly=wave_height&forecast_days=2&length_unit=imperial&timezone=auto";
+      var wx="https://api.open-meteo.com/v1/forecast?latitude="+place.lat+"&longitude="+place.lon+
+        "&current=temperature_2m,wind_speed_10m,wind_direction_10m,weather_code"+
+        "&daily=sunrise,sunset&forecast_days=1&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto";
+      return Promise.all([
+        fetch(marine).then(function(r){return r.json();}),
+        fetch(wx).then(function(r){return r.json();}),
+        tides(place.lat,place.lon)
+      ]).then(function(res){
+        if(my!==seq)return;
+        var m=res[0],w=res[1],td=res[2],c=m.current||{},cur=w.current||{};
+        if(c.wave_height==null){
+          status.textContent="No wave numbers for "+place.name+" right now. Try the next beach town over.";
+          return;
+        }
+        var wave=c.wave_height,swell=c.swell_wave_height,period=c.swell_wave_period||c.wave_period;
+        var wind=cur.wind_speed_10m,windDir=cur.wind_direction_10m;
+        var diff=Math.abs(((windDir-near.sea)%360+360)%360);if(diff>180)diff=360-diff;
+        var windWord=diff<=60?"ONSHORE — blowing in off the water, chops the waves up":
+          diff>=120?"OFFSHORE — blowing out to sea, cleans the waves up":
+          "side wind — blowing along the beach";
+        var code=cur.weather_code,call,why;
+        if(code>=95){call="SIT OUT";why="Thunderstorms. Lightning and water do not mix.";}
+        else if(wave>=8){call="SIT OUT";why="Big surf — "+wave.toFixed(1)+" ft waves. Leave it to the pros.";}
+        else if(wave<1){call="SIT OUT";why="Near flat — waves under 1 ft. Good swim day, bad surf day.";}
+        else if(period>=10&&wave>=1.5&&(diff>=120||wind<8)){call="GO";why="Long-period swell with power, and the wind is not ruining it.";}
+        else{call="MAYBE";why=diff<=60?"Good swell, but onshore wind. Cleaner early morning, before the wind picks up.":"Waves are there. Check it with your own eyes first.";}
+        var waterF=c.sea_surface_temperature!=null?Math.round(c.sea_surface_temperature*9/5+32):null;
+        var tomorrow="";
+        try{
+          var times=m.hourly.time,vals=m.hourly.wave_height;
+          var tmr=new Date(Date.now()+864e5);
+          var key=tmr.getFullYear()+"-"+String(tmr.getMonth()+1).padStart(2,"0")+"-"+String(tmr.getDate()).padStart(2,"0")+"T07:00";
+          var i=times.indexOf(key);
+          if(i>=0&&vals[i]!=null)tomorrow="Tomorrow morning about <b>"+vals[i].toFixed(1)+" ft</b>. ";
+        }catch(e){}
+        var tideLine="Tide: check the NOAA link below.";
+        if(td&&td.preds&&td.preds.length){
+          tideLine="Tide (NOAA "+esc(td.station)+", "+td.mi+" mi): "+
+            td.preds.map(function(x){return (x.type==="H"?"HIGH ":"LOW ")+fmtTime(x.t.replace(" ","T"))+", "+Number(x.v).toFixed(1)+" ft";}).join(" • ")+".";
+        }
+        status.textContent=place.name+" — about "+Math.round(near.mi)+" miles from the coast point we check. Waves now:";
+        out.innerHTML='<div class="sf-call"><h3>'+call+' — '+esc(place.name)+'</h3>'+
+          '<p class="sf-line">'+esc(why)+'</p>'+
+          '<p class="sf-line">🌊 Waves <b>'+wave.toFixed(1)+' ft</b> from '+compass(c.wave_direction)+
+          ' • Swell <b>'+(swell!=null?swell.toFixed(1):"?")+' ft</b> from '+compass(c.swell_wave_direction)+
+          ', <b>'+(period!=null?Math.round(period):"?")+' sec</b> apart'+(period>=10?" — long period, real power":"")+'.</p>'+
+          '<p class="sf-line">💨 Wind <b>'+Math.round(wind)+' mph</b> from '+compass(windDir)+' — '+windWord+'.</p>'+
+          '<p class="sf-line">🌡️ Air <b>'+Math.round(cur.temperature_2m)+'°F</b>'+(waterF!=null?' • Water about <b>'+waterF+'°F</b> (model)':"")+
+          ' • Sunrise '+fmtTime((w.daily.sunrise||[])[0])+' • Sunset '+fmtTime((w.daily.sunset||[])[0])+'.</p>'+
+          '<p class="sf-line">🌙 '+tideLine+'</p>'+
+          (tomorrow?'<p class="sf-line">'+tomorrow+'</p>':"")+
+          '<div class="sf-links"><a target="_blank" rel="noopener" href="https://www.ndbc.noaa.gov/obs.shtml?lat='+place.lat+'&lon='+place.lon+'&zoom=8">NOAA buoys near here</a>'+
+          '<a target="_blank" rel="noopener" href="https://tidesandcurrents.noaa.gov/">NOAA tides</a></div></div>';
+      });
+    }).catch(function(){
+      if(my!==seq)return;
+      status.textContent="Could not check "+q+". Check the spelling, or try the next beach town.";
+    });
+  }
+  btn.addEventListener("click",search);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")search();});
+  var autoDone=false;
+  document.querySelectorAll('[data-thor-tab-btn="surf"]').forEach(function(b){
+    b.addEventListener("click",function(){
+      if(!autoDone&&inp.value){autoDone=true;search();}
+    });
+  });
+ })();
+ </script>
+
+ <!-- FLIGHTS (Thor, Dec 16 2026): FAA NAS live feed — ground stops,
+      ground delays, arrival/departure delays, plain words. No flight
+      times of our own, never guessed; one flight links out.
+      FAA feed sends no CORS header, so fetch tries direct, then two
+      public read-throughs; if all fail we say so and link the FAA. -->
+ <div class="card" id="flightsCard" data-thor-tab="flights" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
+  <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">✈️ FLIGHTS</h2>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">FAA delays in plain words. Type an airport code or town.</p>
+  <label for="flightsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Airport code or town</label>
+  <input id="flightsSearchInput" type="text" value="DFW" autocomplete="off" placeholder="Example: DFW, GGG, Longview, Ontario, LAX"
+    style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
+  <button type="button" id="flightsSearchBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">✈️ CHECK AIRPORT</button>
+  <p id="flightsStatus" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:18px;line-height:1.5;margin:12px 0;">Tap CHECK AIRPORT.</p>
+  <div id="flightsResult"></div>
+  <div class="sf-call" style="margin-top:16px;">
+   <h3 style="font-size:24px;">PLAIN WORDS</h3>
+   <p class="sf-line"><b>Ground stop:</b> planes bound for that airport wait on the ground where they are. Nothing takes off for it.</p>
+   <p class="sf-line"><b>Ground delay:</b> planes still go, but spaced out. Your flight may leave late so it does not circle.</p>
+   <p class="sf-line">No big FAA delay does <b>not</b> mean your one flight is on time. Check your airline.</p>
+   <div class="sf-links">
+    <a target="_blank" rel="noopener" href="https://www.flightaware.com/live/">Check my flight — FlightAware</a>
+    <a target="_blank" rel="noopener" href="https://nasstatus.faa.gov/">FAA airport status</a>
+   </div>
+  </div>
+  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:0;">Live data: FAA National Airspace System status. We show FAA delay programs only — no flight times, no guessing.</p>
+ </div>
+ <script>
+ (function(){
+  var AIRPORTS={GGG:"Longview",SHV:"Shreveport",DFW:"Dallas/Fort Worth",ONT:"Ontario CA",LAS:"Las Vegas",LAX:"Los Angeles",
+   ATL:"Atlanta",AUS:"Austin",BNA:"Nashville",BOS:"Boston",BUR:"Burbank",BWI:"Baltimore",CLT:"Charlotte",DAL:"Dallas Love",
+   DCA:"Washington Reagan",DEN:"Denver",DTW:"Detroit",ELP:"El Paso",EWR:"Newark",FLL:"Fort Lauderdale",HNL:"Honolulu",
+   HOU:"Houston Hobby",IAD:"Washington Dulles",IAH:"Houston",JFK:"New York JFK",LGA:"New York LaGuardia",MCI:"Kansas City",
+   MCO:"Orlando",MDW:"Chicago Midway",MIA:"Miami",MSP:"Minneapolis",MSY:"New Orleans",OAK:"Oakland",OKC:"Oklahoma City",
+   ORD:"Chicago O'Hare",PDX:"Portland",PHL:"Philadelphia",PHX:"Phoenix",PIT:"Pittsburgh",RDU:"Raleigh/Durham",
+   SAN:"San Diego",SAT:"San Antonio",SEA:"Seattle",SFO:"San Francisco",SJC:"San Jose",SLC:"Salt Lake City",
+   STL:"St. Louis",TEB:"Teterboro",TPA:"Tampa",TYR:"Tyler",BTR:"Baton Rouge",LFT:"Lafayette",JAN:"Jackson MS",
+   BHM:"Birmingham",TYS:"Knoxville",GSP:"Greenville/Spartanburg",CHS:"Charleston",SAV:"Savannah",JAX:"Jacksonville",
+   PBI:"West Palm Beach",RSW:"Fort Myers",PNS:"Pensacola",MOB:"Mobile",GPT:"Gulfport/Biloxi",CRP:"Corpus Christi",
+   HRL:"Harlingen",MAF:"Midland/Odessa",LBB:"Lubbock",AMA:"Amarillo",TUL:"Tulsa",ICT:"Wichita",DSM:"Des Moines",
+   OMA:"Omaha",ABQ:"Albuquerque",COS:"Colorado Springs",RNO:"Reno",PSP:"Palm Springs",SNA:"Orange County",
+   LGB:"Long Beach",SMF:"Sacramento",GEG:"Spokane",BOI:"Boise"};
+  var TOWNS={"longview":"GGG","shreveport":"SHV","dallas":"DFW","fort worth":"DFW","ontario":"ONT","las vegas":"LAS",
+   "los angeles":"LAX","riverside":"ONT","houston":"IAH","new york":"JFK","chicago":"ORD","washington":"DCA",
+   "san francisco":"SFO","miami":"MIA","orlando":"MCO","atlanta":"ATL","denver":"DEN","phoenix":"PHX","seattle":"SEA",
+   "portland":"PDX","san diego":"SAN","austin":"AUS","san antonio":"SAT","new orleans":"MSY","nashville":"BNA",
+   "charlotte":"CLT","boston":"BOS","philadelphia":"PHL","detroit":"DTW","minneapolis":"MSP","st louis":"STL",
+   "saint louis":"STL","kansas city":"MCI","salt lake":"SLC","salt lake city":"SLC","honolulu":"HNL","tampa":"TPA",
+   "baltimore":"BWI","newark":"EWR","tyler":"TYR","baton rouge":"BTR","jacksonville":"JAX","charleston":"CHS",
+   "savannah":"SAV","pensacola":"PNS","mobile":"MOB","corpus christi":"CRP","lubbock":"LBB","amarillo":"AMA",
+   "tulsa":"TUL","oklahoma city":"OKC","el paso":"ELP","albuquerque":"ABQ","reno":"RNO","sacramento":"SMF",
+   "orange county":"SNA","palm springs":"PSP","boise":"BOI","spokane":"GEG","omaha":"OMA","des moines":"DSM",
+   "wichita":"ICT","birmingham":"BHM","knoxville":"TYS","fort lauderdale":"FLL","west palm beach":"PBI",
+   "fort myers":"RSW","raleigh":"RDU","pittsburgh":"PIT","burbank":"BUR","oakland":"OAK","san jose":"SJC"};
+  var inp=document.getElementById("flightsSearchInput"),
+      btn=document.getElementById("flightsSearchBtn"),
+      status=document.getElementById("flightsStatus"),
+      out=document.getElementById("flightsResult");
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function mins(t){t=t||"";var h=/(\d+)\s*hour/.exec(t),m=/(\d+)\s*minute/.exec(t);
+    return (h?Number(h[1])*60:0)+(m?Number(m[1]):0);}
+  function fmt(n){return n>=60?Math.floor(n/60)+"h "+String(n%60).padStart(2,"0")+"m":n+"m";}
+  function reason(r){r=(r||"").trim();var low=r.toLowerCase();
+    if(low.indexOf("thunderstorm")>=0)return"thunderstorms";
+    if(low.indexOf("swap:wx")>=0||low.indexOf("mit:wx")>=0)return"weather spacing / reroutes";
+    if(low.indexOf("wind")>=0)return"wind";
+    if(low.indexOf("snow")>=0)return"snow";
+    if(low.indexOf("ice")>=0||low.indexOf("icing")>=0)return"ice";
+    if(low.indexOf("fog")>=0||low==="low")return"low clouds / fog";
+    if(low.indexOf("vol")>=0)return"heavy traffic volume";
+    if(low.indexOf("runway")>=0)return"runway issue";
+    if(low.indexOf("equipment")>=0)return"equipment";
+    return r.replace(/TM Initiatives:/g,"").replace(/:/g," ").trim()||"FAA program";}
+  var FAA="https://nasstatus.faa.gov/api/airport-status-information";
+  function fetchFAA(){
+    var tries=[FAA,"https://r.jina.ai/"+FAA,"https://test.cors.workers.dev/?"+FAA];
+    function go(i){
+      if(i>=tries.length)return Promise.reject(new Error("faa"));
+      return fetch(tries[i]).then(function(r){
+        if(!r.ok)throw new Error("http");
+        return r.text();
+      }).then(function(t){
+        var at=t.indexOf("<AIRPORT_STATUS_INFORMATION");
+        if(at<0)throw new Error("shape");
+        return t.slice(at);
+      }).catch(function(){return go(i+1);});
+    }
+    return go(0);
+  }
+  function parse(xml){
+    var doc=new DOMParser().parseFromString(xml,"text/xml");
+    function txt(el,tag){var n=el.getElementsByTagName(tag)[0];
+      return n?(n.textContent||"").trim():"";}
+    var delays=[];
+    Array.prototype.forEach.call(doc.getElementsByTagName("Delay_type"),function(dt){
+      var name=txt(dt,"Name");
+      if(name.indexOf("Ground Stop")>=0){
+        Array.prototype.forEach.call(dt.getElementsByTagName("Program"),function(p){
+          delays.push({code:txt(p,"ARPT"),kind:"GROUND STOP",reason:reason(txt(p,"Reason")),
+            avg:9999,max:9999,end:txt(p,"End_Time")});});
+      }else if(name.indexOf("Ground Delay")>=0){
+        Array.prototype.forEach.call(dt.getElementsByTagName("Ground_Delay"),function(g){
+          delays.push({code:txt(g,"ARPT"),kind:"Ground delay",reason:reason(txt(g,"Reason")),
+            avg:mins(txt(g,"Avg")),max:mins(txt(g,"Max")),end:""});});
+      }else if(name.indexOf("Arrival/Departure")>=0){
+        Array.prototype.forEach.call(dt.getElementsByTagName("Delay"),function(d){
+          var ad=d.getElementsByTagName("Arrival_Departure")[0];
+          var typ=ad?ad.getAttribute("Type")||"":"";
+          delays.push({code:txt(d,"ARPT"),kind:(typ+" delay").trim(),reason:reason(txt(d,"Reason")),
+            avg:ad?mins(txt(ad,"Min")):0,max:ad?mins(txt(ad,"Max")):0,end:""});});
+      }
+    });
+    delays.sort(function(a,b){
+      var ga=a.kind==="GROUND STOP"?0:1,gb=b.kind==="GROUND STOP"?0:1;
+      return ga-gb||b.avg-a.avg||b.max-a.max;});
+    var seen={},out=[];
+    delays.forEach(function(d){if(!seen[d.code]){seen[d.code]=1;out.push(d);}});
+    return{updated:txt(doc,"Update_Time"),delays:out};
+  }
+  function line(d){
+    var city=AIRPORTS[d.code]||d.code;
+    if(d.kind==="GROUND STOP")
+      return "<b>"+esc(d.code)+" "+esc(city)+": GROUND STOP</b> ("+esc(d.reason)+")"+(d.end?" til "+esc(d.end):"")+".";
+    return "<b>"+esc(d.code)+" "+esc(city)+":</b> "+esc(d.kind.toLowerCase())+
+      " avg <b>"+fmt(d.avg)+"</b>"+
+      (d.max>0&&d.max<480?", worst "+fmt(d.max):"")+" ("+esc(d.reason)+").";
+  }
+  function resolve(q){
+    q=q.trim();var up=q.toUpperCase().replace(/^K(?=[A-Z]{3}$)/,"");
+    if(/^[A-Z]{3}$/.test(up))return up;
+    var low=q.toLowerCase().replace(/,.*$/,"").trim();
+    if(TOWNS[low])return TOWNS[low];
+    var hit=null;
+    Object.keys(AIRPORTS).forEach(function(c){
+      if(!hit&&AIRPORTS[c].toLowerCase().indexOf(low)>=0)hit=c;});
+    return hit;
+  }
+  var cache=null,cacheAt=0,seq=0;
+  function search(){
+    var code=resolve(inp.value||"");
+    if(!code){status.textContent="Type an airport code like DFW, or a town like Longview.";return;}
+    var my=++seq;
+    status.textContent="Checking FAA for "+code+"…";
+    var fresh=cache&&Date.now()-cacheAt<60000;
+    (fresh?Promise.resolve(cache):fetchFAA().then(parse)).then(function(data){
+      if(my!==seq)return;
+      cache=data;cacheAt=Date.now();
+      var hit=null;
+      data.delays.forEach(function(d){if(d.code===code)hit=d;});
+      var city=AIRPORTS[code]||code;
+      var call,color,why;
+      if(hit&&hit.kind==="GROUND STOP"){call="GROUND STOP";color="#ff6b6b";
+        why="Planes bound for "+city+" are held on the ground. Cause: "+hit.reason+(hit.end?". FAA says til "+hit.end:"")+".";}
+      else if(hit){call=hit.kind.toUpperCase()+" — avg "+fmt(hit.avg);color="#ffb84d";
+        why="Planes still go to "+city+", spaced out. Cause: "+hit.reason+
+          (hit.max>0&&hit.max<480?". Worst about "+fmt(hit.max):"")+".";}
+      else{call="NO BIG FAA DELAY";color="#7be495";
+        why="No FAA ground stop or delay program at "+city+" right now. Your one flight can still run late — check your airline.";}
+      var worst=data.delays.slice(0,5);
+      status.textContent="FAA live data"+(data.updated?" • "+data.updated:"")+".";
+      out.innerHTML='<div class="sf-call"><h3 style="color:'+color+';">'+esc(code)+" "+esc(city)+" — "+esc(call)+'</h3>'+
+        '<p class="sf-line">'+esc(why)+'</p>'+
+        '<div class="sf-links"><a target="_blank" rel="noopener" href="https://www.flightaware.com/live/airport/K'+esc(code)+'">Check my flight — FlightAware</a></div></div>'+
+        '<div class="sf-call"><h3 style="font-size:24px;">WORST IN THE US RIGHT NOW</h3>'+
+        (worst.length?worst.map(function(d){return '<p class="sf-line">'+line(d)+'</p>';}).join("")
+          :'<p class="sf-line">No FAA ground stops or major delays anywhere right now. Flights moving.</p>')+
+        '</div>';
+    }).catch(function(){
+      if(my!==seq)return;
+      status.textContent="FAA feed would not load. No guessing — check the FAA link below.";
+      out.innerHTML='<div class="sf-call"><p class="sf-line">Tap <b>FAA airport status</b> below for '+esc(code)+'.</p></div>';
+    });
+  }
+  btn.addEventListener("click",search);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")search();});
+  var autoDone=false;
+  document.querySelectorAll('[data-thor-tab-btn="flights"]').forEach(function(b){
+    b.addEventListener("click",function(){
+      if(!autoDone){autoDone=true;search();}
+    });
+  });
+ })();
+ </script>
  <div id="premiumComingSoon" data-thor-tab="now" style="max-width:600px; margin:20px auto; padding:18px; background:rgba(10,20,35,0.62); border:1px solid #8fd3ff; border-radius:12px; color:white; text-align:center;">
   <h3 style="margin-top:0;">⚡ Weather Wielders of Asgard Premium</h3>
   <p style="font-size:18px; font-weight:bold; color:#8fd3ff;">
@@ -2800,6 +3187,7 @@ if (typeof window.thorSafetyStripUpdate === "function") window.thorSafetyStripUp
     // UNITS: remember this place (the °F|°C switch reloads it) and let
     // its country pick the unit system when the user hasn't chosen.
     window.thorLastPlace = place;
+    if (typeof window.thorSurfPlaceUpdate === "function") window.thorSurfPlaceUpdate(place);
     window.thorSetAutoUnits(place.country_code);
     window.thorSyncUnitSwitch();
 
@@ -5740,7 +6128,7 @@ window.showThorTab = function (name) {
   });
   // TRAVEL menu: the goat tab lights while ROAD / RV / FLIGHTS is open,
   // and picking one closes the menu.
-  var inTravel = name === "roadwatch" || name === "rv" || name === "flights";
+  var inTravel = name === "roadwatch" || name === "rv" || name === "flights" || name === "surf";
   document.querySelectorAll("[data-thor-travel-btn]").forEach(function (btn) {
     btn.classList.toggle("active", inTravel);
     btn.setAttribute("aria-selected", inTravel ? "true" : "false");
