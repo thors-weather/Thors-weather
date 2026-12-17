@@ -1177,6 +1177,22 @@ body.app-mode #roadWatchContent.rw-open {
     <p style="color:#8fd3ff;font-size:14px;margin:8px 0 0;">Tap for full surf ›</p>
   </div>
 
+
+  <!-- FIRE DANGER — NOW CARD (Thor, Dec 16 2026, option B): always
+       on NOW for the loaded town. Tap opens the FIRE page (why the
+       level, burn-ban check, NASA FIRMS fires, do/don't). Level is
+       our plain-words read of humidity + wind + heat + dry days;
+       an NWS Red Flag Warning / Fire Weather Watch overrides it
+       upward. County and NWS word always wins. No Smokey copy. -->
+  <div class="card" id="fireNowCard" data-thor-tab="now"
+       role="button" tabindex="0" aria-label="Fire danger"
+       style="cursor:pointer;background:rgba(10,20,35,0.65);border:2px solid rgba(201,162,39,0.55);border-radius:12px;padding:16px;">
+    <h2 style="color:#ffc93c;margin:0 0 6px;font-size:26px;">🔥 FIRE DANGER
+      <span id="fireNowPill" style="float:right;font-size:18px;font-weight:bold;padding:6px 16px;border-radius:999px;border:2px solid #8fd3ff;color:#8fd3ff;">…</span></h2>
+    <div id="fireNowBody" style="color:#eef3fb;font-size:18px;line-height:1.5;clear:both;">Checking fire danger…</div>
+    <p style="color:#ffc93c;font-size:15px;margin:8px 0 0;">Tap for burn ban + fires near you ›</p>
+  </div>
+
   <!-- HEIMDALL'S MORNING WORD (Rob, 2026-12-08): the day's forecast in
        one or two plain sentences, free for everybody. The sent version
        (free app notification / paid text) is saved for opening day. -->
@@ -2939,6 +2955,236 @@ document.addEventListener("click", function(e){
   });
  })();
  </script>
+
+ <!-- FIRE PAGE (Thor, Dec 16 2026, option B): opened by tapping the
+      FIRE DANGER card on NOW. No extra tab, no TRAVEL dropdown —
+      the card is the door. Burn-ban status is never guessed: we
+      link out to the county / state check. Nearby fires link out
+      to the NASA FIRMS satellite map. -->
+ <div class="card" id="fireCard" data-thor-tab="fire" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
+  <button type="button" id="fireBackBtn" style="padding:12px 18px;font-size:17px;font-weight:bold;border:2px solid #ffc93c;border-radius:12px;background:transparent;color:#ffc93c;cursor:pointer;min-height:52px;margin:0 0 14px;">← Back to Weather</button>
+  <h2 id="fireTitle" style="color:#ffc93c;margin:0 0 4px;font-size:32px;">🔥 FIRE</h2>
+  <p id="fireStatus" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:18px;line-height:1.5;margin:12px 0;">Checking fire danger…</p>
+  <div id="fireResult"></div>
+  <div class="sf-call" style="margin-top:16px;">
+   <h3 style="font-size:24px;">DO / DON'T</h3>
+   <p class="sf-line" style="color:#7dff9a;"><b>DO:</b> keep water and a shovel by the fire. Watch a burn pile till it is cold to the touch.</p>
+   <p class="sf-line" style="color:#ff9a9a;"><b>DON'T:</b> burn on a windy day. Don't leave a fire alone — not even for a minute.</p>
+   <p class="sf-line">See smoke that looks wrong? Call <b>911</b> first, then watch from far off.</p>
+  </div>
+  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:0;">Level is our plain-words read of humidity, wind, heat, and dry days (Open-Meteo), raised when the National Weather Service issues a Red Flag Warning or Fire Weather Watch. It is not an official rating. Burn bans are set by your county — check the link above before you burn. County and NWS word always wins.</p>
+ </div>
+ <style>
+  .fire-pill{display:inline-block;font-size:20px;font-weight:bold;padding:8px 22px;border-radius:999px;border:2px solid;}
+  .fire-LOW{color:#7dff9a;border-color:#7dff9a;background:rgba(20,80,40,0.45);}
+  .fire-MODERATE{color:#ffd76a;border-color:#ffd76a;background:rgba(90,70,10,0.45);}
+  .fire-HIGH{color:#ffb26a;border-color:#ff8c42;background:rgba(100,45,5,0.5);}
+  .fire-EXTREME{color:#fff;border-color:#ff5252;background:rgba(140,20,20,0.65);}
+ </style>
+ <script>
+ (function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  var LEVELS=["LOW","MODERATE","HIGH","EXTREME"];
+  // Pure level math, exposed for tests. Inputs in F / % / mph / days.
+  // NWS override: fireWarning=EXTREME, redFlag at least HIGH,
+  // fireWatch at least MODERATE. Raining now caps at LOW unless
+  // the NWS says otherwise.
+  window.thorFireCompute=function(o){
+    var score=0,why=[];
+    var hum=o.humidity,gust=Math.max(o.wind||0,o.gust||0),temp=o.temp;
+    if(hum!=null){ if(hum<=15){score+=3;why.push("Humidity "+Math.round(hum)+"% — bone dry air.");}
+      else if(hum<=25){score+=2;why.push("Humidity "+Math.round(hum)+"% — very dry air.");}
+      else if(hum<=35){score+=1;why.push("Humidity "+Math.round(hum)+"% — dry air.");}
+      else why.push("Humidity "+Math.round(hum)+"% — moisture in the air helps."); }
+    if(gust>=35){score+=3;why.push("Wind gusting "+Math.round(gust)+" mph — fire runs fast in this.");}
+    else if(gust>=25){score+=2;why.push("Wind gusting "+Math.round(gust)+" mph — pushes flames and sparks.");}
+    else if(gust>=18){score+=1;why.push("Wind gusting "+Math.round(gust)+" mph — some push on a fire.");}
+    else why.push("Wind gusting "+Math.round(gust)+" mph — light.");
+    if(temp!=null){ if(temp>=95){score+=2;why.push(Math.round(temp)+"°F heat bakes everything dry.");}
+      else if(temp>=85){score+=1;why.push(Math.round(temp)+"°F — warm and drying.");}
+      else why.push(Math.round(temp)+"°F — heat is not driving this."); }
+    if(o.dryDays!=null){ if(o.dryDays>=14){score+=2;why.push(o.dryDays+" days since a real rain — brush is tinder.");}
+      else if(o.dryDays>=7){score+=1;why.push(o.dryDays+" days since a real rain — drying out.");}
+      else why.push("Real rain "+(o.dryDays===0?"today":o.dryDays+" day"+(o.dryDays===1?"":"s")+" ago")+" — ground still holds moisture."); }
+    var idx=score<=1?0:score<=3?1:score<=5?2:3;
+    if(o.raining&&!o.redFlag&&!o.fireWarning){idx=0;why.push("Rain falling now — fire danger is low while it rains.");}
+    var override="";
+    if(o.fireWarning){idx=3;override="NWS FIRE WARNING — do what local officials say, right now.";}
+    else if(o.redFlag){if(idx<2)idx=2;override="NWS RED FLAG WARNING — the weather service says fire can spread fast. No burning.";}
+    else if(o.fireWatch){if(idx<1)idx=1;override="NWS FIRE WEATHER WATCH — red flag conditions may come. Plan no burns.";}
+    return{level:LEVELS[idx],idx:idx,score:score,why:why,override:override};
+  };
+  var seq=0,lastKey="",placeName="";
+  function pill(el,level){
+    if(!el)return;
+    el.textContent="● "+level;
+    el.className="fire-pill fire-"+level;
+    el.style.cssText="";
+  }
+  window.thorFirePlaceUpdate=function(place){
+    try{
+      if(!place)return;
+      var lat=Number(place.latitude),lon=Number(place.longitude);
+      if(!isFinite(lat)||!isFinite(lon))return;
+      var key=lat.toFixed(3)+","+lon.toFixed(3);
+      placeName=(place.name||"Your town")+(place.admin1?", "+place.admin1:"");
+      if(key===lastKey)return;
+      lastKey=key;
+      var my=++seq;
+      var body=document.getElementById("fireNowBody");
+      var status=document.getElementById("fireStatus");
+      var out=document.getElementById("fireResult");
+      var title=document.getElementById("fireTitle");
+      if(body)body.textContent="Checking fire danger…";
+      if(status)status.textContent="Checking fire danger at "+placeName+"…";
+      if(title)title.textContent="🔥 FIRE — "+placeName;
+      var wx="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
+        "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,precipitation,weather_code"+
+        "&hourly=temperature_2m,relative_humidity_2m,wind_gusts_10m"+
+        "&daily=precipitation_sum&past_days=14&forecast_days=2"+
+        "&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto";
+      var alertsP=fetch("https://api.weather.gov/alerts/active?point="+lat+","+lon,
+          {headers:{Accept:"application/geo+json"}})
+        .then(function(r){if(!r.ok)throw new Error("nws");return r.json();})
+        .then(function(j){return{ok:true,events:(j.features||[]).map(function(f){
+          return (f.properties&&f.properties.event)||"";})};})
+        .catch(function(){return{ok:false,events:[]};});
+      // County for the burn-ban link: FCC census area (US, CORS-open)
+      // first, Nominatim as fallback. Never guessed.
+      var countyP=fetch("https://geo.fcc.gov/api/census/area?lat="+lat+"&lon="+lon+"&format=json")
+        .then(function(r){return r.json();})
+        .then(function(j){var x=(j.results||[])[0]||{};
+          if(x.county_name)return{county:x.county_name,state:x.state_name||""};
+          throw new Error("fcc");})
+        .catch(function(){
+          return fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&addressdetails=1&lat="+lat+"&lon="+lon)
+            .then(function(r){return r.json();})
+            .then(function(j){var a=(j&&j.address)||{};
+              return{county:a.county||"",state:a.state||""};})
+            .catch(function(){return{county:"",state:""};});
+        });
+      Promise.all([
+        fetch(wx).then(function(r){return r.json();}),alertsP,countyP
+      ]).then(function(res){
+        if(my!==seq)return;
+        var w=res[0],al=res[1],geo=res[2],c=w.current||{};
+        // Days since a real rain (>=0.10 in in a day), past 14 days.
+        var dryDays=null,lastRain="";
+        try{
+          var days=w.daily.time,sums=w.daily.precipitation_sum;
+          var today=(c.time||"").slice(0,10);
+          for(var i=days.length-1;i>=0;i--){
+            if(days[i]>today)continue;
+            if(sums[i]!=null&&sums[i]>=0.10){
+              dryDays=Math.round((new Date(today+"T12:00")-new Date(days[i]+"T12:00"))/864e5);
+              lastRain=days[i]+" ("+Number(sums[i]).toFixed(2)+" in, model)";
+              break;
+            }
+          }
+          if(dryDays==null)dryDays=14;
+        }catch(e){}
+        var ev=al.events.join(" | ").toLowerCase();
+        var fireWarning=ev.indexOf("fire warning")>=0;
+        var redFlag=ev.indexOf("red flag warning")>=0;
+        var fireWatch=ev.indexOf("fire weather watch")>=0;
+        var raining=(c.precipitation||0)>0.01||
+          [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].indexOf(Number(c.weather_code))>=0;
+        var r=window.thorFireCompute({temp:c.temperature_2m,
+          humidity:c.relative_humidity_2m,wind:c.wind_speed_10m,
+          gust:c.wind_gusts_10m,dryDays:dryDays,raining:raining,
+          redFlag:redFlag,fireWatch:fireWatch,fireWarning:fireWarning});
+        // Tomorrow daytime worst: lowest humidity, highest gust 9a-7p.
+        var tmr="";
+        try{
+          // Tomorrow at the TOWN (its local date + 1), not the phone.
+          var tmrDate=new Date(((c.time||"").slice(0,10))+"T12:00");
+          tmrDate=new Date(tmrDate.getTime()+864e5);
+          var tk=tmrDate.getFullYear()+"-"+String(tmrDate.getMonth()+1).padStart(2,"0")+"-"+String(tmrDate.getDate()).padStart(2,"0");
+          var minH=null,maxG=null,maxT=null;
+          w.hourly.time.forEach(function(t,i){
+            if(t.slice(0,10)!==tk)return;
+            var hr=Number(t.slice(11,13));if(hr<9||hr>19)return;
+            var h=w.hourly.relative_humidity_2m[i],g=w.hourly.wind_gusts_10m[i],tp=w.hourly.temperature_2m[i];
+            if(h!=null&&(minH==null||h<minH))minH=h;
+            if(g!=null&&(maxG==null||g>maxG))maxG=g;
+            if(tp!=null&&(maxT==null||tp>maxT))maxT=tp;
+          });
+          if(minH!=null){
+            var tr=window.thorFireCompute({temp:maxT,humidity:minH,
+              wind:maxG,gust:maxG,dryDays:dryDays==null?null:dryDays+1,
+              raining:false,redFlag:false,fireWatch:false,fireWarning:false});
+            tmr="Tomorrow daytime: <b>"+tr.level+"</b> — humidity down to "+Math.round(minH)+"%, gusts to "+Math.round(maxG)+" mph.";
+          }
+        }catch(e){}
+        var alertLine=!al.ok
+          ?"NWS fire alerts could not load — check weather.gov before you burn."
+          :(redFlag||fireWatch||fireWarning)
+            ?esc(r.override)
+            :"No Red Flag. No Fire Weather Watch.";
+        pill(document.getElementById("fireNowPill"),r.level);
+        if(body)body.innerHTML=Math.round(c.temperature_2m)+"° • Humidity "+
+          Math.round(c.relative_humidity_2m)+"% • Wind "+Math.round(c.wind_speed_10m)+
+          " mph, gusts "+Math.round(c.wind_gusts_10m)+"<br>"+alertLine;
+        var county=geo.county,state=geo.state||place.admin1||"";
+        var burnQ=encodeURIComponent(((county?county+" ":"")+state+" burn ban").trim());
+        var burnBtn='<a target="_blank" rel="noopener" href="https://www.google.com/search?q='+burnQ+'">🔥 Burn ban? Check '+(county?esc(county):"your county")+'</a>';
+        if(/texas/i.test(state)||place.admin1==="TX")
+          burnBtn+='<a target="_blank" rel="noopener" href="https://tfsweb.tamu.edu/wildfire-and-other-disasters/burn-bans-and-information/">Texas Forest Service burn bans</a>';
+        var firms="https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@"+lon+","+lat+",10z";
+        if(status)status.textContent=placeName+" — fire danger now:";
+        if(out)out.innerHTML='<div class="sf-call"><h3><span class="fire-pill fire-'+r.level+'">● '+r.level+'</span></h3>'+
+          '<p class="sf-line"><b>Why '+r.level+':</b></p>'+
+          r.why.map(function(x){return '<p class="sf-line">• '+esc(x)+'</p>';}).join("")+
+          (lastRain?'<p class="sf-line">Last real rain: '+esc(lastRain)+'.</p>':"")+
+          '<p class="sf-line" style="color:'+(r.override?"#ff9a9a":"#eef3fb")+';">'+alertLine+'</p>'+
+          (tmr?'<p class="sf-line" style="color:#ffb26a;">'+tmr+'</p>':"")+
+          '<p class="sf-line">Burn ban status is set by your county and changes fast — we never guess it. Check before you burn:</p>'+
+          '<div class="sf-links">'+burnBtn+
+          '<a target="_blank" rel="noopener" href="'+firms+'">🛰️ Fires near you — NASA FIRMS map</a></div></div>';
+      }).catch(function(){
+        if(my!==seq)return;
+        lastKey="";
+        if(body)body.textContent="Fire numbers not loading. Tap to open FIRE and check the links.";
+        if(status)status.textContent="Could not load fire numbers for "+placeName+". Check your signal — burn ban and NASA links still work below.";
+        if(out)out.innerHTML='<div class="sf-links">'+
+          '<a target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(placeName+" burn ban")+'">🔥 Burn ban? Check your county</a>'+
+          '<a target="_blank" rel="noopener" href="https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@'+lon+','+lat+',10z">🛰️ Fires near you — NASA FIRMS map</a></div>';
+      });
+    }catch(e){}
+  };
+  // Card is the door; back button returns to NOW.
+  (function(){
+    var card=document.getElementById("fireNowCard");
+    if(card){
+      function open(){if(typeof window.showThorTab==="function")window.showThorTab("fire");}
+      card.addEventListener("click",open);
+      card.addEventListener("keydown",function(e){
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+    }
+    var back=document.getElementById("fireBackBtn");
+    if(back)back.addEventListener("click",function(){
+      if(typeof window.showThorTab==="function")window.showThorTab("now");});
+  })();
+  // First load: loaded place, else geocode the saved town; watcher
+  // catches GPS / later loads, same pattern as Waves.
+  function initFire(){
+    if(window.thorLastPlace){window.thorFirePlaceUpdate(window.thorLastPlace);return;}
+    var saved="";try{saved=localStorage.getItem("asgardHomeWeather")||"";}catch(e){}
+    if(!saved)return;
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(saved))
+      .then(function(r){return r.json();})
+      .then(function(j){if(j&&j[0])window.thorFirePlaceUpdate({latitude:j[0].lat,longitude:j[0].lon,name:saved});})
+      .catch(function(){});
+  }
+  initFire();
+  var seenKey="";
+  setInterval(function(){
+    var pl=window.thorLastPlace;if(!pl)return;
+    var k=pl.latitude+","+pl.longitude;
+    if(k!==seenKey){seenKey=k;window.thorFirePlaceUpdate(pl);}
+  },4000);
+ })();
+ </script>
  <div id="premiumComingSoon" data-thor-tab="now" style="max-width:600px; margin:20px auto; padding:18px; background:rgba(10,20,35,0.62); border:1px solid #8fd3ff; border-radius:12px; color:white; text-align:center;">
   <h3 style="margin-top:0;">⚡ Weather Wielders of Asgard Premium</h3>
   <p style="font-size:18px; font-weight:bold; color:#8fd3ff;">
@@ -3559,6 +3805,7 @@ if (typeof window.thorSafetyStripUpdate === "function") window.thorSafetyStripUp
     // its country pick the unit system when the user hasn't chosen.
     window.thorLastPlace = place;
     if (typeof window.thorSurfPlaceUpdate === "function") window.thorSurfPlaceUpdate(place);
+    if (typeof window.thorFirePlaceUpdate === "function") window.thorFirePlaceUpdate(place);
     window.thorSetAutoUnits(place.country_code);
     window.thorSyncUnitSwitch();
 
