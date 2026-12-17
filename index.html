@@ -3438,14 +3438,14 @@ document.addEventListener("click", function(e){
  </script>
 
 
- <!-- WEATHER CAMS (Thor, Dec 17 2026): hand list v1, public cams only.
-      Link out to the owner page (embed still only where the owner
-      publishes it for reuse: Austin open data, Caltrans, NPS).
-      No scraping, no copied cam lists. Texas road cams link out to
-      DriveTexas (TxDOT terms); 511 keys / more states come later. -->
+ <!-- WEATHER CAMS (Thor, Dec 17 2026): public cams only. Every tap
+      goes straight to a cam picture or the owner's cam page — no
+      map-only entries. Embed still only where the owner publishes
+      it for reuse (Austin open data, Caltrans). No scraping, no
+      copied cam lists. -->
  <div class="card" id="camsCard" data-thor-tab="cams" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
   <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">📷 WEATHER CAMS</h2>
-  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Real public cameras — roads, beaches, and towns. Tap one to watch on the owner's own page. Most road cams are a fresh still picture every few minutes, not video.</p>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Real public cameras — roads, beaches, and towns. Tap Watch cam and you land right on the picture — no map hunting. Most road cams are a fresh still picture every few minutes, not video.</p>
   <label for="camsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Town or ZIP — nearest cams first</label>
   <input id="camsSearchInput" type="text" autocomplete="off" placeholder="Example: 75651, Galveston, Austin, Miami"
     style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
@@ -3465,48 +3465,37 @@ document.addEventListener("click", function(e){
   /* Hand list checked Dec 17, 2026 (plan: weather-cams-plan-dec17.md).
      Plain facts + owner link; still image only where owner publishes
      it for reuse. Re-check monthly. */
-  var DRIVE="https://drivetexas.org/", LA511="https://www.511la.org/",
-      FAA="https://weathercams.faa.gov/stations",
-      CAL="https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm";
+  /* Audited Dec 17, 2026: every tap goes straight to a cam
+     picture or the owner's cam page. Map-only entries (DriveTexas,
+     511LA, FAA station list, Caltrans district docs, NWS link list)
+     removed. Caltrans/Austin stills tested live that day. */
   var CAMS=[
-   {name:"DriveTexas road cams — East Texas",type:"road",town:"Longview",state:"TX",lat:32.50,lon:-94.74,url:DRIVE,src:"TxDOT DriveTexas (link out)",note:"Zoom the map to your road, tap a camera icon. Texas cams live on TxDOT's page."},
-   {name:"Austin cam — IH 35 / 6th St",type:"road",town:"Austin",state:"TX",lat:30.27,lon:-97.74,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/1356.jpg",src:"City of Austin open data",note:"Fresh still every few minutes."},
-   {name:"Austin cam — IH 35 / St Johns Ave",type:"road",town:"Austin",state:"TX",lat:30.34,lon:-97.70,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/28.jpg",src:"City of Austin open data",note:"Fresh still every few minutes."},
-   {name:"Austin cam — Cesar Chavez / IH 35",type:"city",town:"Austin",state:"TX",lat:30.26,lon:-97.74,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/675.jpg",src:"City of Austin open data",note:"Downtown view, fresh still every few minutes."},
-   {name:"Austin cam — 6th St / West Ave",type:"city",town:"Austin",state:"TX",lat:30.27,lon:-97.75,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/348.jpg",src:"City of Austin open data",note:"Downtown view, fresh still every few minutes."},
-   {name:"Austin cam — Lamar Blvd / Bluebonnet Ln",type:"road",town:"Austin",state:"TX",lat:30.25,lon:-97.77,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/99.jpg",src:"City of Austin open data",note:"Fresh still every few minutes."},
-   {name:"Austin cam — Riverside Dr / Vargas Rd",type:"road",town:"Austin",state:"TX",lat:30.23,lon:-97.71,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/1448.jpg",src:"City of Austin open data",note:"Fresh still every few minutes."},
-   {name:"Babes Beach Video Cam",type:"beach",town:"Galveston",state:"TX",lat:29.25,lon:-94.85,url:"https://www.galveston.com/webcams/babes-beach-videocam/",src:"Galveston.com",note:"Live from atop the Breakers Condominiums, Seawall Blvd."},
-   {name:"Galveston Surf Cam",type:"beach",town:"Galveston",state:"TX",lat:29.28,lon:-94.80,url:"https://www.galveston.com/webcams/surfvideocam/",src:"Galveston.com",note:"Seawall surf view."},
-   {name:"Galveston Strand Video Cam",type:"city",town:"Galveston",state:"TX",lat:29.31,lon:-94.79,url:"https://www.galveston.com/webcams/strandvideocam/",src:"Galveston.com",note:"Downtown Strand view."},
-   {name:"Corpus Christi coast cams",type:"beach",town:"Corpus Christi",state:"TX",lat:27.80,lon:-97.40,url:"https://www.weather.gov/crp/coast_guard",src:"NWS Corpus Christi page",note:"Port Aransas ferry, North Padre, South Padre views linked there."},
-   {name:"511 Louisiana cams — Shreveport",type:"road",town:"Shreveport",state:"LA",lat:32.53,lon:-93.75,url:LA511,src:"Louisiana DOTD 511LA (link out)",note:"I-20 / I-49 / I-220 cams on the state map."},
-   {name:"511 Louisiana cams — New Orleans",type:"road",town:"New Orleans",state:"LA",lat:29.95,lon:-90.07,url:LA511,src:"Louisiana DOTD 511LA (link out)",note:"I-10 cams on the state map."},
-   {name:"511 Louisiana cams — Baton Rouge",type:"road",town:"Baton Rouge",state:"LA",lat:30.45,lon:-91.15,url:LA511,src:"Louisiana DOTD 511LA (link out)",note:"I-10 / I-12 cams on the state map."},
-   {name:"511 Louisiana cams — Lake Charles",type:"road",town:"Lake Charles",state:"LA",lat:30.23,lon:-93.22,url:LA511,src:"Louisiana DOTD 511LA (link out)",note:"I-10 cams on the state map."},
-   {name:"FAA WeatherCam — Marshall",type:"city",town:"Marshall",state:"TX",lat:32.55,lon:-94.37,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, new picture about every 10 minutes. For looking, not for flying decisions."},
-   {name:"FAA WeatherCam — Shreveport",type:"city",town:"Shreveport",state:"LA",lat:32.53,lon:-93.75,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
-   {name:"FAA WeatherCam — Dallas",type:"city",town:"Dallas",state:"TX",lat:32.78,lon:-96.80,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
-   {name:"FAA WeatherCam — Houston",type:"city",town:"Houston",state:"TX",lat:29.76,lon:-95.37,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
-   {name:"FAA WeatherCam — Little Rock",type:"city",town:"Little Rock",state:"AR",lat:34.75,lon:-92.29,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
-   {name:"FAA WeatherCam — New Orleans",type:"city",town:"New Orleans",state:"LA",lat:29.95,lon:-90.07,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
-   {name:"Caltrans road cams — Eureka / North Coast",type:"road",town:"Eureka",state:"CA",lat:40.80,lon:-124.16,url:CAL,src:"Caltrans CWWP2",note:"District 1 cams, stills refresh every few minutes."},
-   {name:"Caltrans road cams — Redding",type:"road",town:"Redding",state:"CA",lat:40.59,lon:-122.39,url:CAL,src:"Caltrans CWWP2",note:"District 2 cams."},
-   {name:"Caltrans road cams — Sacramento",type:"road",town:"Sacramento",state:"CA",lat:38.58,lon:-121.49,url:CAL,src:"Caltrans CWWP2",note:"District 3 cams."},
-   {name:"Caltrans road cams — Bay Area",type:"road",town:"Oakland",state:"CA",lat:37.80,lon:-122.27,url:CAL,src:"Caltrans CWWP2",note:"District 4 cams."},
-   {name:"Caltrans road cams — San Luis Obispo",type:"road",town:"San Luis Obispo",state:"CA",lat:35.27,lon:-120.66,url:CAL,src:"Caltrans CWWP2",note:"District 5 cams."},
-   {name:"Caltrans road cams — Fresno",type:"road",town:"Fresno",state:"CA",lat:36.74,lon:-119.79,url:CAL,src:"Caltrans CWWP2",note:"District 6 cams."},
-   {name:"Caltrans cam — US-101 at Ventura Blvd",type:"road",town:"Los Angeles",state:"CA",lat:34.17,lon:-118.50,url:CAL,img:"https://cwwp2.dot.ca.gov/data/d7/cctv/image/us101atventurabl/us101atventurabl.jpg",src:"Caltrans CWWP2",note:"District 7 still, refreshes every few minutes."},
-   {name:"Caltrans road cams — San Bernardino",type:"road",town:"San Bernardino",state:"CA",lat:34.11,lon:-117.29,url:CAL,src:"Caltrans CWWP2",note:"District 8 cams."},
-   {name:"Caltrans road cams — Bishop / Eastern Sierra",type:"road",town:"Bishop",state:"CA",lat:37.36,lon:-118.40,url:CAL,src:"Caltrans CWWP2",note:"District 9 cams."},
-   {name:"Caltrans road cams — Stockton",type:"road",town:"Stockton",state:"CA",lat:37.96,lon:-121.29,url:CAL,src:"Caltrans CWWP2",note:"District 10 cams."},
-   {name:"Caltrans road cams — San Diego",type:"road",town:"San Diego",state:"CA",lat:32.72,lon:-117.16,url:CAL,src:"Caltrans CWWP2",note:"District 11 cams."},
-   {name:"Caltrans road cams — Orange County",type:"road",town:"Santa Ana",state:"CA",lat:33.75,lon:-117.87,url:CAL,src:"Caltrans CWWP2",note:"District 12 cams."},
-   {name:"Huntington Beach / Orange Coast cams",type:"beach",town:"Huntington Beach",state:"CA",lat:33.66,lon:-117.99,url:CAL,src:"Caltrans CWWP2 (link out)",note:"Coast road cams near the beach. Surf numbers are in WAVES."},
-   {name:"Miami Beach 1st + 21st Street cams",type:"beach",town:"Miami Beach",state:"FL",lat:25.79,lon:-80.13,url:"https://www.miamibeachfl.gov/city-hall/fire/ocean-rescue/currentbeachconditions/",src:"City of Miami Beach Ocean Rescue",note:"Beach conditions page with both live cams."},
-   {name:"Sunny Isles Beach cam",type:"beach",town:"Sunny Isles Beach",state:"FL",lat:25.94,lon:-80.12,url:"https://www.sibfl.gov/Parks-Recreation/Beach/Beach-Cam-and-Conditions",src:"City of Sunny Isles Beach",note:"Beach cam + conditions."},
-   {name:"Yellowstone — Old Faithful cam",type:"park",town:"Yellowstone",state:"WY",lat:44.46,lon:-110.83,url:"https://www.nps.gov/yell/learn/photosmultimedia/webcams.htm",img:"https://www.nps.gov/webcams-yell/oldfaithful.jpg",src:"National Park Service",note:"Old Faithful + park entrance cams."},
-   {name:"Grand Canyon — Yavapai Point cam",type:"park",town:"Grand Canyon",state:"AZ",lat:36.06,lon:-112.12,url:"https://www.nps.gov/grca/learn/photosmultimedia/webcams.htm",src:"National Park Service",note:"South Rim view, refreshes about every 15 minutes."}
+   {name:"Austin cam — IH 35 / 6th St",type:"road",town:"Austin",state:"TX",lat:30.27,lon:-97.73,url:"https://cctv.austinmobility.io/image/1356.jpg",img:"https://cctv.austinmobility.io/image/1356.jpg",src:"City of Austin open data",note:"Fresh still every few minutes. Tap the picture for the big view."},
+   {name:"Austin cam — IH 35 / Anderson Ln",type:"road",town:"Austin",state:"TX",lat:30.34,lon:-97.70,url:"https://cctv.austinmobility.io/image/211.jpg",img:"https://cctv.austinmobility.io/image/211.jpg",src:"City of Austin open data",note:"Fresh still every few minutes. Tap the picture for the big view."},
+   {name:"Austin cam — Cesar Chavez / IH 35",type:"city",town:"Austin",state:"TX",lat:30.26,lon:-97.74,url:"https://cctv.austinmobility.io/image/675.jpg",img:"https://cctv.austinmobility.io/image/675.jpg",src:"City of Austin open data",note:"Downtown view, fresh still every few minutes."},
+   {name:"Austin cam — 6th St / West Ave",type:"city",town:"Austin",state:"TX",lat:30.27,lon:-97.75,url:"https://cctv.austinmobility.io/image/348.jpg",img:"https://cctv.austinmobility.io/image/348.jpg",src:"City of Austin open data",note:"Downtown view, fresh still every few minutes."},
+   {name:"Austin cam — Lamar Blvd / Bluebonnet Ln",type:"road",town:"Austin",state:"TX",lat:30.25,lon:-97.77,url:"https://cctv.austinmobility.io/image/99.jpg",img:"https://cctv.austinmobility.io/image/99.jpg",src:"City of Austin open data",note:"Fresh still every few minutes. Tap the picture for the big view."},
+   {name:"Austin cam — IH 35 / Woodward St",type:"road",town:"Austin",state:"TX",lat:30.22,lon:-97.75,url:"https://cctv.austinmobility.io/image/948.jpg",img:"https://cctv.austinmobility.io/image/948.jpg",src:"City of Austin open data",note:"Fresh still every few minutes. Tap the picture for the big view."},
+   {name:"Babes Beach Video Cam",type:"beach",town:"Galveston",state:"TX",lat:29.25,lon:-94.85,url:"https://www.galveston.com/webcams/babes-beach-videocam/",src:"Galveston.com",note:"Live video from atop the Breakers Condominiums, Seawall Blvd. Tap Watch cam — the video is right on that page."},
+   {name:"Galveston Surf Cam",type:"beach",town:"Galveston",state:"TX",lat:29.28,lon:-94.80,url:"https://www.galveston.com/webcams/surfvideocam/",src:"Galveston.com",note:"Seawall surf video, right on that page."},
+   {name:"Galveston Strand Video Cam",type:"city",town:"Galveston",state:"TX",lat:29.31,lon:-94.79,url:"https://www.galveston.com/webcams/strandvideocam/",src:"Galveston.com",note:"Downtown Strand video, right on that page."},
+   {name:"Caltrans cam — US-101 Eureka / 5th & L",type:"road",town:"Eureka",state:"CA",lat:40.80,lon:-124.16,url:"https://cwwp2.dot.ca.gov/data/d1/cctv/image/us101eureka5thllookingsouth/us101eureka5thllookingsouth.jpg",img:"https://cwwp2.dot.ca.gov/data/d1/cctv/image/us101eureka5thllookingsouth/us101eureka5thllookingsouth.jpg",src:"Caltrans CWWP2",note:"Looking south. Fresh still every few minutes."},
+   {name:"Caltrans cam — Sundial Bridge, Redding",type:"road",town:"Redding",state:"CA",lat:40.59,lon:-122.38,url:"https://cwwp2.dot.ca.gov/data/d2/cctv/image/sundialbridge/sundialbridge.jpg",img:"https://cwwp2.dot.ca.gov/data/d2/cctv/image/sundialbridge/sundialbridge.jpg",src:"Caltrans CWWP2",note:"SR-44 at the Sundial Bridge. Fresh still every few minutes."},
+   {name:"Caltrans cam — I-5 at P St, Sacramento",type:"road",town:"Sacramento",state:"CA",lat:38.58,lon:-121.51,url:"https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy5atpst/hwy5atpst.jpg",img:"https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy5atpst/hwy5atpst.jpg",src:"Caltrans CWWP2",note:"Fresh still every few minutes."},
+   {name:"Caltrans cam — Webster St Tunnel, Oakland",type:"road",town:"Oakland",state:"CA",lat:37.80,lon:-122.27,url:"https://cwwp2.dot.ca.gov/data/d4/cctv/image/tva01sr260webstersttunnelentrance/tva01sr260webstersttunnelentrance.jpg",img:"https://cwwp2.dot.ca.gov/data/d4/cctv/image/tva01sr260webstersttunnelentrance/tva01sr260webstersttunnelentrance.jpg",src:"Caltrans CWWP2",note:"SR-260 tunnel entrance. Fresh still every few minutes."},
+   {name:"Caltrans cam — US-101 Marsh St, San Luis Obispo",type:"road",town:"San Luis Obispo",state:"CA",lat:35.27,lon:-120.67,url:"https://cwwp2.dot.ca.gov/data/d5/cctv/image/us101marshstreet/us101marshstreet.jpg",img:"https://cwwp2.dot.ca.gov/data/d5/cctv/image/us101marshstreet/us101marshstreet.jpg",src:"Caltrans CWWP2",note:"Fresh still every few minutes."},
+   {name:"Caltrans cam — SR-41 at Tulare Ave, Fresno",type:"road",town:"Fresno",state:"CA",lat:36.74,lon:-119.78,url:"https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41attulareave/fre41attulareave.jpg",img:"https://cwwp2.dot.ca.gov/data/d6/cctv/image/fre41attulareave/fre41attulareave.jpg",src:"Caltrans CWWP2",note:"Fresh still every few minutes."},
+   {name:"Caltrans cam — US-101 at Balboa Blvd, Los Angeles",type:"road",town:"Los Angeles",state:"CA",lat:34.17,lon:-118.50,url:"https://cwwp2.dot.ca.gov/data/d7/cctv/image/us101631balboablvd/us101631balboablvd.jpg",img:"https://cwwp2.dot.ca.gov/data/d7/cctv/image/us101631balboablvd/us101631balboablvd.jpg",src:"Caltrans CWWP2",note:"Fresh still every few minutes."},
+   {name:"Caltrans cam — I-215 Vine St, San Bernardino",type:"road",town:"San Bernardino",state:"CA",lat:34.11,lon:-117.30,url:"https://cwwp2.dot.ca.gov/data/d8/cctv/image/i215207vinestreet/i215207vinestreet.jpg",img:"https://cwwp2.dot.ca.gov/data/d8/cctv/image/i215207vinestreet/i215207vinestreet.jpg",src:"Caltrans CWWP2",note:"Fresh still every few minutes."},
+   {name:"Caltrans cam — US-395 Tom's Place",type:"road",town:"Tom's Place",state:"CA",lat:37.56,lon:-118.68,url:"https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395tomsplace/us395tomsplace.jpg",img:"https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395tomsplace/us395tomsplace.jpg",src:"Caltrans CWWP2",note:"Eastern Sierra, north of Bishop. Fresh still every few minutes."},
+   {name:"Caltrans cam — SR-4 Wilson Way, Stockton",type:"road",town:"Stockton",state:"CA",lat:37.95,lon:-121.28,url:"https://cwwp2.dot.ca.gov/data/d10/cctv/image/71wb4wilsonway/71wb4wilsonway.jpg",img:"https://cwwp2.dot.ca.gov/data/d10/cctv/image/71wb4wilsonway/71wb4wilsonway.jpg",src:"Caltrans CWWP2",note:"Fresh still every few minutes."},
+   {name:"Caltrans cam — I-5 First Ave, San Diego",type:"road",town:"San Diego",state:"CA",lat:32.72,lon:-117.16,url:"https://cwwp2.dot.ca.gov/data/d11/cctv/image/c014i5firstavenue/c014i5firstavenue.jpg",img:"https://cwwp2.dot.ca.gov/data/d11/cctv/image/c014i5firstavenue/c014i5firstavenue.jpg",src:"Caltrans CWWP2",note:"Fresh still every few minutes."},
+   {name:"Caltrans cam — I-5 17th St, Santa Ana",type:"road",town:"Santa Ana",state:"CA",lat:33.76,lon:-117.86,url:"https://cwwp2.dot.ca.gov/data/d12/cctv/image/i52917thstreet7th/i52917thstreet7th.jpg",img:"https://cwwp2.dot.ca.gov/data/d12/cctv/image/i52917thstreet7th/i52917thstreet7th.jpg",src:"Caltrans CWWP2",note:"Fresh still every few minutes."},
+   {name:"Caltrans cam — I-405 Ward St, near Huntington Beach",type:"road",town:"Huntington Beach",state:"CA",lat:33.70,lon:-117.95,url:"https://cwwp2.dot.ca.gov/data/d12/cctv/image/i405221ward/i405221ward.jpg",img:"https://cwwp2.dot.ca.gov/data/d12/cctv/image/i405221ward/i405221ward.jpg",src:"Caltrans CWWP2",note:"Coast road near the beach. Surf numbers are in WAVES."},
+   {name:"Miami Beach 1st + 21st Street cams",type:"beach",town:"Miami Beach",state:"FL",lat:25.79,lon:-80.13,url:"https://www.miamibeachfl.gov/city-hall/fire/ocean-rescue/currentbeachconditions/",src:"City of Miami Beach Ocean Rescue",note:"Both live beach cams are right on that page — scroll to the pictures."},
+   {name:"Sunny Isles Beach cam",type:"beach",town:"Sunny Isles Beach",state:"FL",lat:25.94,lon:-80.12,url:"https://www.sibfl.gov/Parks-Recreation/Beach/Beach-Cam-and-Conditions",src:"City of Sunny Isles Beach",note:"Live beach cam at the Newport Fishing Pier, right on that page."},
+   {name:"Yellowstone — Old Faithful cam",type:"park",town:"Yellowstone",state:"WY",lat:44.46,lon:-110.83,url:"https://www.nps.gov/yell/learn/photosmultimedia/webcams.htm",src:"National Park Service",note:"Old Faithful and park cams, pictures right on that page."},
+   {name:"Grand Canyon — Yavapai Point cam",type:"park",town:"Grand Canyon",state:"AZ",lat:36.06,lon:-112.12,url:"https://www.nps.gov/grca/learn/photosmultimedia/webcams.htm",src:"National Park Service",note:"South Rim view, refreshes about every 15 minutes, picture right on that page."}
   ];
   var LABEL={all:"ALL",road:"🛣 ROAD",beach:"🏖 BEACH",city:"🏙 CITY",park:"🏔 PARK"};
   var ICON={road:"🛣",beach:"🏖",city:"🏙",park:"🏔"};
@@ -3537,7 +3526,7 @@ document.addEventListener("click", function(e){
       ((near>100?"No public cam near "+centerLabel+" in our list yet — nearest is "+near+" miles. ":"Nearest to "+centerLabel+" first · ")+rows.length+" cams")
       :("All cams · "+rows.length+" · search your town for nearest first");
     list.innerHTML=rows.slice(0,25).map(function(c){
-      var img=c.img?'<img class="cam-img" loading="lazy" alt="'+esc(c.name)+' still picture" src="'+esc(c.img)+'" onerror="this.style.display=\'none\'">':"";
+      var img=c.img?'<a target="_blank" rel="noopener" href="'+esc(c.url)+'"><img class="cam-img" loading="lazy" alt="'+esc(c.name)+' still picture" src="'+esc(c.img)+'" onerror="this.style.display=\'none\'"></a>':"";
       var dist=center?'<p class="sf-line">📍 About <b>'+Math.round(c._mi)+' miles</b> from '+esc(centerLabel)+'</p>':"";
       return '<div class="sf-call">'+img+'<h3 style="font-size:26px;">'+ICON[c.type]+" "+esc(c.name)+'</h3>'+
         '<p class="sf-line">'+esc(c.town)+", "+esc(c.state)+'</p>'+dist+
@@ -3588,11 +3577,12 @@ document.addEventListener("click", function(e){
       never copied. No OpenSnow/OnTheSnow numbers. -->
  <div class="card" id="skiCard" data-thor-tab="ski" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
   <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">⛷️ ULLR'S SKI</h2>
-  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Ski snow, in plain words. Ullr is the Norse ski-god — Thor's stepson. Search a resort, town, state, or ZIP, or tap a resort below.</p>
-  <label for="skiSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Resort, town, state, or ZIP</label>
-  <input id="skiSearchInput" type="text" autocomplete="off" placeholder="Example: Angel Fire, Colorado, 87510"
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Ski snow, in plain words. Ullr is the Norse ski-god — Thor's stepson. Search a resort, town, state, or ZIP — a ZIP shows your state only. Or tap a resort below.</p>
+  <label for="skiSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Resort, town, state, or ZIP — a ZIP shows your state only</label>
+  <input id="skiSearchInput" type="text" autocomplete="off" placeholder="Example: 87510, Colorado, Angel Fire, Denver"
     style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
   <button type="button" id="skiSearchBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">⛷️ CHECK THE SNOW</button>
+  <button type="button" id="skiClearBtn" style="display:none;width:100%;margin:10px 0 4px;padding:14px;font-size:18px;font-weight:bold;border:2px solid #ffc93c;border-radius:14px;background:transparent;color:#ffc93c;cursor:pointer;min-height:52px;">✕ SHOW ALL STATES</button>
   <p id="skiStatus" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:18px;line-height:1.5;margin:12px 0;">New Mexico and Colorado first — closest snow for Texas drivers.</p>
   <div id="skiResult"></div>
   <div id="skiList"></div>
@@ -3647,7 +3637,39 @@ document.addEventListener("click", function(e){
   ];
   var inp=document.getElementById("skiSearchInput"),btn=document.getElementById("skiSearchBtn"),
       status=document.getElementById("skiStatus"),result=document.getElementById("skiResult"),
-      list=document.getElementById("skiList");
+      list=document.getElementById("skiList"),clearBtn=document.getElementById("skiClearBtn");
+  /* State/ZIP filter like FAIRS (Thor, Dec 17 2026): a ZIP, town, or
+     state shows that state only — never the whole country. */
+  var STATE_NAME={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+  var STATE_ABBR={};Object.keys(STATE_NAME).forEach(function(k){STATE_ABBR[STATE_NAME[k].toLowerCase()]=k;});
+  var stateFilter=null,centerLabel="";
+  function scopeLine(){return stateFilter?("Showing "+STATE_NAME[stateFilter]+" resorts only · "):"";}
+  function renderState(st,center,label,autoShow){
+    stateFilter=st;centerLabel=label||"";
+    if(clearBtn)clearBtn.style.display="block";
+    var rows=RESORTS.filter(function(r){return r.state===st;});
+    if(center){rows=rows.map(function(r){r._mi=miles(center.lat,center.lon,r.lat,r.lon);return r;})
+      .sort(function(a,b){return a._mi-b._mi;});}
+    else rows.forEach(function(r){r._mi=null;});
+    if(!rows.length){
+      result.innerHTML="";
+      status.textContent="Showing "+STATE_NAME[st]+" resorts only · none in our list yet.";
+      list.innerHTML='<div class="sf-call"><p class="sf-line">No ski resorts in our list for <b>'+
+        STATE_NAME[st]+'</b> yet. Tap <b>SHOW ALL STATES</b> above to see every state.</p></div>';
+      return;
+    }
+    status.textContent=scopeLine()+rows.length+" resort"+(rows.length===1?"":"s")+
+      (center?(" · nearest to "+centerLabel+" first"):"")+" — tap one for snow.";
+    renderList(rows,STATE_NAME[st]+" resorts only");
+    if(autoShow)showResort(rows[0]);
+  }
+  function clearAll(){
+    stateFilter=null;centerLabel="";inp.value="";result.innerHTML="";
+    if(clearBtn)clearBtn.style.display="none";
+    RESORTS.forEach(function(r){r._mi=null;});
+    status.textContent="New Mexico and Colorado first — closest snow for Texas drivers.";
+    renderList(RESORTS,"All resorts — New Mexico and Colorado first");
+  }
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function miles(a,b,c,d){var R=3959,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p;
     var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);
@@ -3760,7 +3782,7 @@ document.addEventListener("click", function(e){
         '<div class="sf-links"><a target="_blank" rel="noopener" href="'+esc(r.url)+'">Resort snow report</a>'+
         '<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+
           encodeURIComponent(r.name+" "+r.town+" "+r.state)+'">Directions</a></div></div>';
-      status.textContent=r.name+" — "+c[0]+". Tap another resort below, or search again.";
+      status.textContent=scopeLine()+r.name+" — "+c[0]+". Tap another resort below, or search again.";
     }).catch(function(){
       status.textContent="Snow numbers not loading for "+r.name+". Try again, or tap the resort link below.";
       result.innerHTML='<div class="sf-call"><h3>⛷️ '+esc(r.name)+'</h3>'+
@@ -3771,29 +3793,44 @@ document.addEventListener("click", function(e){
   window.thorSkiShow=showResort;
   btn.addEventListener("click",function(){
     var q=(inp.value||"").trim(),ql=q.toLowerCase();
-    if(!q){renderList(RESORTS,"All resorts — New Mexico and Colorado first");return;}
-    var hits=RESORTS.filter(function(r){
-      return r.name.toLowerCase().indexOf(ql)>=0||r.town.toLowerCase().indexOf(ql)>=0||
-        r.state.toLowerCase()===ql;});
-    if(hits.length===1){showResort(hits[0]);renderList(hits,"Match");return;}
-    if(hits.length>1){status.textContent=hits.length+" resorts match — tap one.";
-      renderList(hits,"Matches for "+q);return;}
+    if(!q){clearAll();return;}
+    if(STATE_ABBR[ql]){result.innerHTML="";renderState(STATE_ABBR[ql],null,"",false);return;}
+    if(/^[A-Za-z]{2}$/.test(q)&&STATE_NAME[q.toUpperCase()]){
+      result.innerHTML="";renderState(q.toUpperCase(),null,"",false);return;}
+    var isZip=/^\d{5}(-\d{4})?$/.test(q);
+    if(!isZip){
+      var hits=RESORTS.filter(function(r){
+        return r.name.toLowerCase().indexOf(ql)>=0||r.town.toLowerCase().indexOf(ql)>=0;});
+      if(hits.length===1){
+        renderState(hits[0].state,{lat:hits[0].lat,lon:hits[0].lon},hits[0].town,false);
+        showResort(hits[0]);return;}
+      if(hits.length>1){
+        var states={};hits.forEach(function(r){states[r.state]=1;});
+        if(Object.keys(states).length===1){
+          result.innerHTML="";renderState(hits[0].state,null,"",false);return;}
+        stateFilter=null;centerLabel="";
+        if(clearBtn)clearBtn.style.display="block";
+        hits.forEach(function(r){r._mi=null;});
+        status.textContent=hits.length+" resorts match — tap one.";
+        renderList(hits,"Matches for "+q);return;}
+    }
     status.textContent="Finding "+q+"…";
     fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&countrycodes=us&q="+encodeURIComponent(q))
     .then(function(x){if(!x.ok)throw new Error("geo");return x.json();})
     .then(function(j){
       if(!j||!j.length)throw new Error("geo");
-      var lat=+j[0].lat,lon=+j[0].lon,ad=j[0].address||{};
-      var rows=RESORTS.map(function(r){r._mi=miles(lat,lon,r.lat,r.lon);return r;})
-        .sort(function(a,b){return a._mi-b._mi;});
+      var ad=j[0].address||{};
+      var st=ad.state?STATE_ABBR[String(ad.state).toLowerCase()]:null;
+      if(!st&&ad["ISO3166-2-lvl4"])st=String(ad["ISO3166-2-lvl4"]).replace(/^US-/,"");
+      if(!st||!STATE_NAME[st])throw new Error("geo");
       var place=ad.city||ad.town||ad.village||ad.county||q;
-      status.textContent="Nearest resorts to "+place+" first — tap one for snow.";
-      renderList(rows.slice(0,12),"Nearest to "+place);
-      showResort(rows[0]);
+      result.innerHTML="";
+      renderState(st,{lat:+j[0].lat,lon:+j[0].lon},place+", "+st,true);
     }).catch(function(){
       status.textContent="Could not find "+q+". Try a resort name, town, state, or ZIP.";
     });
   });
+  if(clearBtn)clearBtn.addEventListener("click",clearAll);
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")btn.click();});
   renderList(RESORTS,"All resorts — New Mexico and Colorado first");
   /* NOW card: mountain towns only (within 75 mi of a listed resort). */
