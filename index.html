@@ -295,10 +295,10 @@ input {
 /* THOR TABS — WeatherBug-style tab bar (NOW / HOURLY / 10 DAY / MAPS / ROAD WATCH) */
 .thor-tabbar {
   display: flex;
-  gap: 6px;
+  gap: 3px;
   overflow: visible; /* TRAVEL dropdown must drop below the bar */
   -webkit-overflow-scrolling: touch;
-  padding: 8px 6px;
+  padding: 8px 4px;
   /* Rob, 2026-12-09: the bar sat on top of the "Weather Wielders of
      Asgard" title art. The body background art (sized 100% auto, so its
      height is 1.2 x viewport width) carries the title band — both gold
@@ -321,7 +321,7 @@ input {
 .thor-tabbtn { font-size:16px !important; min-height:56px;
   flex: 1 1 0; min-width:0;
   min-height: 48px;
-  padding: 10px 6px; font-size:14px;
+  padding: 10px 0; font-size:14px;
   background: rgba(10, 20, 35, 0.60);
   color: #ffd76a;
   border: 2px solid #c9a227;
@@ -330,8 +330,14 @@ input {
   font-weight: bold;
   letter-spacing: 0.4px;
   cursor: pointer;
-  white-space: nowrap; overflow:hidden; text-overflow:clip; font-size:13px;
+  white-space: nowrap; overflow:hidden; text-overflow:clip;
+  /* Dec 16 2026: TRAVEL clipped to TRAVE on phones. Font scales with
+     screen width and TRAVEL gets a wider share (below), so the full
+     word + goat + arrow show at phone widths. */
+  font-size: clamp(10px, 2.9vw, 13px); letter-spacing: 0;
 }
+.waves-hour-line { display:none; color:#8fd3ff; font-size:13px;
+  font-weight:bold; margin-top:3px; }
 .thor-tabbtn.active {
   background: #ffd76a;
   color: #0a1423;
@@ -342,6 +348,9 @@ input {
    Phone/app: tap TRAVEL, menu pops up from the bottom bar.
    Clear-box style, big readable buttons. */
 .thor-travel-wrap { position: relative; flex: 1 1 0; min-width: 0; display: flex; }
+/* Wider TRAVEL tab (Thor preview Dec 16 2026): full word shows. */
+#thorTabBar .thor-travel-wrap { flex: 1.6 1 0; }
+#appBottomBar .thor-travel-wrap { flex: 1.2 1 0; }
 .thor-travel-wrap > .thor-tabbtn,
 .thor-travel-wrap > .app-bottom-btn { flex: 1 1 0; width: 100%; }
 .thor-travel-menu {
@@ -1153,6 +1162,19 @@ body.app-mode #roadWatchContent.rw-open {
     </div>
     <p class="thor-units-note">Picks on its own by country — tap to choose yours.</p>
 <p id="status" style="text-align:center; width:100%; margin:15px auto;">Enter a location to begin.</p>
+  </div>
+
+  <!-- WAVES OF JÖRMUNGANDR — NOW CARD (Thor, Dec 16 2026): coast
+       towns only (within 100 mi of the ocean). Inland it never shows:
+       data-active is managed by thorSurfPlaceUpdate and showThorTab
+       keeps it hidden off the NOW tab / when inactive, same pattern
+       as #alertBanner. Tap opens the full Waves screen. -->
+  <div class="card" id="wavesNowCard" data-thor-tab="now" data-active="0"
+       role="button" tabindex="0" aria-label="Waves of Jörmungandr surf"
+       style="display:none;cursor:pointer;background:rgba(10,20,35,0.65);border:2px solid rgba(201,162,39,0.55);border-radius:12px;padding:16px;">
+    <h2 style="color:#ffc93c;margin:0 0 6px;font-size:26px;">🌊 Waves of Jörmungandr</h2>
+    <div id="wavesNowBody" style="color:#eef3fb;font-size:18px;line-height:1.5;">Checking the waves…</div>
+    <p style="color:#8fd3ff;font-size:14px;margin:8px 0 0;">Tap for full surf ›</p>
   </div>
 
   <!-- HEIMDALL'S MORNING WORD (Rob, 2026-12-08): the day's forecast in
@@ -2228,14 +2250,106 @@ document.addEventListener("click", function(e){
       if(!place)return;
       var lat=Number(place.latitude),lon=Number(place.longitude);
       if(!isFinite(lat)||!isFinite(lon))return;
-      var show=coastNear(lat,lon).mi<=100;
+      var near=coastNear(lat,lon);
+      var show=near.mi<=100;
       document.querySelectorAll("[data-thor-surf-item]").forEach(function(b){
         b.style.display=show?"":"none";});
+      wavesNowUpdate(place,show,near);
       var inp=document.getElementById("surfSearchInput");
       if(inp&&!inp.value&&place.name)
         inp.value=place.name+(place.admin1?", "+place.admin1:"");
     }catch(e){}
   };
+  // NOW card + HOURLY wave lines (Thor, Dec 16 2026): coast towns
+  // only. Inland: card hidden, hourly lines cleared, no fetch at all.
+  var wavesKey="",wavesSeq=0,wavesHourly=null,wavesPlaceName="";
+  window.thorWavesHourlyApply=function(){
+    document.querySelectorAll("[data-wave-hour]").forEach(function(sp){
+      var v=wavesHourly?wavesHourly[sp.getAttribute("data-wave-hour")]:null;
+      if(v!=null){sp.textContent="🌊 "+Number(v).toFixed(1)+" ft waves";
+        sp.style.display="block";}
+      else{sp.textContent="";sp.style.display="none";}
+    });
+  };
+  function wavesNowUpdate(place,show,near){
+    var card=document.getElementById("wavesNowCard");
+    var body=document.getElementById("wavesNowBody");
+    if(!card||!body)return;
+    if(!show){
+      wavesKey="";wavesHourly=null;wavesSeq++;
+      card.setAttribute("data-active","0");card.style.display="none";
+      window.thorWavesHourlyApply();return;
+    }
+    var lat=Number(place.latitude),lon=Number(place.longitude);
+    var key=lat.toFixed(3)+","+lon.toFixed(3);
+    wavesPlaceName=(place.name||"")+(place.admin1?", "+place.admin1:"");
+    card.setAttribute("data-active","1");
+    // Only force-show on the NOW tab; showThorTab owns other tabs.
+    var nowBtn=document.querySelector('[data-thor-tab-btn="now"]');
+    if(!nowBtn||nowBtn.classList.contains("active"))
+      card.style.display="";
+    if(key===wavesKey)return;
+    wavesKey=key;wavesHourly=null;window.thorWavesHourlyApply();
+    body.textContent="Checking the waves…";
+    var my=++wavesSeq;
+    var marine="https://marine-api.open-meteo.com/v1/marine?latitude="+lat+"&longitude="+lon+
+      "&current=wave_height,wave_direction,swell_wave_height,swell_wave_direction,swell_wave_period,wave_period"+
+      "&hourly=wave_height&forecast_days=3&length_unit=imperial&timezone=auto";
+    var wx="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
+      "&current=wind_speed_10m,wind_direction_10m,weather_code"+
+      "&wind_speed_unit=mph&timezone=auto";
+    Promise.all([
+      fetch(marine).then(function(r){return r.json();}),
+      fetch(wx).then(function(r){return r.json();})
+    ]).then(function(res){
+      if(my!==wavesSeq)return;
+      var m=res[0],cur=(res[1]||{}).current||{},c=m.current||{};
+      if(m.hourly&&m.hourly.time){
+        wavesHourly={};
+        m.hourly.time.forEach(function(t,i){
+          if(m.hourly.wave_height[i]!=null)
+            wavesHourly[t.slice(0,13)]=m.hourly.wave_height[i];});
+        window.thorWavesHourlyApply();
+      }
+      if(c.wave_height==null){
+        body.textContent="No wave numbers here right now. Tap to open Waves.";
+        return;
+      }
+      var wave=c.wave_height,swell=c.swell_wave_height,
+          period=c.swell_wave_period||c.wave_period;
+      var wind=cur.wind_speed_10m,windDir=cur.wind_direction_10m;
+      var diff=Math.abs(((windDir-near.sea)%360+360)%360);if(diff>180)diff=360-diff;
+      var windWord=diff<=60?"onshore":diff>=120?"offshore":"side wind";
+      var code=cur.weather_code,call;
+      if(code>=95||wave>=8||wave<1)call="SIT OUT";
+      else if(period>=10&&wave>=1.5&&(diff>=120||wind<8))call="GO";
+      else call="MAYBE";
+      body.innerHTML="<b style=\"color:#ffd76a;\">"+call+"</b> — waves <b>"+
+        wave.toFixed(1)+" ft</b> from "+compass(c.wave_direction)+
+        " • swell <b>"+(swell!=null?swell.toFixed(1):"?")+" ft</b> from "+
+        compass(c.swell_wave_direction)+", <b>"+
+        (period!=null?Math.round(period):"?")+" sec</b>"+
+        " • wind <b>"+Math.round(wind)+" mph</b> "+windWord+".";
+    }).catch(function(){
+      if(my!==wavesSeq)return;
+      body.textContent="Wave numbers not loading. Tap to open Waves.";
+    });
+  }
+  // Tap the NOW card: open full Waves for this town.
+  (function(){
+    var card=document.getElementById("wavesNowCard");
+    if(!card)return;
+    function open(){
+      var inp=document.getElementById("surfSearchInput");
+      if(inp&&wavesPlaceName)inp.value=wavesPlaceName;
+      if(typeof window.showThorTab==="function")window.showThorTab("surf");
+      var btn=document.getElementById("surfSearchBtn");
+      if(btn)btn.click();
+    }
+    card.addEventListener("click",open);
+    card.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+  })();
   // First load: use loaded place, else geocode the saved town.
   function initVisibility(){
     if(window.thorLastPlace){window.thorSurfPlaceUpdate(window.thorLastPlace);return;}
@@ -3692,6 +3806,13 @@ if (hourlyEl && data.hourly && Array.isArray(data.hourly.time)) {
     hourItem.style.marginBottom = "10px";
     hourItem.style.display = "block";
     hourItem.textContent = `${hourLabel}: ${hourCondition} | ${hourTemp}${window.thorTempUnit()} | Rain ${hourRain}%`;
+    // WAVES (Thor, Dec 16 2026): small wave line under each hour,
+    // coast towns only. The surf module fills it from marine data;
+    // inland it stays empty and hidden.
+    const waveLine = document.createElement("span");
+    waveLine.className = "waves-hour-line";
+    waveLine.setAttribute("data-wave-hour", data.hourly.time[i].slice(0, 13));
+    hourItem.appendChild(waveLine);
     hourlyEl.appendChild(hourItem);
 
     thorChartPoints.push({
@@ -3709,6 +3830,10 @@ if (hourlyEl && data.hourly && Array.isArray(data.hourly.time)) {
   // the detail box defaults to the first point (the current hour).
   if (typeof window.thorRenderHourlyChart === "function") {
     window.thorRenderHourlyChart(thorChartPoints);
+  }
+  // Fill the hourly wave lines if marine data already landed.
+  if (typeof window.thorWavesHourlyApply === "function") {
+    window.thorWavesHourlyApply();
   }
 
   if (!hourlyEl.children.length) {
@@ -6108,6 +6233,13 @@ window.showThorTab = function (name) {
       // it on the NOW tab when it actually carries an alert.
       el.style.display =
         name === "now" && el.textContent.trim() ? "block" : "none";
+      return;
+    }
+    if (el.id === "wavesNowCard") {
+      // Coast-only NOW card: only on NOW, only when the loaded town
+      // is within 100 mi of the ocean (data-active set by surf code).
+      el.style.display =
+        name === "now" && el.getAttribute("data-active") === "1" ? "" : "none";
       return;
     }
     if (el.id === "safetyStrip") {
