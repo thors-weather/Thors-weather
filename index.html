@@ -2490,92 +2490,6 @@ document.addEventListener("click", function(e){
     });
   }
 
-  /* FLIGHT NUMBER (Thor, Dec 16 2026): airline+number -> FlightAware
-     live page (ICAO ident, AA100 -> AAL100, verified) + adsb.lol live
-     position when the plane is in the sky (free, no key, ODbL; live
-     position only, no schedule/status — never guessed). OpenSky is
-     non-commercial/research only, so not used. */
-  var AIRLINES={AA:["AAL","American","https://www.aa.com/travelInformation/flights/status"],
-   DL:["DAL","Delta","https://www.delta.com/flightstatus"],
-   UA:["UAL","United","https://www.united.com/en/us/flightstatus"],
-   WN:["SWA","Southwest","https://www.southwest.com/air/flight-status/"],
-   AS:["ASA","Alaska","https://www.alaskaair.com/flightstatus"],
-   B6:["JBU","JetBlue","https://www.jetblue.com/flight-tracker-and-status"],
-   F9:["FFT","Frontier","https://www.flyfrontier.com/flight-status/"],
-   NK:["NKS","Spirit","https://www.spirit.com/flight-status"],
-   G4:["AAY","Allegiant","https://www.allegiantair.com/flight-status"],
-   HA:["HAL","Hawaiian","https://www.hawaiianairlines.com/flight-status"],
-   SY:["SCX","Sun Country","https://www.suncountry.com/flight-status"],
-   MX:["MXY","Breeze","https://www.flybreeze.com/flight-status"],
-   XP:["VXP","Avelo","https://www.aveloair.com/flight-status"],
-   AC:["ACA","Air Canada","https://www.aircanada.com/us/en/aco/home/flight-status.html"],
-   BA:["BAW","British Airways","https://www.britishairways.com/travel/flightstatus"],
-   LH:["DLH","Lufthansa","https://www.lufthansa.com/us/en/flight-status"],
-   AF:["AFR","Air France","https://wwws.airfrance.us/flight-status"],
-   KL:["KLM","KLM","https://www.klm.com/flight-status"],
-   AM:["AMX","Aeromexico","https://aeromexico.com/en-us/flight-status"],
-   QF:["QFA","Qantas","https://www.qantas.com/us/en/travel-info/flight-status.html"]};
-  var fInp=document.getElementById("flightNumInput"),
-      fBtn=document.getElementById("flightNumBtn"),
-      fOut=document.getElementById("flightNumResult");
-  function parseFlight(q){
-    q=(q||"").toUpperCase().replace(/[\s-]/g,"");
-    var m=/^([A-Z][A-Z0-9])(\d{1,4}[A-Z]?)$/.exec(q);
-    if(!m||!AIRLINES[m[1]]){
-      var m3=/^([A-Z]{3})(\d{1,4}[A-Z]?)$/.exec(q);
-      if(m3)m=m3;
-    }
-    if(!m)return null;
-    var code=m[1],num=m[2],info=null,icao=code;
-    if(AIRLINES[code]){info=AIRLINES[code];icao=info[0];}
-    else{Object.keys(AIRLINES).forEach(function(k){
-      if(AIRLINES[k][0]===code)info=AIRLINES[k];});}
-    return{iata:code,num:num,icao:icao,ident:icao+num,
-      name:info?info[1]:code,airlineUrl:info?info[2]:""};
-  }
-  function airportNote(){
-    if(!lastAirport||!cache)return "";
-    var hit=null;cache.delays.forEach(function(d){if(d.code===lastAirport)hit=d;});
-    var city=AIRPORTS[lastAirport]||lastAirport;
-    return hit?'<p class="sf-line">Heads up: FAA delay at '+esc(lastAirport)+" "+esc(city)+
-      " — "+esc(hit.kind.toLowerCase())+" ("+esc(hit.reason)+"). If that is your airport, your flight may run late.</p>"
-      :'<p class="sf-line">No big FAA delay at '+esc(lastAirport)+" "+esc(city)+
-      " right now. Your one flight can still run late.</p>";
-  }
-  function livePos(ident,el){
-    var url="https://api.adsb.lol/v2/callsign/"+ident;
-    var tries=[url,"https://test.cors.workers.dev/?"+url];
-    function go(i){
-      if(i>=tries.length){el.innerHTML="Live sky check would not load. Tap FlightAware above for the live map.";return;}
-      fetch(tries[i]).then(function(r){if(!r.ok)throw 0;return r.json();})
-      .then(function(j){
-        var ac=j&&j.ac&&j.ac[0];
-        if(!ac){el.innerHTML="Not seen in the sky right now. It may not have left yet, may have landed, or may be out of receiver range. FlightAware above has the times.";return;}
-        var alt=ac.alt_baro==="ground"?"on the ground":
-          (ac.alt_baro?Math.round(ac.alt_baro).toLocaleString()+" ft up":"");
-        var spd=ac.gs?Math.round(ac.gs*1.15)+" mph":"";
-        el.innerHTML="<b>In the sky right now</b>"+(alt?" — "+alt:"")+(spd?", "+spd:"")+
-          (ac.t?", plane "+esc(ac.t):"")+". Live position: adsb.lol (ODbL).";
-      }).catch(function(){go(i+1);});
-    }
-    go(0);
-  }
-  function checkFlight(){
-    var f=parseFlight(fInp.value);
-    if(!f){fOut.innerHTML='<div class="sf-call" style="margin-top:12px;"><p class="sf-line">Type airline letters + number, like <b>AA1234</b>.</p></div>';return;}
-    var fa="https://www.flightaware.com/live/flight/"+f.ident;
-    fOut.innerHTML='<div class="sf-call" style="margin-top:12px;"><h3 style="font-size:26px;">✈️ '+
-      esc(f.name)+" "+esc(f.num)+'</h3>'+
-      '<p class="sf-line" id="flightLivePos">Checking if it is in the sky…</p>'+
-      airportNote()+
-      '<div class="sf-links"><a target="_blank" rel="noopener" href="'+fa+'">Live map + times — FlightAware</a>'+
-      (f.airlineUrl?'<a target="_blank" rel="noopener" href="'+f.airlineUrl+'">'+esc(f.name)+' flight status</a>':"")+
-      '</div><p class="sf-line">Times, gate, and delays live on those pages — we do not guess them here.</p></div>';
-    livePos(f.ident,document.getElementById("flightLivePos"));
-    window.open(fa,"_blank","noopener");
-  }
-  fBtn.addEventListener("click",checkFlight);
-  fInp.addEventListener("keydown",function(e){if(e.key==="Enter")checkFlight();});
   btn.addEventListener("click",search);
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")search();});
   var autoDone=false;
@@ -2600,6 +2514,27 @@ document.addEventListener("click", function(e){
     style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;text-transform:uppercase;">
   <button type="button" id="flightNumBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">✈️ CHECK FLIGHT</button>
   <div id="flightNumResult" aria-live="polite"></div>
+  <div class="sf-call" style="margin-top:16px;">
+   <h3 style="font-size:26px;">👨‍👩‍👧 FAMILY FLIGHTS</h3>
+   <p class="sf-line">Save a flight for your wife, son, or daughter. Tap it any time for the live map and times.</p>
+   <label for="familyWho" style="display:block;color:#fff;font-weight:bold;margin:10px 0 6px;font-size:18px;">Who is flying?</label>
+   <select id="familyWho" style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
+    <option value="Wife">Wife</option>
+    <option value="Son">Son</option>
+    <option value="Daughter">Daughter</option>
+    <option value="custom">Somebody else</option>
+   </select>
+   <input id="familyName" type="text" autocomplete="off" placeholder="Name (for somebody else)"
+     style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;margin-top:10px;display:none;">
+   <label for="familyDate" style="display:block;color:#fff;font-weight:bold;margin:12px 0 6px;font-size:18px;">Flight date</label>
+   <input id="familyDate" type="date"
+     style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
+   <button type="button" id="familySaveBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">⭐ SAVE THIS FLIGHT</button>
+   <p id="familyMsg" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:17px;line-height:1.5;margin:10px 0;"></p>
+   <div id="familyList"></div>
+   <button type="button" id="familyAlertBtn" style="width:100%;margin:8px 0 4px;padding:14px;font-size:18px;font-weight:bold;border:2px solid #ffc93c;border-radius:14px;background:transparent;color:#ffc93c;cursor:pointer;min-height:52px;">🔔 ALERT ME WHILE APP IS OPEN</button>
+   <p class="sf-line" style="font-size:16px;">Honest limit: alerts only work <b>while this app is open</b>, and we check again when you open it. No alert with the app closed yet — true push alerts come later with <b>Heimdall's Watch</b>. "Not seen" can mean landed, not left yet, or out of range — the map has the true times.</p>
+  </div>
   <hr style="border:none;border-top:1px solid rgba(201,162,39,0.45);margin:18px 0;">
   <label for="flightsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Airport code or town</label>
   <input id="flightsSearchInput" type="text" value="DFW" autocomplete="off" placeholder="Example: DFW, GGG, Longview, Ontario, LAX"
@@ -2818,20 +2753,22 @@ document.addEventListener("click", function(e){
       :'<p class="sf-line">No big FAA delay at '+esc(lastAirport)+" "+esc(city)+
       " right now. Your one flight can still run late.</p>";
   }
-  function livePos(ident,el){
+  function livePos(ident,el,cb){
     var url="https://api.adsb.lol/v2/callsign/"+ident;
     var tries=[url,"https://test.cors.workers.dev/?"+url];
     function go(i){
-      if(i>=tries.length){el.innerHTML="Live sky check would not load. Tap FlightAware above for the live map.";return;}
+      if(i>=tries.length){el.innerHTML="Live sky check would not load. Tap FlightAware for the live map.";if(cb)cb("error");return;}
       fetch(tries[i]).then(function(r){if(!r.ok)throw 0;return r.json();})
       .then(function(j){
         var ac=j&&j.ac&&j.ac[0];
-        if(!ac){el.innerHTML="Not seen in the sky right now. It may not have left yet, may have landed, or may be out of receiver range. FlightAware above has the times.";return;}
+        if(!ac){el.innerHTML="Not seen in the sky right now. It may not have left yet, may have landed, or may be out of receiver range. FlightAware has the times.";if(cb)cb("notseen");return;}
         var alt=ac.alt_baro==="ground"?"on the ground":
           (ac.alt_baro?Math.round(ac.alt_baro).toLocaleString()+" ft up":"");
         var spd=ac.gs?Math.round(ac.gs*1.15)+" mph":"";
-        el.innerHTML="<b>In the sky right now</b>"+(alt?" — "+alt:"")+(spd?", "+spd:"")+
+        el.innerHTML=(ac.alt_baro==="ground"?"<b>On the ground right now</b> — landed or taxiing. Tap the map for times.":
+          "<b>In the sky right now</b>"+(alt?" — "+alt:"")+(spd?", "+spd:""))+
           (ac.t?", plane "+esc(ac.t):"")+". Live position: adsb.lol (ODbL).";
+        if(cb)cb(ac.alt_baro==="ground"?"ground":"sky");
       }).catch(function(){go(i+1);});
     }
     go(0);
@@ -2852,6 +2789,146 @@ document.addEventListener("click", function(e){
   }
   fBtn.addEventListener("click",checkFlight);
   fInp.addEventListener("keydown",function(e){if(e.key==="Enter")checkFlight();});
+
+  /* FAMILY FLIGHT WATCH (Thor, Dec 16 2026): save wife/son/daughter
+     flights on this phone (localStorage only). Tap = FlightAware map +
+     times. Live-sky state from adsb.lol. Alerts are browser
+     notifications ONLY while the app is open + recheck on open; no
+     fake push. True push later with Heimdall's Watch. */
+  var FKEY="thorsFamilyFlights";
+  var whoSel=document.getElementById("familyWho"),
+      nameInp=document.getElementById("familyName"),
+      dateInp=document.getElementById("familyDate"),
+      saveBtn=document.getElementById("familySaveBtn"),
+      famMsg=document.getElementById("familyMsg"),
+      famList=document.getElementById("familyList"),
+      alertBtn=document.getElementById("familyAlertBtn");
+  function todayStr(){var d=new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function loadFam(){try{var a=JSON.parse(localStorage.getItem(FKEY)||"[]");
+    return Array.isArray(a)?a.filter(function(x){return x&&x.ident&&x.who&&x.date;}):[];}
+    catch(e){return[];}}
+  function saveFam(a){try{localStorage.setItem(FKEY,JSON.stringify(a));return true;}
+    catch(e){return false;}}
+  function fmtDate(ds){var p=String(ds).split("-");
+    if(p.length!==3)return ds;
+    var d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
+    return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+  function notify(title,body){
+    try{if("Notification" in window&&Notification.permission==="granted")
+      new Notification(title,{body:body});}catch(e){}
+  }
+  function famStatus(item,el){
+    var today=todayStr();
+    if(item.date>today){el.textContent="Saved for "+fmtDate(item.date)+". Check the sky that day — flight numbers repeat daily.";return;}
+    if(item.date<today){el.textContent="Date passed ("+fmtDate(item.date)+"). Tap the map for that day, or delete it.";return;}
+    el.textContent="Checking the sky…";
+    livePos(item.ident,el,function(state){
+      var all=loadFam(),changed=false;
+      all.forEach(function(x){
+        if(x.id!==item.id)return;
+        var was=x.lastState;
+        if(state==="sky"){x.lastState="sky";x.alerted=false;changed=true;}
+        else if((state==="ground"||state==="notseen")&&was==="sky"&&!x.alerted){
+          x.lastState=state;x.alerted=true;changed=true;
+          notify("✈️ "+x.who+" — "+x.name+" "+x.num,
+            state==="ground"?"On the ground now — landed or taxiing. Tap Family Flights for the map."
+                           :"No longer seen in the sky — may have landed. Tap Family Flights to check.");
+        }else if(state!=="error"&&was!==state){x.lastState=state;changed=true;}
+      });
+      if(changed)saveFam(all);
+    });
+  }
+  function renderFam(check){
+    var all=loadFam();
+    if(!all.length){
+      famList.innerHTML='<p class="sf-line">No saved flights yet. Type a flight number above, pick who, tap SAVE.</p>';
+      return;
+    }
+    all.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+    famList.innerHTML=all.map(function(x){
+      var fa="https://www.flightaware.com/live/flight/"+x.ident;
+      return '<div class="sf-call" style="margin:12px 0;padding:14px;">'+
+       '<a target="_blank" rel="noopener" href="'+fa+'" style="text-decoration:none;color:inherit;display:block;">'+
+       '<h3 style="font-size:24px;margin:0 0 4px;">✈️ '+esc(x.who)+" — "+esc(x.name)+" "+esc(x.num)+'</h3>'+
+       '<p class="sf-line" style="margin:0 0 6px;">'+esc(fmtDate(x.date))+' • Tap for live map + times</p></a>'+
+       '<p class="sf-line" id="famSt-'+esc(x.id)+'">Saved.</p>'+
+       '<div class="sf-links"><a target="_blank" rel="noopener" href="'+fa+'">Live map + times</a>'+
+       (x.airlineUrl?'<a target="_blank" rel="noopener" href="'+esc(x.airlineUrl)+'">'+esc(x.name)+' status</a>':"")+
+       '<button type="button" data-fam-check="'+esc(x.id)+'" style="margin:6px 8px 6px 0;padding:12px 16px;border-radius:999px;background:#ffc93c;color:#111;font-weight:bold;border:none;font-size:16px;cursor:pointer;min-height:44px;">Check sky</button>'+
+       '<button type="button" data-fam-del="'+esc(x.id)+'" style="margin:6px 0;padding:12px 16px;border-radius:999px;background:transparent;color:#ff9b9b;font-weight:bold;border:2px solid #ff9b9b;font-size:16px;cursor:pointer;min-height:44px;">Delete</button>'+
+       '</div></div>';
+    }).join("");
+    Array.prototype.forEach.call(famList.querySelectorAll("[data-fam-del]"),function(b){
+      b.addEventListener("click",function(){
+        saveFam(loadFam().filter(function(x){return x.id!==b.getAttribute("data-fam-del");}));
+        famMsg.textContent="Deleted.";
+        renderFam(false);
+      });
+    });
+    Array.prototype.forEach.call(famList.querySelectorAll("[data-fam-check]"),function(b){
+      b.addEventListener("click",function(){
+        var id=b.getAttribute("data-fam-check");
+        loadFam().forEach(function(x){
+          if(x.id===id)famStatus(x,document.getElementById("famSt-"+id));
+        });
+      });
+    });
+    if(check)all.forEach(function(x){
+      var el=document.getElementById("famSt-"+x.id);
+      if(el)famStatus(x,el);
+    });
+  }
+  whoSel.addEventListener("change",function(){
+    nameInp.style.display=whoSel.value==="custom"?"block":"none";
+    if(whoSel.value==="custom")nameInp.focus();
+  });
+  dateInp.value=todayStr();
+  saveBtn.addEventListener("click",function(){
+    var f=parseFlight(fInp.value);
+    if(!f){famMsg.textContent="Type the flight number up top first, like AA1234.";fInp.focus();return;}
+    var who=whoSel.value==="custom"?(nameInp.value||"").trim():whoSel.value;
+    if(!who){famMsg.textContent="Type their name.";nameInp.focus();return;}
+    var date=dateInp.value||todayStr();
+    var all=loadFam();
+    var dup=null;
+    all.forEach(function(x){if(x.ident===f.ident&&x.date===date&&x.who===who)dup=x;});
+    if(dup){famMsg.textContent="Already saved: "+who+" — "+f.name+" "+f.num+", "+fmtDate(date)+".";}
+    else{
+      all.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+        who:who,ident:f.ident,name:f.name,num:f.num,airlineUrl:f.airlineUrl,
+        date:date,lastState:"",alerted:false});
+      if(!saveFam(all)){famMsg.textContent="This phone would not save it. Check browser storage.";return;}
+      famMsg.textContent="Saved: "+who+" — "+f.name+" "+f.num+", "+fmtDate(date)+".";
+    }
+    renderFam(true);
+  });
+  function alertBtnLabel(){
+    if(!("Notification" in window))alertBtn.textContent="🔔 ALERTS NOT SUPPORTED ON THIS PHONE";
+    else if(Notification.permission==="granted")alertBtn.textContent="🔔 ALERTS ON WHILE APP IS OPEN";
+    else if(Notification.permission==="denied")alertBtn.textContent="🔔 ALERTS BLOCKED — TURN ON IN PHONE SETTINGS";
+    else alertBtn.textContent="🔔 ALERT ME WHILE APP IS OPEN";
+  }
+  alertBtn.addEventListener("click",function(){
+    if(!("Notification" in window)){famMsg.textContent="This phone/browser does not do alerts. Open the app to check.";return;}
+    if(Notification.permission==="granted"){famMsg.textContent="Alerts are on while the app is open.";return;}
+    Notification.requestPermission().then(function(){
+      alertBtnLabel();
+      famMsg.textContent=Notification.permission==="granted"
+        ?"Alerts on while the app is open. We also check when you open it."
+        :"Alerts not turned on. Open the app to check flights.";
+    });
+  });
+  alertBtnLabel();
+  renderFam(false);
+  /* Recheck on open / tab open, then every 5 minutes while open. */
+  document.querySelectorAll('[data-thor-tab-btn="flights"]').forEach(function(b){
+    b.addEventListener("click",function(){renderFam(true);});
+  });
+  setInterval(function(){
+    var card=document.getElementById("flightsCard");
+    if(card&&card.style.display!=="none"&&!document.hidden)renderFam(true);
+  },300000);
   btn.addEventListener("click",search);
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")search();});
   var autoDone=false;
