@@ -3026,7 +3026,28 @@ document.addEventListener("click", function(e){
   <div id="fairsFilters" style="margin:12px 0 4px;"></div>
   <p id="fairsStatus" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:18px;line-height:1.5;margin:12px 0;">Soonest fairs first.</p>
   <div id="fairsList"></div>
-  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:14px 0 0;">Dates can change — always check the faire's own page before you travel. Weather: Open-Meteo daily forecast, shown only inside 10 days. Know a fair we should add? Tell Thor and we will check it by hand.</p>
+  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:14px 0 0;">Dates can change — always check the faire's own page before you travel. Weather: Open-Meteo daily forecast, shown only inside 10 days.</p>
+  <div style="margin-top:22px;padding:20px;border:2px solid #ffc93c;border-radius:16px;background:rgba(10,20,35,0.72);">
+   <h3 style="color:#ffc93c;margin:0 0 6px;font-size:28px;">ADD YOUR FAIR</h3>
+   <p style="color:#dfe9f5;font-size:17px;line-height:1.5;margin:0 0 16px;">New fairs pop up all the time. Send yours. We check it, then add it.</p>
+   <form id="addFairForm">
+    <label style="display:block;color:#fff;font-weight:bold;margin:0 0 6px;">Fair name *<input id="addFairName" required maxlength="120" placeholder="Example: Yule Viking Festival" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:15px;font-size:18px;border-radius:12px;border:none;background:#fff;color:#111;"></label>
+    <label style="display:block;color:#fff;font-weight:bold;margin:14px 0 6px;">Dates *<input id="addFairDates" required maxlength="120" placeholder="Example: Dec 19–20, 2026" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:15px;font-size:18px;border-radius:12px;border:none;background:#fff;color:#111;"></label>
+    <label style="display:block;color:#fff;font-weight:bold;margin:14px 0 6px;">Town + state *<input id="addFairTown" required maxlength="120" placeholder="Example: Gladewater, TX" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:15px;font-size:18px;border-radius:12px;border:none;background:#fff;color:#111;"></label>
+    <fieldset style="border:none;padding:0;margin:16px 0 4px;"><legend style="color:#fff;font-weight:bold;margin-bottom:8px;">What kind? Tap all that fit</legend>
+     <label class="fair-badge" style="cursor:pointer;padding:10px 14px;"><input type="checkbox" name="addFairType" value="Renaissance"> ⚔️ REN</label>
+     <label class="fair-badge" style="cursor:pointer;padding:10px 14px;"><input type="checkbox" name="addFairType" value="Viking"> 🛡️ VIKING</label>
+     <label class="fair-badge" style="cursor:pointer;padding:10px 14px;"><input type="checkbox" name="addFairType" value="Pirate"> 🏴‍☠️ PIRATE</label>
+     <label class="fair-badge" style="cursor:pointer;padding:10px 14px;"><input type="checkbox" name="addFairType" value="Steampunk"> ⚙️ STEAMPUNK</label>
+    </fieldset>
+    <label style="display:block;color:#fff;font-weight:bold;margin:14px 0 6px;">Website or Facebook link<input id="addFairUrl" type="url" maxlength="300" placeholder="https://…" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:15px;font-size:18px;border-radius:12px;border:none;background:#fff;color:#111;"></label>
+    <label style="display:block;color:#fff;font-weight:bold;margin:14px 0 6px;">Your email<input id="addFairEmail" type="email" maxlength="160" autocomplete="email" placeholder="So we can ask if a date looks off" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:15px;font-size:18px;border-radius:12px;border:none;background:#fff;color:#111;"></label>
+    <input id="addFairHoney" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;">
+    <button type="submit" id="addFairBtn" style="width:100%;margin-top:18px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">SEND TO THOR</button>
+    <p id="addFairMsg" aria-live="polite" style="color:#ffd76a;font-size:17px;min-height:22px;margin:12px 0 0;"></p>
+    <p style="color:#aebdd2;font-size:14px;margin:4px 0 0;">One message. No spam. We check before it shows.</p>
+   </form>
+  </div>
  </div>
  <style>
   .fair-filter{display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:999px;border:2px solid #ffc93c;background:transparent;color:#ffc93c;font-weight:bold;font-size:17px;cursor:pointer;min-height:52px;}
@@ -3039,6 +3060,8 @@ document.addEventListener("click", function(e){
      Plain facts only; link out for tickets/details. Re-check
      monthly; past fairs drop off on their own. */
   var FAIRS=[
+   {name:"Yule Viking Festival",types:["viking"],start:"2026-12-19",end:"2026-12-20",dates:"Dec 19–20, 2026 · last weekend",town:"Gladewater",state:"TX",lat:32.54,lon:-94.95,url:"https://uppsala-events.com/pages/yule-viking-festival-2024",note:"Last weekend of the festival"},
+   {name:"Texas Viking Festival",types:["viking"],start:"2026-12-19",end:"2026-12-20",dates:"Dec 19–20, 2026 · 10 AM–9 PM",town:"Paige",state:"TX",lat:30.23,lon:-97.10,url:"https://www.texasvikingfestival.com/",note:"Valkyrie Ranch, near Bastrop"},
    {name:"Faire of Champions",types:["ren","viking","pirate"],start:"2027-01-02",end:"2027-01-31",dates:"Jan 2–31, 2027 · weekends",town:"Palestine",state:"TX",lat:31.76,lon:-95.63,url:"https://medievalagenda.com/event/faire-of-champions/2027-01-02/",note:"Pirate weekend Jan 9–10 · Viking weekend Jan 23–24"},
    {name:"Kerrville Renaissance Festival",types:["ren"],start:"2027-01-16",end:"2027-01-31",dates:"Jan 16–31, 2027 · weekends",town:"Kerrville",state:"TX",lat:30.05,lon:-99.14,url:"https://gorenfest.com/faires/texas/",note:""},
    {name:"Gasparilla Pirate Fest",types:["pirate"],start:"2027-01-30",end:"2027-01-30",dates:"Jan 30, 2027",town:"Tampa",state:"FL",lat:27.95,lon:-82.46,url:"https://gasparillapiratefest.com/pirate-fest/",note:""},
@@ -3194,6 +3217,41 @@ document.addEventListener("click", function(e){
     b.addEventListener("click",function(){if(!opened){opened=true;render();}});
   });
   render();
+ })();
+ </script>
+ <script>
+ (function(){
+  var f=document.getElementById("addFairForm"); if(!f)return;
+  var ENDPOINT="https://formsubmit.co/ajax/b283e32733cb69387339bc01cf5de887";
+  var CLASSIC="https://formsubmit.co/b283e32733cb69387339bc01cf5de887";
+  function val(id){return document.getElementById(id).value.trim();}
+  function payload(){
+   var email=val("addFairEmail");
+   var types=Array.prototype.map.call(f.querySelectorAll('input[name="addFairType"]:checked'),function(x){return x.value;}).join(", ");
+   var d={_subject:"Add my fair — Thor's Weather",fair_name:val("addFairName"),dates:val("addFairDates"),town_state:val("addFairTown"),fair_types:types||"Not picked",website:val("addFairUrl"),email:email,_template:"table",_captcha:"false",_url:location.href,_honey:val("addFairHoney")};
+   if(email)d._replyto=email;
+   return d;
+  }
+  function done(btn,msg){msg.textContent="✓ Got it! We'll check it and add it.";btn.disabled=true;btn.textContent="SENT ✓";f.reset();}
+  function classic(data,btn,msg){
+   var fr=document.createElement("iframe");fr.style.display="none";fr.name="addFairFrame";document.body.appendChild(fr);
+   var cf=document.createElement("form");cf.method="POST";cf.action=CLASSIC;cf.target="addFairFrame";cf.style.display="none";
+   for(var k in data){var i=document.createElement("input");i.type="hidden";i.name=k;i.value=data[k];cf.appendChild(i);}
+   document.body.appendChild(cf);var settled=false;
+   fr.onload=function(){if(settled)return;settled=true;done(btn,msg);setTimeout(function(){fr.remove();cf.remove();},500);};
+   setTimeout(function(){if(settled)return;settled=true;btn.disabled=false;btn.textContent="SEND TO THOR";msg.textContent="Did not go through. Tap SEND TO THOR again.";fr.remove();cf.remove();},12000);
+   cf.submit();
+  }
+  f.addEventListener("submit",function(e){
+   e.preventDefault();
+   var btn=document.getElementById("addFairBtn"),msg=document.getElementById("addFairMsg"),data=payload();
+   if(data._honey){done(btn,msg);return;}
+   btn.disabled=true;btn.textContent="SENDING…";msg.textContent="";
+   fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)})
+   .then(function(r){return r.json();})
+   .then(function(d){if(d&&(d.success===true||d.success==="true"||/activ/i.test(d.message||"")))done(btn,msg);else classic(data,btn,msg);})
+   .catch(function(){classic(data,btn,msg);});
+  });
  })();
  </script>
 
