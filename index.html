@@ -3012,17 +3012,18 @@ document.addEventListener("click", function(e){
 
  <!-- FAIRS (Thor, Dec 17 2026): Ren / Viking / pirate / steampunk
       fairs with weekend weather. Hand list of plain facts (name,
-      dates, town) checked Dec 16 2026; no scraping, no copied
+      dates, town) checked Dec 16-17 2026; no scraping, no copied
       text/photos. Tap out to the faire page for dates + tickets.
       Weather only inside 10 days (Open-Meteo daily) — farther out
       the card says when weather opens, never guessed numbers. -->
  <div class="card" id="fairsCard" data-thor-tab="fairs" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
   <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">🏰 FAIRS</h2>
   <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Renaissance, Viking, pirate, and steampunk fairs — dates, town, and the weekend weather when it is close enough to call.</p>
-  <label for="fairsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Town, state, ZIP, or fair name</label>
-  <input id="fairsSearchInput" type="text" autocomplete="off" placeholder="Example: Texas, 75651, Viking, Tampa"
+  <label for="fairsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">ZIP, town, state, or fair name — a ZIP shows your state only</label>
+  <input id="fairsSearchInput" type="text" autocomplete="off" placeholder="Example: 75651, Texas, California, Tampa"
     style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
   <button type="button" id="fairsSearchBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">🏰 FIND FAIRS</button>
+  <button type="button" id="fairsClearBtn" style="display:none;width:100%;margin:10px 0 4px;padding:14px;font-size:18px;font-weight:bold;border:2px solid #ffc93c;border-radius:14px;background:transparent;color:#ffc93c;cursor:pointer;min-height:52px;">✕ SHOW ALL STATES</button>
   <div id="fairsFilters" style="margin:12px 0 4px;"></div>
   <p id="fairsStatus" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:18px;line-height:1.5;margin:12px 0;">Soonest fairs first.</p>
   <div id="fairsList"></div>
@@ -3056,7 +3057,7 @@ document.addEventListener("click", function(e){
  </style>
  <script>
  (function(){
-  /* Hand list checked Dec 16, 2026 (plan: fairs-plan-dec16.md).
+  /* Hand list checked Dec 16-17, 2026 (plan: fairs-plan-dec16.md). Dec 17: expanded to 65 fairs, official/organizer dates only; unannounced 2027 dates left out, never guessed.
      Plain facts only; link out for tickets/details. Re-check
      monthly; past fairs drop off on their own. */
   var FAIRS=[
@@ -3076,7 +3077,55 @@ document.addEventListener("click", function(e){
    {name:"Whitestown Viking Fest",types:["viking"],start:"2027-04-23",end:"2027-04-25",dates:"Apr 23–25, 2027",town:"Whitestown",state:"IN",lat:39.99,lon:-86.35,url:"https://whitestown.in.gov/wp-content/uploads/2026/09/2027-Viking-Fest-Vendor-Handbook.pdf",note:""},
    {name:"Great Northern Viking Festival",types:["viking"],start:"2027-06-12",end:"2027-06-13",dates:"Jun 12–13, 2027",town:"Mankato",state:"MN",lat:44.16,lon:-93.99,url:"https://greatnorthernvikingfestival.com/viking-festival",note:""},
    {name:"Vista Viking Festival",types:["viking"],start:"2027-09-18",end:"2027-09-19",dates:"Sep 18–19, 2027",town:"Vista",state:"CA",lat:33.20,lon:-117.24,url:"https://vistavikingfestival.com/",note:""},
-   {name:"Texas Renaissance Festival",types:["ren"],start:"2027-10-09",end:"2027-11-28",dates:"Oct 9–Nov 28, 2027 · weekends",town:"Todd Mission",state:"TX",lat:30.26,lon:-95.99,url:"https://larplay.com/blogs/guides/fall-renaissance-festivals",note:""}
+   {name:"Texas Renaissance Festival",types:["ren"],start:"2027-10-09",end:"2027-11-28",dates:"Oct 9–Nov 28, 2027 · weekends",town:"Todd Mission",state:"TX",lat:30.26,lon:-95.99,url:"https://larplay.com/blogs/guides/fall-renaissance-festivals",note:""},
+   {name:"The Great Dickens Christmas Fair",types:["steam"],start:"2026-12-19",end:"2026-12-20",dates:"Dec 19–20, 2026 · final weekend",town:"Daly City",state:"CA",lat:37.69,lon:-122.47,url:"https://dickensfair.com/media-info/",note:"Victorian London at the Cow Palace"},
+   {name:"Acadiana Renaissance Faire",types:["ren","pirate","viking"],start:"2027-01-02",end:"2027-01-31",dates:"Jan 2–31, 2027 · weekends",town:"Ville Platte",state:"LA",lat:30.69,lon:-92.27,url:"https://www.acadianarenaissancefaire.com/event-details/acadiana-renaissance-faire-teat-2027-01-17-10-00",note:"Pirates weekend Jan 9–10"},
+   {name:"Treasure Coast Renaissance Festival",types:["ren","pirate","viking"],start:"2027-01-09",end:"2027-02-14",dates:"Jan 9–Feb 14, 2027 · weekends",town:"Vero Beach",state:"FL",lat:27.64,lon:-80.40,url:"https://treasurecoastrenaissancefestival.com/",note:"Pirate Invasion Jan 16–17 · Viking weekend Feb 6–7"},
+   {name:"Hoggetowne Medieval Faire",types:["ren"],start:"2027-01-16",end:"2027-01-24",dates:"Jan 16–17 + 22–24, 2027",town:"Gainesville",state:"FL",lat:29.76,lon:-82.27,url:"https://www.hoggetownemedfaire.com/",note:"40th annual · Gainesville Raceway"},
+   {name:"Two Rivers Renaissance Faire",types:["ren"],start:"2027-02-05",end:"2027-02-07",dates:"Feb 5–7, 2027",town:"Yuma",state:"AZ",lat:32.69,lon:-114.62,url:"https://www.tworiversfaire.com/",note:"Yuma County Fairgrounds"},
+   {name:"Riverside Dickens Festival",types:["steam"],start:"2027-02-19",end:"2027-02-21",dates:"Feb 19–21, 2027",town:"Riverside",state:"CA",lat:33.95,lon:-117.40,url:"https://www.riversidedickensfestival.org/faq-1",note:"Victorian England + steampunk · White Park"},
+   {name:"Bay Area Renaissance Festival",types:["ren","pirate"],start:"2027-02-20",end:"2027-04-04",dates:"Feb 20–Apr 4, 2027 · weekends",town:"Dade City",state:"FL",lat:28.36,lon:-82.20,url:"https://bayarearenfest.com/faq/",note:""},
+   {name:"Enchanted Village Renaissance Faire",types:["ren","viking"],start:"2027-02-20",end:"2027-02-21",dates:"Feb 20–21, 2027",town:"Hye",state:"TX",lat:30.24,lon:-98.57,url:"https://evrenfaire.com/",note:"Viking Invasion theme · Texas Mead Works"},
+   {name:"Michigan Nordic Fire Festival",types:["viking"],start:"2027-02-26",end:"2027-02-28",dates:"Feb 26–28, 2027",town:"Charlotte",state:"MI",lat:42.56,lon:-84.84,url:"https://www.michigannordicfirefestival.com/",note:"Viking winter festival · ship burning"},
+   {name:"Santee Renaissance Faire",types:["ren"],start:"2027-02-27",end:"2027-03-07",dates:"Feb 27–28 + Mar 6–7, 2027",town:"Santee",state:"CA",lat:32.84,lon:-116.97,url:"https://oldetymeproductions.com/events",note:"Santee Historical Society"},
+   {name:"Guthrie Renaissance & Fantasy Festival",types:["ren","pirate"],start:"2027-03-13",end:"2027-03-21",dates:"Mar 13–14 + 20–21, 2027",town:"Guthrie",state:"OK",lat:35.88,lon:-97.43,url:"https://www.facebook.com/permalink.php?story_fbid=pfbid0juSfbsdCUThZhg9EDaMVuwHh6W1YJtN4a4XQC5kTkwoBRjLgHUYRpL9Wkd8R48bVl&id=100083005347672",note:"Cottonwood Flats"},
+   {name:"Rivernook River & Realm Fantasy Faire",types:["ren"],start:"2027-03-19",end:"2027-03-21",dates:"Mar 19–21, 2027",town:"Kernville",state:"CA",lat:35.75,lon:-118.42,url:"https://www.rivernookcampground.com/riverandrealm",note:"At Rivernook Campground on the Kern River"},
+   {name:"New Mexico Renaissance Celtic Festival",types:["ren","pirate","viking"],start:"2027-03-27",end:"2027-04-04",dates:"Mar 27–28 + Apr 3–4, 2027",town:"Edgewood",state:"NM",lat:35.07,lon:-106.19,url:"https://www.nmrenfest.net/about-5",note:"Wildlife West Nature Park"},
+   {name:"London Bridge Renaissance Faire",types:["ren"],start:"2027-04-02",end:"2027-04-04",dates:"Apr 2–4, 2027",town:"Lake Havasu City",state:"AZ",lat:34.48,lon:-114.32,url:"https://www.londonbridgerenfaire.com/home-1",note:"SARA Park Rodeo Grounds"},
+   {name:"Medieval Fair of Norman",types:["ren"],start:"2027-04-09",end:"2027-04-11",dates:"Apr 9–11, 2027",town:"Norman",state:"OK",lat:35.22,lon:-97.44,url:"https://medievalfair.org/",note:"Reaves Park · free admission"},
+   {name:"Georgia Renaissance Festival",types:["ren"],start:"2027-04-10",end:"2027-05-31",dates:"Apr 10–May 31, 2027 · weekends",town:"Fairburn",state:"GA",lat:33.56,lon:-84.58,url:"https://www.garenfest.com/spring",note:"Plus Memorial Day May 31"},
+   {name:"The Original Renaissance Pleasure Faire",types:["ren","pirate"],start:"2027-04-10",end:"2027-05-23",dates:"Apr 10–May 23, 2027 · weekends",town:"Irwindale",state:"CA",lat:34.11,lon:-117.93,url:"https://renfair.com/socal/",note:"The 1963 original · Santa Fe Dam"},
+   {name:"High Desert Renaissance & Fantasy Fair",types:["ren"],start:"2027-04-17",end:"2027-04-18",dates:"Apr 17–18, 2027",town:"Hesperia",state:"CA",lat:34.43,lon:-117.30,url:"https://www.drbronnersimaginarium.com/hdrff",note:"Hesperia Lake Park"},
+   {name:"Queensferry Renaissance Festival",types:["ren","viking","pirate"],start:"2027-04-17",end:"2027-04-18",dates:"Apr 17–18, 2027",town:"Vinita",state:"OK",lat:36.64,lon:-95.15,url:"https://www.queensferryrenfest.com/_downloads/88600890ec6de9b79f4df7ae5cf2922b",note:""},
+   {name:"Escondido Renaissance Faire (Spring)",types:["ren"],start:"2027-04-24",end:"2027-05-02",dates:"Apr 24–25 + May 1–2, 2027",town:"Escondido",state:"CA",lat:33.12,lon:-117.09,url:"https://oldetymeproductions.com/events",note:"Felicita County Park"},
+   {name:"Scandinavian Festival",types:["viking"],start:"2027-04-24",end:"2027-04-25",dates:"Apr 24–25, 2027",town:"Thousand Oaks",state:"CA",lat:34.17,lon:-118.84,url:"https://scandinavianfest.org/",note:"Nordic heritage fest at Cal Lutheran"},
+   {name:"Tennessee Renaissance Festival",types:["ren"],start:"2027-05-01",end:"2027-05-31",dates:"May 2027 · weekends + Memorial Day",town:"Arrington",state:"TN",lat:35.86,lon:-86.73,url:"https://www.tnrenfest.com/information/faq.php",note:"Castle Park / Castle Gwynn"},
+   {name:"Edge of Spring Fantasy Fair",types:["ren"],start:"2027-05-08",end:"2027-05-09",dates:"May 8–9, 2027",town:"Auburn",state:"CA",lat:38.90,lon:-121.08,url:"https://gostang.com/edge-of-spring/eos-home/",note:"Gold Country Fairgrounds"},
+   {name:"Virginia Renaissance Faire",types:["ren"],start:"2027-05-08",end:"2027-06-06",dates:"May 8–Jun 6, 2027 · weekends",town:"Spotsylvania",state:"VA",lat:38.20,lon:-77.59,url:"https://varf.org/",note:"Lake Anna Winery"},
+   {name:"Lincoln Forest Renaissance Faire",types:["ren","pirate"],start:"2027-05-21",end:"2027-05-23",dates:"May 21–23, 2027",town:"Ruidoso",state:"NM",lat:33.33,lon:-105.67,url:"https://www.lincolnforestrenfair.com/",note:"Wingfield Park"},
+   {name:"New Jersey Renaissance Faire",types:["ren"],start:"2027-05-22",end:"2027-06-20",dates:"May 22–Jun 20, 2027 · weekends",town:"Columbus",state:"NJ",lat:40.08,lon:-74.72,url:"https://njrenfaire.com/home.html",note:"Burlington County Fairgrounds"},
+   {name:"Koroneburg Renaissance Festival",types:["ren"],start:"2027-05-29",end:"2027-06-27",dates:"May 29–Jun 27, 2027 · weekends",town:"Eastvale",state:"CA",lat:33.96,lon:-117.57,url:"http://renfestcorona.com/",note:"Permanent 1500s German village"},
+   {name:"Kentucky Highland Renaissance Festival",types:["ren"],start:"2027-06-05",end:"2027-07-25",dates:"Jun 5–Jul 25, 2027 · weekends",town:"Eminence",state:"KY",lat:38.37,lon:-85.18,url:"https://www.kyrenfaire.com/",note:"8 weekends"},
+   {name:"Oregon Renaissance Faire",types:["ren"],start:"2027-06-05",end:"2027-06-27",dates:"Jun 5–27, 2027 · weekends",town:"Canby",state:"OR",lat:45.27,lon:-122.69,url:"https://www.oregonfaire.com/plan-your-visit/",note:"Clackamas County Fairgrounds"},
+   {name:"Yosemite Chivalry & Fantasy Festival",types:["ren","viking","pirate"],start:"2027-06-05",end:"2027-06-06",dates:"Jun 5–6, 2027",town:"Mariposa",state:"CA",lat:37.48,lon:-119.97,url:"https://www.chivalryandfantasy.com/",note:"Mariposa County Fairgrounds · joust + Viking camp"},
+   {name:"Chicago Steampunk Exposition",types:["steam"],start:"2027-06-11",end:"2027-06-13",dates:"Jun 11–13, 2027",town:"Schaumburg",state:"IL",lat:42.03,lon:-88.08,url:"https://chicagosteampunkexpo.com/exhibitors/",note:"Hyatt Regency Schaumburg"},
+   {name:"Colorado Renaissance Festival",types:["ren"],start:"2027-06-12",end:"2027-08-01",dates:"Jun 12–Aug 1, 2027 · weekends",town:"Larkspur",state:"CO",lat:39.23,lon:-104.89,url:"https://coloradorenaissance.com/wp-content/uploads/2022/01/New-Craft-Application-2026-Colorado-1.pdf",note:"50th anniversary"},
+   {name:"Bristol Renaissance Faire",types:["ren","pirate"],start:"2027-07-10",end:"2027-09-06",dates:"Jul 10–Sep 6, 2027 · weekends",town:"Kenosha",state:"WI",lat:42.47,lon:-87.95,url:"https://renfair.com/bristol/",note:"Pirate Weekend Aug 14–15"},
+   {name:"Central Coast Renaissance Festival",types:["ren","pirate"],start:"2027-07-17",end:"2027-07-18",dates:"Jul 17–18, 2027",town:"San Luis Obispo",state:"CA",lat:35.27,lon:-120.66,url:"https://ccrenfaire.com/",note:"Laguna Lake Park · Sunday is Pirate Day"},
+   {name:"Minnesota Renaissance Festival",types:["ren"],start:"2027-08-21",end:"2027-10-03",dates:"Aug 21–Oct 3, 2027 · weekends",town:"Shakopee",state:"MN",lat:44.80,lon:-93.53,url:"https://renaissancefest.com/about-us/",note:"Plus Labor Day + Festival Friday Oct 1"},
+   {name:"Michigan Renaissance Festival",types:["ren"],start:"2027-08-21",end:"2027-10-03",dates:"Aug 21–Oct 3, 2027 · weekends",town:"Holly",state:"MI",lat:42.79,lon:-83.63,url:"https://www.michrenfest.com/faq/",note:"Plus Labor Day + Festival Friday"},
+   {name:"Pennsylvania Renaissance Faire",types:["ren"],start:"2027-08-21",end:"2027-10-31",dates:"Aug 21–Oct 31, 2027 · weekends",town:"Manheim",state:"PA",lat:40.16,lon:-76.40,url:"https://parenfaire.com/",note:"Mount Hope Estate"},
+   {name:"Maryland Renaissance Festival",types:["ren"],start:"2027-08-28",end:"2027-10-24",dates:"Aug 28–Oct 24, 2027 · weekends",town:"Crownsville",state:"MD",lat:39.02,lon:-76.60,url:"https://rennfest.com/vendor-applications/",note:"Online date-specific tickets"},
+   {name:"New York Renaissance Faire",types:["ren","pirate"],start:"2027-08-28",end:"2027-10-03",dates:"Aug 28–Oct 3, 2027 · weekends",town:"Tuxedo",state:"NY",lat:41.20,lon:-74.19,url:"https://renfair.com/ny/the-faire/entertainment/",note:"Sterling Forest · Pirate Weekend Sep 18–19"},
+   {name:"Arkansas Renaissance Festival",types:["ren","pirate","viking"],start:"2027-09-04",end:"2027-10-17",dates:"Sep 4–Oct 17, 2027 · weekends",town:"Mount Vernon",state:"AR",lat:35.23,lon:-92.13,url:"https://www.arrenfest.com/arkansas-renaissance-festival",note:"Dragonstone Springs"},
+   {name:"Ohio Renaissance Festival",types:["ren"],start:"2027-09-04",end:"2027-10-31",dates:"Sep 4–Oct 31, 2027 · weekends",town:"Waynesville",state:"OH",lat:39.53,lon:-84.09,url:"https://renfestival.com/",note:"Renaissance Park"},
+   {name:"Kansas City Renaissance Festival",types:["ren"],start:"2027-09-04",end:"2027-10-17",dates:"Sep 4–Oct 17, 2027 · weekends",town:"Bonner Springs",state:"KS",lat:39.06,lon:-94.88,url:"https://kcrenfest.com/",note:"Plus Labor Day + Mon Oct 11"},
+   {name:"St. Louis Renaissance Festival",types:["ren"],start:"2027-09-11",end:"2027-10-24",dates:"Sep 11–Oct 24, 2027 · weekends",town:"Wentzville",state:"MO",lat:38.81,lon:-90.85,url:"https://www.stlrenfest.com/faq/",note:"Rotary Park"},
+   {name:"Solvang Danish Days",types:["viking"],start:"2027-09-17",end:"2027-09-19",dates:"Sep 17–19, 2027",town:"Solvang",state:"CA",lat:34.60,lon:-120.14,url:"https://www.solvangdanishdays.org/",note:"Danish heritage fest · Viking encampment"},
+   {name:"Carolina Renaissance Festival",types:["ren"],start:"2027-10-02",end:"2027-11-21",dates:"Oct 2–Nov 21, 2027 · weekends",town:"Huntersville",state:"NC",lat:35.41,lon:-80.84,url:"https://www.carolina.renfestinfo.com/fastfacts",note:""},
+   {name:"Rentopia Renaissance Festival",types:["ren","pirate"],start:"2027-10-16",end:"2027-10-24",dates:"Oct 16–17 + 23–24, 2027",town:"Lowell",state:"AR",lat:36.26,lon:-94.13,url:"https://www.rentopianwa.com/",note:""},
+   {name:"Clockwork Alchemy",types:["steam"],start:"2027-10-22",end:"2027-10-24",dates:"Oct 22–24, 2027",town:"Redwood City",state:"CA",lat:37.49,lon:-122.24,url:"https://www.clockworkalchemy.com",note:"Bay Area steampunk convention"},
+   {name:"Mythical & Medieval Fest",types:["ren"],start:"2027-11-06",end:"2027-11-14",dates:"Nov 6–7 + 13–14, 2027",town:"Myrtle Beach",state:"SC",lat:33.69,lon:-78.89,url:"https://mythicalmedievalfest.com/",note:"Two weekends"}
   ];
   var LABEL={all:"ALL",ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK"};
   var BADGE={ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK"};
@@ -3085,7 +3134,10 @@ document.addEventListener("click", function(e){
       status=document.getElementById("fairsStatus"),
       list=document.getElementById("fairsList"),
       filt=document.getElementById("fairsFilters");
-  var curFilter="all", center=null, centerLabel="", textMatch=null;
+  var curFilter="all", center=null, centerLabel="", textMatch=null, stateFilter=null;
+  var STATE_NAME={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+  var STATE_ABBR={};Object.keys(STATE_NAME).forEach(function(k){STATE_ABBR[STATE_NAME[k].toLowerCase()]=k;});
+  var clearBtn=document.getElementById("fairsClearBtn");
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
   function parseD(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2]);}
@@ -3098,10 +3150,12 @@ document.addEventListener("click", function(e){
       .sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0;});}
   function shown(){
     var rows=upcoming().filter(function(f){
+      if(stateFilter&&f.state!==stateFilter)return false;
       return curFilter==="all"||f.types.indexOf(curFilter)>=0;});
     if(textMatch)rows=rows.filter(function(f){return textMatch.indexOf(f)>=0;});
     if(center)rows=rows.map(function(f){f._mi=miles(center.lat,center.lon,f.lat,f.lon);return f;})
       .sort(function(a,b){return a._mi-b._mi;});
+    else rows.sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0;});
     return rows;
   }
   function wxLine(f){
@@ -3145,7 +3199,7 @@ document.addEventListener("click", function(e){
     });
   }
   function renderFilters(){
-    var up=upcoming();
+    var up=upcoming().filter(function(f){return !stateFilter||f.state===stateFilter;});
     filt.innerHTML=["all","ren","viking","pirate","steam"].map(function(k){
       var n=k==="all"?up.length:up.filter(function(f){return f.types.indexOf(k)>=0;}).length;
       return '<button type="button" class="fair-filter'+(curFilter===k?" on":"")+
@@ -3157,14 +3211,18 @@ document.addEventListener("click", function(e){
   }
   function render(){
     renderFilters();
+    if(clearBtn)clearBtn.style.display=(stateFilter||textMatch)?"block":"none";
     var rows=shown();
+    var scope=stateFilter?("Showing "+STATE_NAME[stateFilter]+" fairs only"):"";
     if(!rows.length){
-      list.innerHTML='<div class="sf-call"><p class="sf-line">No fairs match that yet. Try ALL, or search a state like <b>Texas</b>.</p></div>';
-      status.textContent="No fairs match.";
+      list.innerHTML='<div class="sf-call"><p class="sf-line">'+(stateFilter?
+        ("No fairs in our list for <b>"+STATE_NAME[stateFilter]+"</b> yet. Tap <b>SHOW ALL STATES</b> above, or add your fair at the bottom."):
+        "No fairs match that yet. Try ALL, or search a state like <b>Texas</b>.")+'</p></div>';
+      status.textContent=stateFilter?(scope+" · none in our list yet"):"No fairs match.";
       return;
     }
-    status.textContent=center?("Nearest to "+centerLabel+" first · "+rows.length+" fair"+(rows.length===1?"":"s"))
-      :(textMatch?rows.length+" fair"+(rows.length===1?"":"s")+" match":"Soonest fairs first · "+rows.length+" coming up");
+    status.textContent=stateFilter?(scope+" · "+rows.length+" fair"+(rows.length===1?"":"s")+(center?(" · nearest to "+centerLabel+" first"):" · soonest first"))
+      :(textMatch?rows.length+" fair"+(rows.length===1?"":"s")+" match":"Soonest fairs first · all states · "+rows.length+" coming up");
     list.innerHTML=rows.map(function(f){
       var badges=f.types.map(function(t){return '<span class="fair-badge">'+BADGE[t]+'</span>';}).join("");
       var dist=center?'<p class="sf-line">📍 About <b>'+Math.round(f._mi)+' miles</b> from '+esc(centerLabel)+'</p>':"";
@@ -3184,32 +3242,41 @@ document.addEventListener("click", function(e){
   }
   function search(){
     var q=(inp.value||"").trim();
-    center=null;centerLabel="";textMatch=null;
+    center=null;centerLabel="";textMatch=null;stateFilter=null;
     if(!q){render();return;}
     var low=q.toLowerCase();
+    if(STATE_ABBR[low]){stateFilter=STATE_ABBR[low];render();return;}
+    if(/^[A-Za-z]{2}$/.test(q)&&STATE_NAME[q.toUpperCase()]){stateFilter=q.toUpperCase();render();return;}
     var hits=upcoming().filter(function(f){
       return (f.name+" "+f.town+" "+f.state+" "+f.types.join(" ")).toLowerCase().indexOf(low)>=0;});
-    /* A state name or ZIP means "near me": geocode and sort nearest.
-       A fair/town name match just shows those fairs. */
-    var isZip=/^\d{5}$/.test(q);
-    if(hits.length&&!isZip&&q.length>2&&upcoming().some(function(f){
-        return f.name.toLowerCase().indexOf(low)>=0||f.town.toLowerCase()===low;})){
+    var isZip=/^\d{5}(-\d{4})?$/.test(q);
+    if(!isZip&&q.length>2&&upcoming().some(function(f){
+        return f.name.toLowerCase().indexOf(low)>=0;})){
       textMatch=hits;render();return;
     }
     status.textContent="Finding "+q+"…";
-    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(q))
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&countrycodes=us&q="+encodeURIComponent(q))
     .then(function(r){if(!r.ok)throw new Error("geo");return r.json();})
     .then(function(j){
       if(!j||!j.length)throw new Error("geo");
+      var ad=j[0].address||{};
+      var st=ad.state?STATE_ABBR[String(ad.state).toLowerCase()]:null;
+      if(!st&&ad["ISO3166-2-lvl4"])st=String(ad["ISO3166-2-lvl4"]).replace(/^US-/,"");
+      if(!st||!STATE_NAME[st])throw new Error("geo");
+      stateFilter=st;
       center={lat:+j[0].lat,lon:+j[0].lon};
-      centerLabel=(j[0].display_name||q).split(",").slice(0,2).join(",");
+      var place=ad.city||ad.town||ad.village||ad.county||"";
+      centerLabel=place?(place+", "+st):STATE_NAME[st];
       render();
     }).catch(function(){
       if(hits.length){textMatch=hits;render();}
-      else{status.textContent="Could not find "+q+". Try a town, state, or ZIP.";
+      else{status.textContent="Could not find "+q+". Try a ZIP, town, or state.";
         list.innerHTML='<div class="sf-call"><p class="sf-line">No fairs match <b>'+esc(q)+'</b> yet.</p></div>';}
     });
   }
+  if(clearBtn)clearBtn.addEventListener("click",function(){
+    stateFilter=null;center=null;centerLabel="";textMatch=null;inp.value="";render();
+  });
   btn.addEventListener("click",search);
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")search();});
   var opened=false;
