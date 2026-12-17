@@ -1127,6 +1127,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="surf" data-thor-surf-item="1" style="display:none;" aria-selected="false"><span class="thor-travel-icon">🌊</span>WAVES OF JÖRMUNGANDR <small>(SURF)</small></button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="fairs" aria-selected="false"><span class="thor-travel-icon">🏰</span>FAIRS</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="cams" aria-selected="false"><span class="thor-travel-icon">📷</span>WEATHER CAMS</button>
   </div>
   </div>
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="hunt" aria-selected="false"><span class="app-bottom-icon">🏹</span><span class="app-bottom-label">HUNT</span></button>
@@ -1148,6 +1149,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="surf" data-thor-surf-item="1" style="display:none;" aria-selected="false"><span class="thor-travel-icon">🌊</span>WAVES OF JÖRMUNGANDR <small>(SURF)</small></button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="fairs" aria-selected="false"><span class="thor-travel-icon">🏰</span>FAIRS</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="cams" aria-selected="false"><span class="thor-travel-icon">📷</span>WEATHER CAMS</button>
   </div>
   </div>
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="hunt" aria-selected="false">HUNT</button>
@@ -3010,7 +3012,7 @@ document.addEventListener("click", function(e){
  </script>
 
 
- <!-- FAIRS (Thor, Dec 17 2026): Ren / Viking / pirate / steampunk
+ <!-- FAIRS (Thor, Dec 17 2026): Ren / Viking / pirate / steampunk / Celtic
       fairs with weekend weather. Hand list of plain facts (name,
       dates, town) checked Dec 16-17 2026; no scraping, no copied
       text/photos. Tap out to the faire page for dates + tickets.
@@ -3018,7 +3020,7 @@ document.addEventListener("click", function(e){
       the card says when weather opens, never guessed numbers. -->
  <div class="card" id="fairsCard" data-thor-tab="fairs" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
   <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">🏰 FAIRS</h2>
-  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Renaissance, Viking, pirate, and steampunk fairs — dates, town, and the weekend weather when it is close enough to call.</p>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Renaissance, Viking, pirate, steampunk, and Celtic fairs — dates, town, and the weekend weather when it is close enough to call.</p>
   <label for="fairsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">ZIP, town, state, or fair name — a ZIP shows your state only</label>
   <input id="fairsSearchInput" type="text" autocomplete="off" placeholder="Example: 75651, Texas, California, Tampa"
     style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
@@ -3040,6 +3042,7 @@ document.addEventListener("click", function(e){
      <label class="fair-badge" style="cursor:pointer;padding:10px 14px;"><input type="checkbox" name="addFairType" value="Viking"> 🛡️ VIKING</label>
      <label class="fair-badge" style="cursor:pointer;padding:10px 14px;"><input type="checkbox" name="addFairType" value="Pirate"> 🏴‍☠️ PIRATE</label>
      <label class="fair-badge" style="cursor:pointer;padding:10px 14px;"><input type="checkbox" name="addFairType" value="Steampunk"> ⚙️ STEAMPUNK</label>
+     <label class="fair-badge" style="cursor:pointer;padding:10px 14px;"><input type="checkbox" name="addFairType" value="Celtic"> ☘️ CELTIC</label>
     </fieldset>
     <label style="display:block;color:#fff;font-weight:bold;margin:14px 0 6px;">Website or Facebook link<input id="addFairUrl" type="url" maxlength="300" placeholder="https://…" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:15px;font-size:18px;border-radius:12px;border:none;background:#fff;color:#111;"></label>
     <label style="display:block;color:#fff;font-weight:bold;margin:14px 0 6px;">Your email<input id="addFairEmail" type="email" maxlength="160" autocomplete="email" placeholder="So we can ask if a date looks off" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:15px;font-size:18px;border-radius:12px;border:none;background:#fff;color:#111;"></label>
@@ -3057,7 +3060,7 @@ document.addEventListener("click", function(e){
  </style>
  <script>
  (function(){
-  /* Hand list checked Dec 16-17, 2026 (plan: fairs-plan-dec16.md). Dec 17: expanded to 65 fairs, official/organizer dates only; unannounced 2027 dates left out, never guessed.
+  /* Hand list checked Dec 16-17, 2026 (plan: fairs-plan-dec16.md). Dec 17: expanded to 65 then 165 fairs incl. Celtic, official/organizer dates only; unannounced 2027 dates left out, never guessed.
      Plain facts only; link out for tickets/details. Re-check
      monthly; past fairs drop off on their own. */
   var FAIRS=[
@@ -3090,7 +3093,7 @@ document.addEventListener("click", function(e){
    {name:"Santee Renaissance Faire",types:["ren"],start:"2027-02-27",end:"2027-03-07",dates:"Feb 27–28 + Mar 6–7, 2027",town:"Santee",state:"CA",lat:32.84,lon:-116.97,url:"https://oldetymeproductions.com/events",note:"Santee Historical Society"},
    {name:"Guthrie Renaissance & Fantasy Festival",types:["ren","pirate"],start:"2027-03-13",end:"2027-03-21",dates:"Mar 13–14 + 20–21, 2027",town:"Guthrie",state:"OK",lat:35.88,lon:-97.43,url:"https://www.facebook.com/permalink.php?story_fbid=pfbid0juSfbsdCUThZhg9EDaMVuwHh6W1YJtN4a4XQC5kTkwoBRjLgHUYRpL9Wkd8R48bVl&id=100083005347672",note:"Cottonwood Flats"},
    {name:"Rivernook River & Realm Fantasy Faire",types:["ren"],start:"2027-03-19",end:"2027-03-21",dates:"Mar 19–21, 2027",town:"Kernville",state:"CA",lat:35.75,lon:-118.42,url:"https://www.rivernookcampground.com/riverandrealm",note:"At Rivernook Campground on the Kern River"},
-   {name:"New Mexico Renaissance Celtic Festival",types:["ren","pirate","viking"],start:"2027-03-27",end:"2027-04-04",dates:"Mar 27–28 + Apr 3–4, 2027",town:"Edgewood",state:"NM",lat:35.07,lon:-106.19,url:"https://www.nmrenfest.net/about-5",note:"Wildlife West Nature Park"},
+   {name:"New Mexico Renaissance Celtic Festival",types:["ren","celtic","pirate","viking"],start:"2027-03-27",end:"2027-04-04",dates:"Mar 27–28 + Apr 3–4, 2027",town:"Edgewood",state:"NM",lat:35.07,lon:-106.19,url:"https://www.nmrenfest.net/about-5",note:"Wildlife West Nature Park"},
    {name:"London Bridge Renaissance Faire",types:["ren"],start:"2027-04-02",end:"2027-04-04",dates:"Apr 2–4, 2027",town:"Lake Havasu City",state:"AZ",lat:34.48,lon:-114.32,url:"https://www.londonbridgerenfaire.com/home-1",note:"SARA Park Rodeo Grounds"},
    {name:"Medieval Fair of Norman",types:["ren"],start:"2027-04-09",end:"2027-04-11",dates:"Apr 9–11, 2027",town:"Norman",state:"OK",lat:35.22,lon:-97.44,url:"https://medievalfair.org/",note:"Reaves Park · free admission"},
    {name:"Georgia Renaissance Festival",types:["ren"],start:"2027-04-10",end:"2027-05-31",dates:"Apr 10–May 31, 2027 · weekends",town:"Fairburn",state:"GA",lat:33.56,lon:-84.58,url:"https://www.garenfest.com/spring",note:"Plus Memorial Day May 31"},
@@ -3105,7 +3108,7 @@ document.addEventListener("click", function(e){
    {name:"Lincoln Forest Renaissance Faire",types:["ren","pirate"],start:"2027-05-21",end:"2027-05-23",dates:"May 21–23, 2027",town:"Ruidoso",state:"NM",lat:33.33,lon:-105.67,url:"https://www.lincolnforestrenfair.com/",note:"Wingfield Park"},
    {name:"New Jersey Renaissance Faire",types:["ren"],start:"2027-05-22",end:"2027-06-20",dates:"May 22–Jun 20, 2027 · weekends",town:"Columbus",state:"NJ",lat:40.08,lon:-74.72,url:"https://njrenfaire.com/home.html",note:"Burlington County Fairgrounds"},
    {name:"Koroneburg Renaissance Festival",types:["ren"],start:"2027-05-29",end:"2027-06-27",dates:"May 29–Jun 27, 2027 · weekends",town:"Eastvale",state:"CA",lat:33.96,lon:-117.57,url:"http://renfestcorona.com/",note:"Permanent 1500s German village"},
-   {name:"Kentucky Highland Renaissance Festival",types:["ren"],start:"2027-06-05",end:"2027-07-25",dates:"Jun 5–Jul 25, 2027 · weekends",town:"Eminence",state:"KY",lat:38.37,lon:-85.18,url:"https://www.kyrenfaire.com/",note:"8 weekends"},
+   {name:"Kentucky Highland Renaissance Festival",types:["ren","celtic"],start:"2027-06-05",end:"2027-07-25",dates:"Jun 5–Jul 25, 2027 · weekends",town:"Eminence",state:"KY",lat:38.37,lon:-85.18,url:"https://www.kyrenfaire.com/",note:"8 weekends"},
    {name:"Oregon Renaissance Faire",types:["ren"],start:"2027-06-05",end:"2027-06-27",dates:"Jun 5–27, 2027 · weekends",town:"Canby",state:"OR",lat:45.27,lon:-122.69,url:"https://www.oregonfaire.com/plan-your-visit/",note:"Clackamas County Fairgrounds"},
    {name:"Yosemite Chivalry & Fantasy Festival",types:["ren","viking","pirate"],start:"2027-06-05",end:"2027-06-06",dates:"Jun 5–6, 2027",town:"Mariposa",state:"CA",lat:37.48,lon:-119.97,url:"https://www.chivalryandfantasy.com/",note:"Mariposa County Fairgrounds · joust + Viking camp"},
    {name:"Chicago Steampunk Exposition",types:["steam"],start:"2027-06-11",end:"2027-06-13",dates:"Jun 11–13, 2027",town:"Schaumburg",state:"IL",lat:42.03,lon:-88.08,url:"https://chicagosteampunkexpo.com/exhibitors/",note:"Hyatt Regency Schaumburg"},
@@ -3125,10 +3128,110 @@ document.addEventListener("click", function(e){
    {name:"Carolina Renaissance Festival",types:["ren"],start:"2027-10-02",end:"2027-11-21",dates:"Oct 2–Nov 21, 2027 · weekends",town:"Huntersville",state:"NC",lat:35.41,lon:-80.84,url:"https://www.carolina.renfestinfo.com/fastfacts",note:""},
    {name:"Rentopia Renaissance Festival",types:["ren","pirate"],start:"2027-10-16",end:"2027-10-24",dates:"Oct 16–17 + 23–24, 2027",town:"Lowell",state:"AR",lat:36.26,lon:-94.13,url:"https://www.rentopianwa.com/",note:""},
    {name:"Clockwork Alchemy",types:["steam"],start:"2027-10-22",end:"2027-10-24",dates:"Oct 22–24, 2027",town:"Redwood City",state:"CA",lat:37.49,lon:-122.24,url:"https://www.clockworkalchemy.com",note:"Bay Area steampunk convention"},
-   {name:"Mythical & Medieval Fest",types:["ren"],start:"2027-11-06",end:"2027-11-14",dates:"Nov 6–7 + 13–14, 2027",town:"Myrtle Beach",state:"SC",lat:33.69,lon:-78.89,url:"https://mythicalmedievalfest.com/",note:"Two weekends"}
+   {name:"Mythical & Medieval Fest",types:["ren"],start:"2027-11-06",end:"2027-11-14",dates:"Nov 6–7 + 13–14, 2027",town:"Myrtle Beach",state:"SC",lat:33.69,lon:-78.89,url:"https://mythicalmedievalfest.com/",note:"Two weekends"},
+   {name:"CastleFaire",types:["ren"],start:"2027-01-15",end:"2027-01-17",dates:"Jan 15–17, 2027",town:"Helen",state:"GA",lat:34.7,lon:-83.72,url:"https://www.uhuburg.com/castlefaire",note:"Uhuburg / Eagle Owl Castle"},
+   {name:"Central Florida Scottish Highland Games",types:["celtic"],start:"2027-01-16",end:"2027-01-17",dates:"Jan 16–17, 2027",town:"Winter Springs",state:"FL",lat:28.7,lon:-81.31,url:"https://www.flascot.com/clans.html",note:"49th annual · Central Winds Park"},
+   {name:"Hattiesburg Renaissance Fest",types:["ren"],start:"2027-01-23",end:"2027-01-24",dates:"Jan 23–24, 2027",town:"Hattiesburg",state:"MS",lat:31.33,lon:-89.29,url:"https://downtownhattiesburg.com/event/hattiesburg-renaissance-fest-2/",note:"SwitchYard"},
+   {name:"CONpossible",types:["steam"],start:"2027-02-05",end:"2027-02-07",dates:"Feb 5–7, 2027",town:"Atlanta",state:"GA",lat:33.92,lon:-84.35,url:"https://www.conpossible.org/",note:"Steampunk / alternate history"},
+   {name:"Gulf Coast Renaissance Faire & Wild West Pirate Fest",types:["ren","pirate"],start:"2027-02-27",end:"2027-03-07",dates:"Feb 27–28 + Mar 6–7, 2027",town:"Pensacola",state:"FL",lat:30.42,lon:-87.22,url:"https://www.gcrf.us/merchants-entertainers.html",note:"Five Flags Speedway"},
+   {name:"North Texas Irish Festival",types:["celtic"],start:"2027-03-13",end:"2027-03-14",dates:"Mar 13–14, 2027",town:"Denton",state:"TX",lat:33.21,lon:-97.13,url:"https://www.ntif.org/",note:"North Texas Fairgrounds"},
+   {name:"Spring Awakening Viking Festival",types:["viking"],start:"2027-03-13",end:"2027-03-14",dates:"Mar 13–14, 2027",town:"Fouke",state:"AR",lat:33.26,lon:-93.89,url:"https://events.ticketleap.com/tickets/spring-awakening-viking-festival/spring-awakening-viking-festival-1722951911",note:"Dancing Ranch Farm"},
+   {name:"Sherman Celtic Festival and Highland Games",types:["celtic"],start:"2027-03-20",end:"2027-03-21",dates:"Mar 20–21, 2027",town:"Sherman",state:"TX",lat:33.64,lon:-96.61,url:"https://www.shermancelticfest.com/",note:"Pecan Grove Park West"},
+   {name:"Selma Renaissance Faire",types:["ren","celtic"],start:"2027-03-20",end:"2027-04-04",dates:"Mar 20–Apr 4, 2027 · weekends",town:"Selma",state:"AL",lat:32.41,lon:-87.02,url:"https://theselmarenfaire.com/",note:"Dalwhinnie Fields"},
+   {name:"San Antonio Highland Games & Celtic Music Festival",types:["celtic"],start:"2027-04-03",end:"2027-04-04",dates:"Apr 3–4, 2027",town:"Helotes",state:"TX",lat:29.58,lon:-98.69,url:"https://sahighlandgames.com/",note:"Helotes Festival Grounds"},
+   {name:"West Texas Renaissance Festival — Celtic Festival & Highland Games",types:["ren","celtic"],start:"2027-04-24",end:"2027-04-25",dates:"Apr 24–25, 2027",town:"Midland",state:"TX",lat:32.0,lon:-102.08,url:"https://www.westtexasren.com/celtic-main/",note:"Celtic weekend"},
+   {name:"Decatur Celtic Festival",types:["celtic"],start:"2027-04-30",end:"2027-05-02",dates:"Apr 30–May 2, 2027",town:"Decatur",state:"TX",lat:33.23,lon:-97.59,url:"https://www.decaturcelticfestival.com/",note:"Wise County Fairgrounds"},
+   {name:"Whispering Grove Faire",types:["ren","pirate","viking"],start:"2027-05-01",end:"2027-05-23",dates:"May 1–23, 2027 · weekends",town:"Kountze",state:"TX",lat:30.37,lon:-94.31,url:"https://whisperinggrovefaire.com/vendor-application-1",note:""},
+   {name:"Smoky Mountain Scottish Festival & Games",types:["celtic"],start:"2027-05-15",end:"2027-05-16",dates:"May 15–16, 2027",town:"Townsend",state:"TN",lat:35.67,lon:-83.75,url:"https://www.smokymountaingames.org/",note:""},
+   {name:"The Festival at the Friars' Gate",types:["ren"],start:"2027-05-22",end:"2027-05-23",dates:"May 22–23, 2027",town:"Irmo",state:"SC",lat:34.09,lon:-81.18,url:"https://www.friarsgatefestival.com/",note:"Moore Park · free entry"},
+   {name:"Gallabrae / Greenville Scottish Games",types:["celtic"],start:"2027-05-28",end:"2027-05-29",dates:"May 28–29, 2027",town:"Greenville",state:"SC",lat:34.85,lon:-82.39,url:"https://gallabrae.com/",note:"Games at Furman University"},
+   {name:"NorseForged Gathering",types:["viking","pirate"],start:"2027-05-28",end:"2027-05-30",dates:"May 28–30, 2027",town:"Salisbury",state:"NC",lat:35.67,lon:-80.47,url:"https://www.norseforgedgathering.com/",note:"Rowan County Fairgrounds"},
+   {name:"The Alabama Renaissance Faire",types:["ren"],start:"2027-10-23",end:"2027-10-24",dates:"Oct 23–24, 2027",town:"Florence",state:"AL",lat:34.8,lon:-87.68,url:"https://www.thealrenfaire.org/faq",note:"Wilson Park"},
+   {name:"Red Wolf Renaissance Fair",types:["ren"],start:"2027-11-06",end:"2027-11-07",dates:"Nov 6–7, 2027",town:"Jonesboro",state:"AR",lat:35.84,lon:-90.7,url:"https://redwolfrenfair.org/",note:"Craighead Forest Park"},
+   {name:"The Great Plains Renaissance Festival",types:["ren","celtic"],start:"2027-04-17",end:"2027-04-18",dates:"Apr 17–18, 2027 · spring",town:"Wichita",state:"KS",lat:37.71,lon:-97.42,url:"https://www.greatplainsrenfest.com",note:"Fall edition Sep 25–26 also announced"},
+   {name:"Southern Indiana Renaissance Faire",types:["ren","celtic","pirate","viking"],start:"2027-05-01",end:"2027-05-30",dates:"May 1–30, 2027 · weekends",town:"Seymour",state:"IN",lat:38.88,lon:-85.81,url:"https://renaissancefaireindiana.com/",note:"Swifty Farms · themed weekends"},
+   {name:"The New Hampshire Renaissance Faire",types:["ren"],start:"2027-05-08",end:"2027-05-16",dates:"May 8–9 + 15–16, 2027",town:"Fremont",state:"NH",lat:43.02,lon:-71.09,url:"https://nhrenfaire.com/",note:""},
+   {name:"Watch City Steampunk Festival",types:["steam"],start:"2027-05-08",end:"2027-05-08",dates:"May 8, 2027",town:"Waltham",state:"MA",lat:42.38,lon:-71.24,url:"https://www.watchcityfestival.com/2027-applications",note:"Waltham Common"},
+   {name:"Blue River Highland Games & Festival",types:["celtic"],start:"2027-05-15",end:"2027-05-15",dates:"May 15, 2027",town:"Shelbyville",state:"IN",lat:39.53,lon:-85.76,url:"https://www.shelbyville.in.gov/214/Highland-Games-Festival",note:"Shelby County Fairgrounds"},
+   {name:"Iowa Renaissance Festival",types:["ren","celtic"],start:"2027-05-29",end:"2027-06-06",dates:"May 29–31 + Jun 5–6, 2027",town:"Middle Amana",state:"IA",lat:41.79,lon:-91.9,url:"https://midwestfests.com/",note:"Fall edition Oct 9–17 also announced"},
+   {name:"West Virginia Renaissance Festival",types:["ren","celtic","pirate","viking"],start:"2027-06-05",end:"2027-06-27",dates:"Jun 5–27, 2027 · weekends",town:"Lewisburg",state:"WV",lat:37.88,lon:-80.52,url:"https://www.wvrenfest.com/",note:"Hollow Hills Farm · themed weekends"},
+   {name:"Bluffwoods Renaissance Festival",types:["ren"],start:"2027-06-05",end:"2027-06-06",dates:"Jun 5–6, 2027",town:"St. Joseph",state:"MO",lat:39.69,lon:-94.9,url:"https://www.bluffwoodsrenfest.com/",note:"Castle Bridge Event Center"},
+   {name:"Scottish Festival & Highland Games (Chicago Scots)",types:["celtic"],start:"2027-06-11",end:"2027-06-12",dates:"Jun 11–12, 2027",town:"Wheaton",state:"IL",lat:41.87,lon:-88.13,url:"https://chicagoscots.org/event/41st-annual-scottish-festival-highland-games/",note:"41st annual"},
+   {name:"Indiana Renaissance Faire",types:["ren"],start:"2027-06-12",end:"2027-06-20",dates:"Jun 12–13 + 19–20, 2027",town:"Nineveh",state:"IN",lat:39.37,lon:-86.05,url:"https://midwestfestivals.ticketspice.com/indiana-renaissance-faire-2027-nineveh",note:"Johnson County Park"},
+   {name:"Ohio Scottish Games & Celtic Festival",types:["celtic"],start:"2027-06-25",end:"2027-06-26",dates:"Jun 25–26, 2027",town:"Berea",state:"OH",lat:41.37,lon:-81.84,url:"https://ohioscottishgames.com/information/vendors",note:"Cuyahoga County Fairgrounds · 50th year"},
+   {name:"Brookfield Zoo Chicago Renaissance Faire",types:["ren"],start:"2027-06-26",end:"2027-06-27",dates:"Jun 26–27, 2027",town:"Brookfield",state:"IL",lat:41.84,lon:-87.83,url:"https://www.brookfieldzoo.org/events/renaissance-faire",note:"Free with zoo admission"},
+   {name:"Sterling Renaissance Festival",types:["ren"],start:"2027-07-03",end:"2027-08-15",dates:"Jul 3–Aug 15, 2027 · weekends",town:"Sterling",state:"NY",lat:43.36,lon:-76.65,url:"https://www.sterlingfestival.com/node/16",note:""},
+   {name:"Great Lakes Medieval Faire & Marketplace",types:["ren"],start:"2027-07-10",end:"2027-08-22",dates:"Jul 10–Aug 22, 2027 · weekends",town:"Rock Creek",state:"OH",lat:41.67,lon:-80.96,url:"https://www.medievalfaire.com/aboutus/",note:""},
+   {name:"Minnesota Scottish Fair & Highland Games",types:["celtic"],start:"2027-07-17",end:"2027-07-17",dates:"Jul 17, 2027",town:"Saint Paul",state:"MN",lat:44.94,lon:-93.17,url:"https://mnscottishfair.org/",note:"Macalester College"},
+   {name:"Lincoln Renaissance Festival",types:["ren"],start:"2027-07-17",end:"2027-07-18",dates:"Jul 17–18, 2027",town:"Walton",state:"NE",lat:40.8,lon:-96.56,url:"https://midwestfestivals.ticketspice.com/lincoln-renaissance-festival-2027-walton",note:"Near Lincoln"},
+   {name:"Festival of Skalds",types:["viking","ren"],start:"2027-07-17",end:"2027-07-18",dates:"Jul 17–18, 2027",town:"Angora",state:"MN",lat:47.71,lon:-92.82,url:"https://ironrangerarts.com/festival-of-skalds",note:"Old Norse themed"},
+   {name:"Maine Celtic Celebration",types:["celtic"],start:"2027-07-23",end:"2027-07-25",dates:"Jul 23–25, 2027",town:"Belfast",state:"ME",lat:44.43,lon:-69.0,url:"https://www.mainecelticcelebration.com/",note:"Belfast waterfront"},
+   {name:"Port Clinton Pirate Fest",types:["pirate"],start:"2027-07-23",end:"2027-07-25",dates:"Jul 23–25, 2027",town:"Port Clinton",state:"OH",lat:41.51,lon:-82.94,url:"https://www.facebook.com/permalink.php?story_fbid=pfbid0SeGjMjeDziM3QMCvXPSoHrUdr2cYhJ1Psfhi6ig3H5T8dkPaLhyTxtYEz1GSgcggl&id=61573130610190",note:""},
+   {name:"Nebraska Renaissance Faire",types:["ren"],start:"2027-08-07",end:"2027-08-08",dates:"Aug 7–8, 2027",town:"Elkhorn",state:"NE",lat:41.29,lon:-96.25,url:"https://www.nebfaire.com/",note:"Elkhorn Shores"},
+   {name:"Twin Cities Irish Fest",types:["celtic"],start:"2027-08-13",end:"2027-08-15",dates:"Aug 13–15, 2027",town:"Saint Paul",state:"MN",lat:44.94,lon:-93.1,url:"https://www.twincitiesirishfest.com/",note:"Harriet Island"},
+   {name:"Key City Steampunk Convention",types:["steam"],start:"2027-08-13",end:"2027-08-15",dates:"Aug 13–15, 2027",town:"Gettysburg",state:"PA",lat:39.84,lon:-77.19,url:"https://keycitysteampunk.com/attendee-information-policies/",note:""},
+   {name:"Maine Highland Games & Scottish Festival",types:["celtic"],start:"2027-08-14",end:"2027-08-14",dates:"Aug 14, 2027",town:"Windsor",state:"ME",lat:44.28,lon:-69.59,url:"https://www.mainehighlandgames.org/become-a-sponsor",note:"Windsor Fairgrounds"},
+   {name:"Milwaukee Irish Fest",types:["celtic"],start:"2027-08-19",end:"2027-08-22",dates:"Aug 19–22, 2027",town:"Milwaukee",state:"WI",lat:43.03,lon:-87.9,url:"https://irishfest.com/",note:"Henry Maier Festival Park"},
+   {name:"Pittsburgh Renaissance Festival",types:["ren"],start:"2027-08-21",end:"2027-09-26",dates:"Aug 21–Sep 26, 2027 · weekends",town:"West Newton",state:"PA",lat:40.19,lon:-79.7,url:"https://www.pittsburghrenfest.com/wp-content/uploads/2022/03/2026-Craft-Application-New.pdf",note:""},
+   {name:"The Connecticut Renaissance Faire",types:["ren"],start:"2027-08-28",end:"2027-10-24",dates:"Aug 28–Oct 24, 2027 · weekends",town:"Lebanon",state:"CT",lat:41.64,lon:-72.24,url:"https://www.ctfaire.com/things-to-do-in-connecticut-fall",note:"Lebanon Country Fairgrounds"},
+   {name:"Eastport Pirate Festival",types:["pirate"],start:"2027-09-10",end:"2027-09-12",dates:"Sep 10–12, 2027",town:"Eastport",state:"ME",lat:44.91,lon:-66.99,url:"https://www.eastportpiratefestival.com/barrel-race",note:"Downtown / Water Street"},
+   {name:"Michigan Irish Music Festival",types:["celtic"],start:"2027-09-16",end:"2027-09-19",dates:"Sep 16–19, 2027",town:"Muskegon",state:"MI",lat:43.23,lon:-86.26,url:"https://michiganirish.org/page/2/",note:"Heritage Landing"},
+   {name:"NH Highland Games & Festival",types:["celtic"],start:"2027-09-17",end:"2027-09-19",dates:"Sep 17–19, 2027",town:"Lincoln",state:"NH",lat:44.06,lon:-71.63,url:"https://nhscot.org/highland-games-nh/",note:"Loon Mountain Resort"},
+   {name:"Niagara Celtic Heritage Festival & Highland Games",types:["celtic"],start:"2027-09-18",end:"2027-09-19",dates:"Sep 18–19, 2027",town:"Lockport",state:"NY",lat:43.19,lon:-78.67,url:"https://niagaraceltic.com/fest_planyourvisit.html",note:"Niagara County Fairgrounds"},
+   {name:"Ligonier Highland Games",types:["celtic"],start:"2027-09-18",end:"2027-09-18",dates:"Sep 18, 2027",town:"Ligonier",state:"PA",lat:40.26,lon:-79.27,url:"https://www.ligonierhighlandgames.org/",note:"Idlewild Park"},
+   {name:"Greater Quad Cities Renaissance Faire",types:["ren"],start:"2027-09-25",end:"2027-10-03",dates:"Sep 25–26 + Oct 2–3, 2027",town:"Davenport",state:"IA",lat:41.51,lon:-90.61,url:"https://midwestfests.com/",note:"Credit Island Park"},
+   {name:"VikingFest",types:["viking"],start:"2027-11-12",end:"2027-11-13",dates:"Nov 12–13, 2027",town:"St. Joseph",state:"MO",lat:39.69,lon:-94.9,url:"https://viking-fest.com/",note:"Castle Bridge Event Center"},
+   {name:"Florida Keys Celtic Festival",types:["celtic"],start:"2027-01-09",end:"2027-01-10",dates:"Jan 9–10, 2027",town:"Marathon",state:"FL",lat:24.71,lon:-81.09,url:"https://floridakeyscelticfestival.com/schedule-of-events",note:"Marathon Community Park"},
+   {name:"Calaveras Celtic Faire",types:["celtic","ren"],start:"2027-03-05",end:"2027-03-07",dates:"Mar 5–7, 2027",town:"Angels Camp",state:"CA",lat:38.07,lon:-120.54,url:"https://www.gocalaveras.com/events/the-calaveras-celtic-faire-2/",note:"Calaveras County Fairgrounds"},
+   {name:"St. Augustine Celtic Festival & Highland Games",types:["celtic"],start:"2027-03-13",end:"2027-03-13",dates:"Mar 13, 2027",town:"St. Augustine",state:"FL",lat:29.9,lon:-81.32,url:"https://staugcelticfestival.com/",note:"Francis Field"},
+   {name:"Dunedin Highland Games & Festival",types:["celtic"],start:"2027-04-03",end:"2027-04-03",dates:"Apr 3, 2027",town:"Dunedin",state:"FL",lat:28.04,lon:-82.78,url:"https://www.dunedinsafoundation.com/highland-games/",note:"Highlander Park · 60th anniversary"},
+   {name:"Savannah Scottish Games",types:["celtic"],start:"2027-05-01",end:"2027-05-01",dates:"May 1, 2027",town:"Savannah",state:"GA",lat:31.98,lon:-81.2,url:"https://www.savannahscottishgames.com/",note:"Bethesda Academy"},
+   {name:"Alma Highland Festival & Games",types:["celtic"],start:"2027-05-28",end:"2027-05-30",dates:"May 28–30, 2027",town:"Alma",state:"MI",lat:43.38,lon:-84.66,url:"https://almahighlandfestival.com/",note:"Alma College"},
+   {name:"Georgia Mountain Scottish Festival & Highland Games",types:["celtic"],start:"2027-06-12",end:"2027-06-13",dates:"Jun 12–13, 2027",town:"Hiawassee",state:"GA",lat:34.95,lon:-83.76,url:"https://georgiamountainfairgrounds.com/localevents/id/603",note:"Georgia Mountain Fairgrounds"},
+   {name:"Celtic Fest Ohio",types:["celtic","ren"],start:"2027-06-19",end:"2027-06-19",dates:"Jun 19, 2027",town:"Waynesville",state:"OH",lat:39.5,lon:-83.99,url:"https://celticfestohio.com/",note:"Renaissance Park"},
+   {name:"Arkansas Highland Fling",types:["celtic","ren"],start:"2027-06-19",end:"2027-06-20",dates:"Jun 19–20, 2027",town:"Mount Vernon",state:"AR",lat:35.23,lon:-92.12,url:"https://www.arrenfest.com/arkansas-highland-fling",note:"Arkansas Renaissance Festival grounds"},
+   {name:"Grandfather Mountain Highland Games",types:["celtic"],start:"2027-07-08",end:"2027-07-11",dates:"Jul 8–11, 2027",town:"Linville",state:"NC",lat:36.09,lon:-81.86,url:"https://gmhg.org/",note:"MacRae Meadows"},
+   {name:"Cleveland Irish Cultural Festival",types:["celtic"],start:"2027-07-16",end:"2027-07-18",dates:"Jul 16–18, 2027",town:"Middleburg Heights",state:"OH",lat:41.37,lon:-81.82,url:"https://www.clevelandirish.org/",note:"Cuyahoga County Fairgrounds"},
+   {name:"Glasgow Lands Scottish Festival",types:["celtic"],start:"2027-07-17",end:"2027-07-17",dates:"Jul 17, 2027",town:"Florence",state:"MA",lat:42.34,lon:-72.68,url:"https://glasgowlands.org/festival-information/",note:"Look Park"},
+   {name:"Dublin Irish Festival",types:["celtic"],start:"2027-08-06",end:"2027-08-08",dates:"Aug 6–8, 2027",town:"Dublin",state:"OH",lat:40.1,lon:-83.11,url:"https://dublinirishfestival.org/dublin-irish-festival-wins-eight-international-awards-for-festival-excellence/",note:"Coffman Park · 40th anniversary"},
+   {name:"Iowa Irish Fest",types:["celtic"],start:"2027-08-06",end:"2027-08-08",dates:"Aug 6–8, 2027",town:"Waterloo",state:"IA",lat:42.5,lon:-92.34,url:"https://iowairishfest.com/",note:"Downtown Waterloo"},
+   {name:"Skål Viking Festival",types:["viking"],start:"2027-01-23",end:"2027-01-24",dates:"Jan 23–24, 2027",town:"Homedale",state:"ID",lat:43.62,lon:-116.94,url:"https://idahorenfair.org/performers-application",note:"Owyhee County Fairgrounds"},
+   {name:"Evanston Celtic Festival – Ceili at the Roundhouse",types:["celtic"],start:"2027-03-19",end:"2027-03-20",dates:"Mar 19–20, 2027",town:"Evanston",state:"WY",lat:41.27,lon:-110.96,url:"https://www.facebook.com/EvanstonCF/posts/pfbid0QHPvAN5vRfk17mLYnjbopK68vbAmzZwiT1H6h1UnheJHJ2SUJT5kU3t2Eyw8aP1hl",note:"Roundhouse & Railyards Complex"},
+   {name:"RedStone Highland Games & Festival",types:["celtic"],start:"2027-04-09",end:"2027-04-10",dates:"Apr 9–10, 2027",town:"St. George",state:"UT",lat:37.1,lon:-113.57,url:"https://www.redstonehighlandgames.com/",note:"Sandtown Park · free"},
+   {name:"NorCal Celtic Festival & Woodland Scottish Games",types:["celtic"],start:"2027-04-10",end:"2027-04-11",dates:"Apr 10–11, 2027",town:"Woodland",state:"CA",lat:38.68,lon:-121.77,url:"https://www.norcalcelticfestival.com/",note:"Yolo County Fairgrounds"},
+   {name:"Price City Renaissance Festival",types:["ren"],start:"2027-04-16",end:"2027-04-17",dates:"Apr 16–17, 2027",town:"Price",state:"UT",lat:39.6,lon:-110.81,url:"https://www.priceutah.gov/renaissance-fair.html",note:"City-run · free"},
+   {name:"Kern County Scottish Games & Gathering",types:["celtic"],start:"2027-04-17",end:"2027-04-18",dates:"Apr 17–18, 2027",town:"Bakersfield",state:"CA",lat:35.37,lon:-119.02,url:"https://www.kernscot.org/",note:"Kern County Fairgrounds"},
+   {name:"Las Vegas Celtic Festival and Highland Games",types:["celtic"],start:"2027-04-17",end:"2027-04-18",dates:"Apr 17–18, 2027",town:"North Las Vegas",state:"NV",lat:36.2,lon:-115.12,url:"https://lasvegascelticsociety.org/events/",note:"Craig Ranch Regional Park"},
+   {name:"KVMR Celtic Festival",types:["celtic"],start:"2027-04-30",end:"2027-05-02",dates:"Apr 30–May 2, 2027",town:"Grass Valley",state:"CA",lat:39.22,lon:-121.06,url:"https://kvmrcelticfestival.org/",note:"Nevada County Fairgrounds"},
+   {name:"Rio Grande Valley Celtic Festival",types:["celtic"],start:"2027-05-01",end:"2027-05-02",dates:"May 1–2, 2027",town:"Albuquerque",state:"NM",lat:35.08,lon:-106.65,url:"https://www.celtfestabq.com/",note:"Balloon Fiesta Park"},
+   {name:"Montana Renaissance Festival",types:["ren"],start:"2027-06-05",end:"2027-06-06",dates:"Jun 5–6, 2027",town:"Billings",state:"MT",lat:45.78,lon:-108.5,url:"https://montanarenfest.com/",note:""},
+   {name:"Portland Highland Games",types:["celtic"],start:"2027-06-05",end:"2027-06-05",dates:"Jun 5, 2027",town:"Hillsboro",state:"OR",lat:45.52,lon:-122.99,url:"https://www.phga.org/",note:"Washington County Fairgrounds"},
+   {name:"Faire du Well — Skagit Valley Renaissance Faire",types:["ren"],start:"2027-06-11",end:"2027-06-13",dates:"Jun 11–13, 2027",town:"Mount Vernon",state:"WA",lat:48.42,lon:-122.33,url:"https://www.washakespeare.org/faire-du-well-2027",note:"Skagit County Fairgrounds"},
+   {name:"Utah Scottish Festival and Highland Games",types:["celtic"],start:"2027-06-11",end:"2027-06-13",dates:"Jun 11–13, 2027",town:"Salt Lake City",state:"UT",lat:40.76,lon:-111.89,url:"https://www.utahscots.org/",note:"Utah State Fairpark"},
+   {name:"Cheyenne Celtic Festival & Highland Games",types:["celtic"],start:"2027-06-11",end:"2027-06-13",dates:"Jun 11–13, 2027",town:"Cheyenne",state:"WY",lat:41.14,lon:-104.82,url:"https://www.facebook.com/CelticFestival/posts/pfbid0kugeGrjPTvRd4U8faLFKuSTZ8FfGqzxYFXVAiosAUBKLDH8afzPSodUJWi9RfEAbl",note:""},
+   {name:"Great Basin Scottish Highland Games",types:["celtic"],start:"2027-06-12",end:"2027-06-13",dates:"Jun 12–13, 2027",town:"Virginia City",state:"NV",lat:39.31,lon:-119.65,url:"https://greatbasingames.com/",note:"Virginia City Fairgrounds"},
+   {name:"Kingston Pirate Festival",types:["pirate"],start:"2027-06-12",end:"2027-06-12",dates:"Jun 12, 2027",town:"Kingston",state:"WA",lat:47.8,lon:-122.5,url:"https://kingstonpiratefestival.com/",note:"Mike Wallace Park"},
+   {name:"Prosser Scottish Fest and Highland Games",types:["celtic"],start:"2027-06-19",end:"2027-06-19",dates:"Jun 19, 2027",town:"Prosser",state:"WA",lat:46.21,lon:-119.77,url:"https://www.prosserscottishfest.org/index.html",note:"25th annual"},
+   {name:"Cortez Celtic Fair",types:["celtic"],start:"2027-06-26",end:"2027-06-26",dates:"Jun 26, 2027",town:"Cortez",state:"CO",lat:37.35,lon:-108.59,url:"https://cortezcelticfair.com",note:"Parque de Vida · free"},
+   {name:"Tacoma Highland Games",types:["celtic"],start:"2027-06-26",end:"2027-06-26",dates:"Jun 26, 2027",town:"Graham",state:"WA",lat:47.04,lon:-122.29,url:"https://www.tacomagames.org/upcoming-events/2027-tacoma-highland-games",note:"Frontier Park"},
+   {name:"Queen City Renaissance & Fairy Festival",types:["ren"],start:"2027-06-26",end:"2027-06-27",dates:"Jun 26–27, 2027",town:"Helena",state:"MT",lat:46.59,lon:-112.04,url:"https://queencityrenfest.com/",note:"Lewis & Clark County Fairgrounds"},
+   {name:"Canterbury Renaissance Faire",types:["ren"],start:"2027-07-17",end:"2027-07-25",dates:"Jul 17–18 + 24–25, 2027",town:"Silverton",state:"OR",lat:45.01,lon:-122.78,url:"https://canterburyfaire.com/tickets/",note:"Two weekends"},
+   {name:"Pacific Northwest Scottish Highland Games & Clan Gathering",types:["celtic"],start:"2027-07-24",end:"2027-07-25",dates:"Jul 24–25, 2027",town:"Enumclaw",state:"WA",lat:47.2,lon:-121.99,url:"https://www.sshga.org",note:"Enumclaw Expo Center"},
+   {name:"Red Lodge Renaissance Faire",types:["ren","viking","pirate"],start:"2027-07-31",end:"2027-08-01",dates:"Jul 31–Aug 1, 2027",town:"Red Lodge",state:"MT",lat:45.19,lon:-109.25,url:"https://redlodgerenfaire.com/",note:"Pirate's Cove + Viking Encampment"},
+   {name:"High Plains Renaissance Faire",types:["ren"],start:"2027-08-07",end:"2027-08-08",dates:"Aug 7–8, 2027",town:"Casper",state:"WY",lat:42.85,lon:-106.33,url:"https://www.highplainsrenfaire.com/",note:"Fort Caspar Museum"},
+   {name:"An Ri Ra Montana Irish Festival",types:["celtic"],start:"2027-08-13",end:"2027-08-15",dates:"Aug 13–15, 2027",town:"Butte",state:"MT",lat:46.0,lon:-112.53,url:"https://www.mtgaelic.org/anrira",note:"Original Mine Yard · free"},
+   {name:"Pirate Viking Summer Festival",types:["pirate","viking"],start:"2027-08-21",end:"2027-08-22",dates:"Aug 21–22, 2027",town:"Edgewood",state:"NM",lat:35.07,lon:-106.19,url:"https://www.piratevikingsummerfestival.com/",note:"Wildlife West Nature Park"},
+   {name:"Bitterroot Celtic Games & Gathering",types:["celtic"],start:"2027-08-21",end:"2027-08-22",dates:"Aug 21–22, 2027",town:"Hamilton",state:"MT",lat:46.25,lon:-114.16,url:"https://bitterrootcelticgames.org/events/bitterroot-celtic-games-gathering/",note:"Daly Mansion"},
+   {name:"Casper Celtic Irish Festival",types:["celtic"],start:"2027-08-27",end:"2027-08-28",dates:"Aug 27–28, 2027",town:"Casper",state:"WY",lat:42.85,lon:-106.33,url:"https://www.caspercelticirishfestival.com/",note:"Ramkota Hotel"},
+   {name:"Scottish Highland Gathering & Games",types:["celtic"],start:"2027-09-04",end:"2027-09-05",dates:"Sep 4–5, 2027",town:"Pleasanton",state:"CA",lat:37.66,lon:-121.88,url:"https://thescottishgames.com/",note:"Alameda County Fairgrounds · 161st annual"},
+   {name:"Longs Peak Scottish Irish Highland Festival",types:["celtic"],start:"2027-09-10",end:"2027-09-12",dates:"Sep 10–12, 2027",town:"Estes Park",state:"CO",lat:40.38,lon:-105.52,url:"https://scotfest.com/",note:"Estes Park Events Complex"},
+   {name:"Flathead Celtic Festival",types:["celtic"],start:"2027-09-10",end:"2027-09-11",dates:"Sep 10–11, 2027",town:"Kalispell",state:"MT",lat:48.19,lon:-114.32,url:"https://flatheadcelticfestival.com/",note:"Centennial Farm"},
+   {name:"Cavern City Renaissance Festival",types:["ren"],start:"2027-09-24",end:"2027-09-25",dates:"Sep 24–25, 2027",town:"Carlsbad",state:"NM",lat:32.42,lon:-104.23,url:"https://caverncityrenfest.com/",note:"Lake Carlsbad Beach Park"},
+   {name:"Colorado Highland Games",types:["celtic"],start:"2027-09-25",end:"2027-09-26",dates:"Sep 25–26, 2027",town:"Sedalia",state:"CO",lat:39.44,lon:-104.96,url:"https://www.scottishgames.org/",note:"Denver Polo Club"},
+   {name:"Yosemite Celtic Festival",types:["celtic","viking"],start:"2027-10-16",end:"2027-10-17",dates:"Oct 16–17, 2027",town:"Oakhurst",state:"CA",lat:37.33,lon:-119.65,url:"https://www.yosemitecelticfestival.com/",note:"Viking encampment"}
   ];
-  var LABEL={all:"ALL",ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK"};
-  var BADGE={ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK"};
+  var LABEL={all:"ALL",ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK",celtic:"☘️ CELTIC"};
+  var BADGE={ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK",celtic:"☘️ CELTIC"};
   var inp=document.getElementById("fairsSearchInput"),
       btn=document.getElementById("fairsSearchBtn"),
       status=document.getElementById("fairsStatus"),
@@ -3200,7 +3303,7 @@ document.addEventListener("click", function(e){
   }
   function renderFilters(){
     var up=upcoming().filter(function(f){return !stateFilter||f.state===stateFilter;});
-    filt.innerHTML=["all","ren","viking","pirate","steam"].map(function(k){
+    filt.innerHTML=["all","ren","viking","pirate","steam","celtic"].map(function(k){
       var n=k==="all"?up.length:up.filter(function(f){return f.types.indexOf(k)>=0;}).length;
       return '<button type="button" class="fair-filter'+(curFilter===k?" on":"")+
         '" data-fair-filter="'+k+'">'+LABEL[k]+" ("+n+")</button>";
@@ -3319,6 +3422,148 @@ document.addEventListener("click", function(e){
    .then(function(d){if(d&&(d.success===true||d.success==="true"||/activ/i.test(d.message||"")))done(btn,msg);else classic(data,btn,msg);})
    .catch(function(){classic(data,btn,msg);});
   });
+ })();
+ </script>
+
+
+ <!-- WEATHER CAMS (Thor, Dec 17 2026): hand list v1, public cams only.
+      Link out to the owner page (embed still only where the owner
+      publishes it for reuse: Austin open data, Caltrans, NPS).
+      No scraping, no copied cam lists. Texas road cams link out to
+      DriveTexas (TxDOT terms); 511 keys / more states come later. -->
+ <div class="card" id="camsCard" data-thor-tab="cams" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
+  <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">📷 WEATHER CAMS</h2>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Real public cameras — roads, beaches, and towns. Tap one to watch on the owner's own page. Most road cams are a fresh still picture every few minutes, not video.</p>
+  <label for="camsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Town or ZIP — nearest cams first</label>
+  <input id="camsSearchInput" type="text" autocomplete="off" placeholder="Example: 75651, Galveston, Austin, Miami"
+    style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
+  <button type="button" id="camsSearchBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">📷 FIND CAMS</button>
+  <div id="camsFilters" style="margin:12px 0 4px;"></div>
+  <p id="camsStatus" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:18px;line-height:1.5;margin:12px 0;">Nearest cams first.</p>
+  <div id="camsList"></div>
+  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:14px 0 0;">Every cam belongs to its owner — credit is on each card. Cams can go offline for weather or repairs. This list starts small and grows state by state, legal and free.</p>
+ </div>
+ <style>
+  .cam-filter{display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:999px;border:2px solid #ffc93c;background:transparent;color:#ffc93c;font-weight:bold;font-size:17px;cursor:pointer;min-height:52px;}
+  .cam-filter.on{background:#ffc93c;color:#111;}
+  .cam-img{width:100%;border-radius:12px;display:block;margin:0 0 10px;background:#0a1423;}
+ </style>
+ <script>
+ (function(){
+  /* Hand list checked Dec 17, 2026 (plan: weather-cams-plan-dec17.md).
+     Plain facts + owner link; still image only where owner publishes
+     it for reuse. Re-check monthly. */
+  var DRIVE="https://drivetexas.org/", LA511="https://www.511la.org/",
+      FAA="https://weathercams.faa.gov/stations",
+      CAL="https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm";
+  var CAMS=[
+   {name:"DriveTexas road cams — East Texas",type:"road",town:"Longview",state:"TX",lat:32.50,lon:-94.74,url:DRIVE,src:"TxDOT DriveTexas (link out)",note:"Zoom the map to your road, tap a camera icon. Texas cams live on TxDOT's page."},
+   {name:"Austin cam — IH 35 / 6th St",type:"road",town:"Austin",state:"TX",lat:30.27,lon:-97.74,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/1356.jpg",src:"City of Austin open data",note:"Fresh still every few minutes."},
+   {name:"Austin cam — IH 35 / St Johns Ave",type:"road",town:"Austin",state:"TX",lat:30.34,lon:-97.70,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/28.jpg",src:"City of Austin open data",note:"Fresh still every few minutes."},
+   {name:"Austin cam — Cesar Chavez / IH 35",type:"city",town:"Austin",state:"TX",lat:30.26,lon:-97.74,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/675.jpg",src:"City of Austin open data",note:"Downtown view, fresh still every few minutes."},
+   {name:"Austin cam — 6th St / West Ave",type:"city",town:"Austin",state:"TX",lat:30.27,lon:-97.75,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/348.jpg",src:"City of Austin open data",note:"Downtown view, fresh still every few minutes."},
+   {name:"Austin cam — Lamar Blvd / Bluebonnet Ln",type:"road",town:"Austin",state:"TX",lat:30.25,lon:-97.77,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/99.jpg",src:"City of Austin open data",note:"Fresh still every few minutes."},
+   {name:"Austin cam — Riverside Dr / Vargas Rd",type:"road",town:"Austin",state:"TX",lat:30.23,lon:-97.71,url:"https://data.austintexas.gov/d/b4k4-adkb",img:"https://cctv.austinmobility.io/image/1448.jpg",src:"City of Austin open data",note:"Fresh still every few minutes."},
+   {name:"Babes Beach Video Cam",type:"beach",town:"Galveston",state:"TX",lat:29.25,lon:-94.85,url:"https://www.galveston.com/webcams/babes-beach-videocam/",src:"Galveston.com",note:"Live from atop the Breakers Condominiums, Seawall Blvd."},
+   {name:"Galveston Surf Cam",type:"beach",town:"Galveston",state:"TX",lat:29.28,lon:-94.80,url:"https://www.galveston.com/webcams/surfvideocam/",src:"Galveston.com",note:"Seawall surf view."},
+   {name:"Galveston Strand Video Cam",type:"city",town:"Galveston",state:"TX",lat:29.31,lon:-94.79,url:"https://www.galveston.com/webcams/strandvideocam/",src:"Galveston.com",note:"Downtown Strand view."},
+   {name:"Corpus Christi coast cams",type:"beach",town:"Corpus Christi",state:"TX",lat:27.80,lon:-97.40,url:"https://www.weather.gov/crp/coast_guard",src:"NWS Corpus Christi page",note:"Port Aransas ferry, North Padre, South Padre views linked there."},
+   {name:"511 Louisiana cams — Shreveport",type:"road",town:"Shreveport",state:"LA",lat:32.53,lon:-93.75,url:LA511,src:"Louisiana DOTD 511LA (link out)",note:"I-20 / I-49 / I-220 cams on the state map."},
+   {name:"511 Louisiana cams — New Orleans",type:"road",town:"New Orleans",state:"LA",lat:29.95,lon:-90.07,url:LA511,src:"Louisiana DOTD 511LA (link out)",note:"I-10 cams on the state map."},
+   {name:"511 Louisiana cams — Baton Rouge",type:"road",town:"Baton Rouge",state:"LA",lat:30.45,lon:-91.15,url:LA511,src:"Louisiana DOTD 511LA (link out)",note:"I-10 / I-12 cams on the state map."},
+   {name:"511 Louisiana cams — Lake Charles",type:"road",town:"Lake Charles",state:"LA",lat:30.23,lon:-93.22,url:LA511,src:"Louisiana DOTD 511LA (link out)",note:"I-10 cams on the state map."},
+   {name:"FAA WeatherCam — Marshall",type:"city",town:"Marshall",state:"TX",lat:32.55,lon:-94.37,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, new picture about every 10 minutes. For looking, not for flying decisions."},
+   {name:"FAA WeatherCam — Shreveport",type:"city",town:"Shreveport",state:"LA",lat:32.53,lon:-93.75,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
+   {name:"FAA WeatherCam — Dallas",type:"city",town:"Dallas",state:"TX",lat:32.78,lon:-96.80,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
+   {name:"FAA WeatherCam — Houston",type:"city",town:"Houston",state:"TX",lat:29.76,lon:-95.37,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
+   {name:"FAA WeatherCam — Little Rock",type:"city",town:"Little Rock",state:"AR",lat:34.75,lon:-92.29,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
+   {name:"FAA WeatherCam — New Orleans",type:"city",town:"New Orleans",state:"LA",lat:29.95,lon:-90.07,url:FAA,src:"FAA WeatherCams (link out)",note:"Airport sky cam, about every 10 minutes."},
+   {name:"Caltrans road cams — Eureka / North Coast",type:"road",town:"Eureka",state:"CA",lat:40.80,lon:-124.16,url:CAL,src:"Caltrans CWWP2",note:"District 1 cams, stills refresh every few minutes."},
+   {name:"Caltrans road cams — Redding",type:"road",town:"Redding",state:"CA",lat:40.59,lon:-122.39,url:CAL,src:"Caltrans CWWP2",note:"District 2 cams."},
+   {name:"Caltrans road cams — Sacramento",type:"road",town:"Sacramento",state:"CA",lat:38.58,lon:-121.49,url:CAL,src:"Caltrans CWWP2",note:"District 3 cams."},
+   {name:"Caltrans road cams — Bay Area",type:"road",town:"Oakland",state:"CA",lat:37.80,lon:-122.27,url:CAL,src:"Caltrans CWWP2",note:"District 4 cams."},
+   {name:"Caltrans road cams — San Luis Obispo",type:"road",town:"San Luis Obispo",state:"CA",lat:35.27,lon:-120.66,url:CAL,src:"Caltrans CWWP2",note:"District 5 cams."},
+   {name:"Caltrans road cams — Fresno",type:"road",town:"Fresno",state:"CA",lat:36.74,lon:-119.79,url:CAL,src:"Caltrans CWWP2",note:"District 6 cams."},
+   {name:"Caltrans cam — US-101 at Ventura Blvd",type:"road",town:"Los Angeles",state:"CA",lat:34.17,lon:-118.50,url:CAL,img:"https://cwwp2.dot.ca.gov/data/d7/cctv/image/us101atventurabl/us101atventurabl.jpg",src:"Caltrans CWWP2",note:"District 7 still, refreshes every few minutes."},
+   {name:"Caltrans road cams — San Bernardino",type:"road",town:"San Bernardino",state:"CA",lat:34.11,lon:-117.29,url:CAL,src:"Caltrans CWWP2",note:"District 8 cams."},
+   {name:"Caltrans road cams — Bishop / Eastern Sierra",type:"road",town:"Bishop",state:"CA",lat:37.36,lon:-118.40,url:CAL,src:"Caltrans CWWP2",note:"District 9 cams."},
+   {name:"Caltrans road cams — Stockton",type:"road",town:"Stockton",state:"CA",lat:37.96,lon:-121.29,url:CAL,src:"Caltrans CWWP2",note:"District 10 cams."},
+   {name:"Caltrans road cams — San Diego",type:"road",town:"San Diego",state:"CA",lat:32.72,lon:-117.16,url:CAL,src:"Caltrans CWWP2",note:"District 11 cams."},
+   {name:"Caltrans road cams — Orange County",type:"road",town:"Santa Ana",state:"CA",lat:33.75,lon:-117.87,url:CAL,src:"Caltrans CWWP2",note:"District 12 cams."},
+   {name:"Huntington Beach / Orange Coast cams",type:"beach",town:"Huntington Beach",state:"CA",lat:33.66,lon:-117.99,url:CAL,src:"Caltrans CWWP2 (link out)",note:"Coast road cams near the beach. Surf numbers are in WAVES."},
+   {name:"Miami Beach 1st + 21st Street cams",type:"beach",town:"Miami Beach",state:"FL",lat:25.79,lon:-80.13,url:"https://www.miamibeachfl.gov/city-hall/fire/ocean-rescue/currentbeachconditions/",src:"City of Miami Beach Ocean Rescue",note:"Beach conditions page with both live cams."},
+   {name:"Sunny Isles Beach cam",type:"beach",town:"Sunny Isles Beach",state:"FL",lat:25.94,lon:-80.12,url:"https://www.sibfl.gov/Parks-Recreation/Beach/Beach-Cam-and-Conditions",src:"City of Sunny Isles Beach",note:"Beach cam + conditions."},
+   {name:"Yellowstone — Old Faithful cam",type:"park",town:"Yellowstone",state:"WY",lat:44.46,lon:-110.83,url:"https://www.nps.gov/yell/learn/photosmultimedia/webcams.htm",img:"https://www.nps.gov/webcams-yell/oldfaithful.jpg",src:"National Park Service",note:"Old Faithful + park entrance cams."},
+   {name:"Grand Canyon — Yavapai Point cam",type:"park",town:"Grand Canyon",state:"AZ",lat:36.06,lon:-112.12,url:"https://www.nps.gov/grca/learn/photosmultimedia/webcams.htm",src:"National Park Service",note:"South Rim view, refreshes about every 15 minutes."}
+  ];
+  var LABEL={all:"ALL",road:"🛣 ROAD",beach:"🏖 BEACH",city:"🏙 CITY",park:"🏔 PARK"};
+  var ICON={road:"🛣",beach:"🏖",city:"🏙",park:"🏔"};
+  var inp=document.getElementById("camsSearchInput"),btn=document.getElementById("camsSearchBtn"),
+      filt=document.getElementById("camsFilters"),status=document.getElementById("camsStatus"),
+      list=document.getElementById("camsList");
+  var curFilter="all",center=null,centerLabel="";
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function miles(a,b,c,d){var R=3959,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p;
+    var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);
+    return 2*R*Math.asin(Math.sqrt(h));}
+  function render(){
+    filt.innerHTML=["all","road","beach","city","park"].map(function(k){
+      var n=k==="all"?CAMS.length:CAMS.filter(function(c){return c.type===k;}).length;
+      return '<button type="button" class="cam-filter'+(curFilter===k?" on":"")+
+        '" data-cam-filter="'+k+'">'+LABEL[k]+" ("+n+")</button>";
+    }).join("");
+    filt.querySelectorAll("[data-cam-filter]").forEach(function(b){
+      b.addEventListener("click",function(){curFilter=b.getAttribute("data-cam-filter");render();});
+    });
+    var rows=CAMS.filter(function(c){return curFilter==="all"||c.type===curFilter;});
+    if(center)rows=rows.map(function(c){c._mi=miles(center.lat,center.lon,c.lat,c.lon);return c;})
+      .sort(function(a,b){return a._mi-b._mi;});
+    if(!rows.length){list.innerHTML='<div class="sf-call"><p class="sf-line">No cams in that group yet.</p></div>';
+      status.textContent="No cams match.";return;}
+    var near=center?Math.round(rows[0]._mi):null;
+    status.textContent=center?
+      ((near>100?"No public cam near "+centerLabel+" in our list yet — nearest is "+near+" miles. ":"Nearest to "+centerLabel+" first · ")+rows.length+" cams")
+      :("All cams · "+rows.length+" · search your town for nearest first");
+    list.innerHTML=rows.slice(0,25).map(function(c){
+      var img=c.img?'<img class="cam-img" loading="lazy" alt="'+esc(c.name)+' still picture" src="'+esc(c.img)+'" onerror="this.style.display=\'none\'">':"";
+      var dist=center?'<p class="sf-line">📍 About <b>'+Math.round(c._mi)+' miles</b> from '+esc(centerLabel)+'</p>':"";
+      return '<div class="sf-call">'+img+'<h3 style="font-size:26px;">'+ICON[c.type]+" "+esc(c.name)+'</h3>'+
+        '<p class="sf-line">'+esc(c.town)+", "+esc(c.state)+'</p>'+dist+
+        '<p class="sf-line">'+esc(c.note)+'</p>'+
+        '<p class="sf-line" style="color:#aebdd2;">Source: '+esc(c.src)+'</p>'+
+        '<div class="sf-links"><a target="_blank" rel="noopener" href="'+esc(c.url)+'">Watch cam</a></div></div>';
+    }).join("");
+  }
+  function geocode(q,quiet){
+    if(!quiet)status.textContent="Finding "+q+"…";
+    return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&countrycodes=us&q="+encodeURIComponent(q))
+    .then(function(r){if(!r.ok)throw new Error("geo");return r.json();})
+    .then(function(j){
+      if(!j||!j.length)throw new Error("geo");
+      var ad=j[0].address||{},st=ad.state||"";
+      center={lat:+j[0].lat,lon:+j[0].lon};
+      var place=ad.city||ad.town||ad.village||ad.county||q;
+      centerLabel=place+(st?", "+st:"");
+      render();
+    }).catch(function(){
+      if(!quiet){status.textContent="Could not find "+q+". Try a town or ZIP.";}
+    });
+  }
+  btn.addEventListener("click",function(){
+    var q=(inp.value||"").trim();
+    if(!q){center=null;centerLabel="";render();return;}
+    geocode(q,false);
+  });
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")btn.click();});
+  var opened=false;
+  document.querySelectorAll('[data-thor-tab-btn="cams"]').forEach(function(b){
+    b.addEventListener("click",function(){
+      if(opened)return;opened=true;
+      var saved="";try{saved=localStorage.getItem("asgardHomeWeather")||"";}catch(e){}
+      if(saved){inp.value=saved;geocode(saved,true);}
+    });
+  });
+  render();
  })();
  </script>
 
@@ -7130,7 +7375,7 @@ window.showThorTab = function (name) {
   });
   // TRAVEL menu: the goat tab lights while ROAD / RV / FLIGHTS is open,
   // and picking one closes the menu.
-  var inTravel = name === "roadwatch" || name === "rv" || name === "flights" || name === "surf" || name === "fairs";
+  var inTravel = name === "roadwatch" || name === "rv" || name === "flights" || name === "surf" || name === "fairs" || name === "cams";
   document.querySelectorAll("[data-thor-travel-btn]").forEach(function (btn) {
     btn.classList.toggle("active", inTravel);
     btn.setAttribute("aria-selected", inTravel ? "true" : "false");
