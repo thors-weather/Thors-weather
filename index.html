@@ -1126,6 +1126,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="rv" aria-selected="false"><span class="thor-travel-icon">🛡️</span>RV CAMPS</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="surf" data-thor-surf-item="1" style="display:none;" aria-selected="false"><span class="thor-travel-icon">🌊</span>WAVES OF JÖRMUNGANDR <small>(SURF)</small></button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="fairs" aria-selected="false"><span class="thor-travel-icon">🏰</span>FAIRS</button>
   </div>
   </div>
   <button type="button" class="app-bottom-btn" data-thor-tab-btn="hunt" aria-selected="false"><span class="app-bottom-icon">🏹</span><span class="app-bottom-label">HUNT</span></button>
@@ -1146,6 +1147,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="rv" aria-selected="false"><span class="thor-travel-icon">🛡️</span>RV CAMPS</button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="surf" data-thor-surf-item="1" style="display:none;" aria-selected="false"><span class="thor-travel-icon">🌊</span>WAVES OF JÖRMUNGANDR <small>(SURF)</small></button>
     <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="flights" aria-selected="false"><span class="thor-travel-icon">✈️</span>FLIGHTS</button>
+    <button type="button" class="thor-travel-item" role="menuitem" data-thor-tab-btn="fairs" aria-selected="false"><span class="thor-travel-icon">🏰</span>FAIRS</button>
   </div>
   </div>
   <button type="button" class="thor-tabbtn" data-thor-tab-btn="hunt" aria-selected="false">HUNT</button>
@@ -3004,6 +3006,194 @@ document.addEventListener("click", function(e){
       if(!autoDone){autoDone=true;search();}
     });
   });
+ })();
+ </script>
+
+
+ <!-- FAIRS (Thor, Dec 17 2026): Ren / Viking / pirate / steampunk
+      fairs with weekend weather. Hand list of plain facts (name,
+      dates, town) checked Dec 16 2026; no scraping, no copied
+      text/photos. Tap out to the faire page for dates + tickets.
+      Weather only inside 10 days (Open-Meteo daily) — farther out
+      the card says when weather opens, never guessed numbers. -->
+ <div class="card" id="fairsCard" data-thor-tab="fairs" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
+  <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">🏰 FAIRS</h2>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Renaissance, Viking, pirate, and steampunk fairs — dates, town, and the weekend weather when it is close enough to call.</p>
+  <label for="fairsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">Town, state, ZIP, or fair name</label>
+  <input id="fairsSearchInput" type="text" autocomplete="off" placeholder="Example: Texas, 75651, Viking, Tampa"
+    style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
+  <button type="button" id="fairsSearchBtn" style="width:100%;margin:12px 0 4px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:56px;">🏰 FIND FAIRS</button>
+  <div id="fairsFilters" style="margin:12px 0 4px;"></div>
+  <p id="fairsStatus" aria-live="polite" style="color:#ffc93c;font-weight:bold;font-size:18px;line-height:1.5;margin:12px 0;">Soonest fairs first.</p>
+  <div id="fairsList"></div>
+  <p style="color:#aebdd2;font-size:14px;line-height:1.5;margin:14px 0 0;">Dates can change — always check the faire's own page before you travel. Weather: Open-Meteo daily forecast, shown only inside 10 days. Know a fair we should add? Tell Thor and we will check it by hand.</p>
+ </div>
+ <style>
+  .fair-filter{display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:999px;border:2px solid #ffc93c;background:transparent;color:#ffc93c;font-weight:bold;font-size:17px;cursor:pointer;min-height:52px;}
+  .fair-filter.on{background:#ffc93c;color:#111;}
+  .fair-badge{display:inline-block;margin:0 6px 6px 0;padding:4px 12px;border-radius:999px;border:1px solid #ffc93c;color:#ffd76a;font-size:14px;font-weight:bold;}
+ </style>
+ <script>
+ (function(){
+  /* Hand list checked Dec 16, 2026 (plan: fairs-plan-dec16.md).
+     Plain facts only; link out for tickets/details. Re-check
+     monthly; past fairs drop off on their own. */
+  var FAIRS=[
+   {name:"Faire of Champions",types:["ren","viking","pirate"],start:"2027-01-02",end:"2027-01-31",dates:"Jan 2–31, 2027 · weekends",town:"Palestine",state:"TX",lat:31.76,lon:-95.63,url:"https://medievalagenda.com/event/faire-of-champions/2027-01-02/",note:"Pirate weekend Jan 9–10 · Viking weekend Jan 23–24"},
+   {name:"Kerrville Renaissance Festival",types:["ren"],start:"2027-01-16",end:"2027-01-31",dates:"Jan 16–31, 2027 · weekends",town:"Kerrville",state:"TX",lat:30.05,lon:-99.14,url:"https://gorenfest.com/faires/texas/",note:""},
+   {name:"Gasparilla Pirate Fest",types:["pirate"],start:"2027-01-30",end:"2027-01-30",dates:"Jan 30, 2027",town:"Tampa",state:"FL",lat:27.95,lon:-82.46,url:"https://gasparillapiratefest.com/pirate-fest/",note:""},
+   {name:"Florida Renaissance Festival",types:["ren","pirate","steam"],start:"2027-02-06",end:"2027-03-28",dates:"Feb 6–Mar 28, 2027 · weekends",town:"Deerfield Beach",state:"FL",lat:26.32,lon:-80.10,url:"https://medievalagenda.com/event/florida-renaissance-festival/2027-03-20/",note:"Pirate weekend Mar 6–7 · Steampunk weekend Mar 20–21"},
+   {name:"Arizona Renaissance Festival",types:["ren"],start:"2027-02-06",end:"2027-04-04",dates:"Feb 6–Apr 4, 2027",town:"Gold Canyon",state:"AZ",lat:33.38,lon:-111.44,url:"https://www.meistersrealm.com/renaissance-festival-schedule",note:""},
+   {name:"Arkansas Viking Thing",types:["viking"],start:"2027-02-20",end:"2027-02-21",dates:"Feb 20–21, 2027",town:"Mount Vernon",state:"AR",lat:35.23,lon:-92.13,url:"https://www.arrenfest.com/home-ar-viking-fling",note:""},
+   {name:"Sherwood Forest Faire",types:["ren"],start:"2027-03-06",end:"2027-04-25",dates:"Mar 6–Apr 25, 2027 · weekends",town:"McDade",state:"TX",lat:30.28,lon:-97.25,url:"https://gorenfest.com/faires/texas/sherwood-forest-faire/",note:"Plus Fri Mar 19"},
+   {name:"The Viking Experience Festival",types:["viking"],start:"2027-03-13",end:"2027-03-21",dates:"Mar 13–14 + 20–21, 2027",town:"Oxford",state:"NC",lat:36.31,lon:-78.59,url:"https://medievalagenda.com/event/the-viking-experience-festival/2027-03-20/",note:""},
+   {name:"Scarborough Renaissance Festival",types:["ren"],start:"2027-04-10",end:"2027-05-31",dates:"Apr 10–May 31, 2027",town:"Waxahachie",state:"TX",lat:32.39,lon:-96.85,url:"https://www.meistersrealm.com/renaissance-festival-schedule",note:""},
+   {name:"Pirate Fest LV",types:["pirate"],start:"2027-04-10",end:"2027-04-11",dates:"Apr 10–11, 2027",town:"North Las Vegas",state:"NV",lat:36.20,lon:-115.12,url:"https://www.cantonfair.net/event/36260-pirate-fest-lv",note:""},
+   {name:"Tell-Tale Steampunk Festival",types:["steam"],start:"2027-04-16",end:"2027-04-18",dates:"Apr 16–18, 2027",town:"York",state:"PA",lat:39.96,lon:-76.73,url:"https://www.telltalesteampunk.com/",note:""},
+   {name:"Whitestown Viking Fest",types:["viking"],start:"2027-04-23",end:"2027-04-25",dates:"Apr 23–25, 2027",town:"Whitestown",state:"IN",lat:39.99,lon:-86.35,url:"https://whitestown.in.gov/wp-content/uploads/2026/09/2027-Viking-Fest-Vendor-Handbook.pdf",note:""},
+   {name:"Great Northern Viking Festival",types:["viking"],start:"2027-06-12",end:"2027-06-13",dates:"Jun 12–13, 2027",town:"Mankato",state:"MN",lat:44.16,lon:-93.99,url:"https://greatnorthernvikingfestival.com/viking-festival",note:""},
+   {name:"Vista Viking Festival",types:["viking"],start:"2027-09-18",end:"2027-09-19",dates:"Sep 18–19, 2027",town:"Vista",state:"CA",lat:33.20,lon:-117.24,url:"https://vistavikingfestival.com/",note:""},
+   {name:"Texas Renaissance Festival",types:["ren"],start:"2027-10-09",end:"2027-11-28",dates:"Oct 9–Nov 28, 2027 · weekends",town:"Todd Mission",state:"TX",lat:30.26,lon:-95.99,url:"https://larplay.com/blogs/guides/fall-renaissance-festivals",note:""}
+  ];
+  var LABEL={all:"ALL",ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK"};
+  var BADGE={ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK"};
+  var inp=document.getElementById("fairsSearchInput"),
+      btn=document.getElementById("fairsSearchBtn"),
+      status=document.getElementById("fairsStatus"),
+      list=document.getElementById("fairsList"),
+      filt=document.getElementById("fairsFilters");
+  var curFilter="all", center=null, centerLabel="", textMatch=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function parseD(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2]);}
+  function today(){var d=new Date();d.setHours(0,0,0,0);return d;}
+  function miles(a,b,c,d){var R=3959,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p;
+    var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);
+    return 2*R*Math.asin(Math.sqrt(h));}
+  function upcoming(){var t=dstr(today());
+    return FAIRS.filter(function(f){return f.end>=t;})
+      .sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0;});}
+  function shown(){
+    var rows=upcoming().filter(function(f){
+      return curFilter==="all"||f.types.indexOf(curFilter)>=0;});
+    if(textMatch)rows=rows.filter(function(f){return textMatch.indexOf(f)>=0;});
+    if(center)rows=rows.map(function(f){f._mi=miles(center.lat,center.lon,f.lat,f.lon);return f;})
+      .sort(function(a,b){return a._mi-b._mi;});
+    return rows;
+  }
+  function wxLine(f){
+    var t=today(), start=parseD(f.start), end=parseD(f.end);
+    var daysOut=Math.round((start-t)/86400000);
+    if(end<t)return "";
+    if(daysOut>10){
+      var opens=new Date(start.getTime()-10*86400000);
+      return '<p class="sf-line">🌦️ Weather opens 10 days out — check back <b>'+
+        opens.toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</b>.</p>';
+    }
+    return '<p class="sf-line" id="fairWx-'+esc(f.name.replace(/[^A-Za-z0-9]/g,""))+'">🌦️ Checking weekend weather…</p>';
+  }
+  function fetchWx(f){
+    var el=document.getElementById("fairWx-"+f.name.replace(/[^A-Za-z0-9]/g,""));
+    if(!el)return;
+    var t=today(), from=dstr(t>parseD(f.start)?t:parseD(f.start));
+    var toD=new Date(Math.min(parseD(f.end).getTime(),t.getTime()+9*86400000));
+    var url="https://api.open-meteo.com/v1/forecast?latitude="+f.lat+"&longitude="+f.lon+
+      "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max"+
+      "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&start_date="+from+"&end_date="+dstr(toD);
+    fetch(url).then(function(r){if(!r.ok)throw new Error("wx");return r.json();})
+    .then(function(j){
+      var d=j.daily||{}, rows=[];
+      (d.time||[]).forEach(function(ds,i){
+        var dt=parseD(ds), dow=dt.getDay();
+        rows.push({ds:ds,dow:dow,hi:d.temperature_2m_max[i],lo:d.temperature_2m_min[i],
+          rain:d.precipitation_probability_max[i],wind:d.wind_speed_10m_max[i]});
+      });
+      var wk=rows.filter(function(r){return r.dow===0||r.dow===6;});
+      var pick=(wk.length?wk:rows).slice(0,3);
+      if(!pick.length)throw new Error("wx");
+      el.innerHTML="🌦️ "+pick.map(function(r){
+        var dt=parseD(r.ds);
+        return "<b>"+dt.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+"</b> "+
+          Math.round(r.hi)+"°/"+Math.round(r.lo)+"° · rain "+(r.rain==null?"—":Math.round(r.rain)+"%")+
+          " · wind "+Math.round(r.wind)+" mph";
+      }).join("<br>🌦️ ");
+    }).catch(function(){
+      el.innerHTML="🌦️ Weather did not load — tap again in a bit. No guessing here.";
+    });
+  }
+  function renderFilters(){
+    var up=upcoming();
+    filt.innerHTML=["all","ren","viking","pirate","steam"].map(function(k){
+      var n=k==="all"?up.length:up.filter(function(f){return f.types.indexOf(k)>=0;}).length;
+      return '<button type="button" class="fair-filter'+(curFilter===k?" on":"")+
+        '" data-fair-filter="'+k+'">'+LABEL[k]+" ("+n+")</button>";
+    }).join("");
+    filt.querySelectorAll("[data-fair-filter]").forEach(function(b){
+      b.addEventListener("click",function(){curFilter=b.getAttribute("data-fair-filter");render();});
+    });
+  }
+  function render(){
+    renderFilters();
+    var rows=shown();
+    if(!rows.length){
+      list.innerHTML='<div class="sf-call"><p class="sf-line">No fairs match that yet. Try ALL, or search a state like <b>Texas</b>.</p></div>';
+      status.textContent="No fairs match.";
+      return;
+    }
+    status.textContent=center?("Nearest to "+centerLabel+" first · "+rows.length+" fair"+(rows.length===1?"":"s"))
+      :(textMatch?rows.length+" fair"+(rows.length===1?"":"s")+" match":"Soonest fairs first · "+rows.length+" coming up");
+    list.innerHTML=rows.map(function(f){
+      var badges=f.types.map(function(t){return '<span class="fair-badge">'+BADGE[t]+'</span>';}).join("");
+      var dist=center?'<p class="sf-line">📍 About <b>'+Math.round(f._mi)+' miles</b> from '+esc(centerLabel)+'</p>':"";
+      var note=f.note?'<p class="sf-line">'+esc(f.note)+'</p>':"";
+      var dir="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(f.name+" "+f.town+" "+f.state);
+      return '<div class="sf-call"><h3 style="font-size:26px;">'+esc(f.name)+'</h3>'+
+        '<p style="margin:0 0 8px;">'+badges+'</p>'+
+        '<p class="sf-line">📅 <b>'+esc(f.dates)+'</b></p>'+
+        '<p class="sf-line">🏰 '+esc(f.town)+", "+esc(f.state)+'</p>'+dist+note+wxLine(f)+
+        '<div class="sf-links"><a target="_blank" rel="noopener" href="'+esc(f.url)+'">Check dates + tickets</a>'+
+        '<a target="_blank" rel="noopener" href="'+esc(dir)+'">Directions</a></div></div>';
+    }).join("");
+    rows.forEach(function(f){
+      var daysOut=Math.round((parseD(f.start)-today())/86400000);
+      if(daysOut<=10&&parseD(f.end)>=today())fetchWx(f);
+    });
+  }
+  function search(){
+    var q=(inp.value||"").trim();
+    center=null;centerLabel="";textMatch=null;
+    if(!q){render();return;}
+    var low=q.toLowerCase();
+    var hits=upcoming().filter(function(f){
+      return (f.name+" "+f.town+" "+f.state+" "+f.types.join(" ")).toLowerCase().indexOf(low)>=0;});
+    /* A state name or ZIP means "near me": geocode and sort nearest.
+       A fair/town name match just shows those fairs. */
+    var isZip=/^\d{5}$/.test(q);
+    if(hits.length&&!isZip&&q.length>2&&upcoming().some(function(f){
+        return f.name.toLowerCase().indexOf(low)>=0||f.town.toLowerCase()===low;})){
+      textMatch=hits;render();return;
+    }
+    status.textContent="Finding "+q+"…";
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(q))
+    .then(function(r){if(!r.ok)throw new Error("geo");return r.json();})
+    .then(function(j){
+      if(!j||!j.length)throw new Error("geo");
+      center={lat:+j[0].lat,lon:+j[0].lon};
+      centerLabel=(j[0].display_name||q).split(",").slice(0,2).join(",");
+      render();
+    }).catch(function(){
+      if(hits.length){textMatch=hits;render();}
+      else{status.textContent="Could not find "+q+". Try a town, state, or ZIP.";
+        list.innerHTML='<div class="sf-call"><p class="sf-line">No fairs match <b>'+esc(q)+'</b> yet.</p></div>';}
+    });
+  }
+  btn.addEventListener("click",search);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")search();});
+  var opened=false;
+  document.querySelectorAll('[data-thor-tab-btn="fairs"]').forEach(function(b){
+    b.addEventListener("click",function(){if(!opened){opened=true;render();}});
+  });
+  render();
  })();
  </script>
 
@@ -6815,7 +7005,7 @@ window.showThorTab = function (name) {
   });
   // TRAVEL menu: the goat tab lights while ROAD / RV / FLIGHTS is open,
   // and picking one closes the menu.
-  var inTravel = name === "roadwatch" || name === "rv" || name === "flights" || name === "surf";
+  var inTravel = name === "roadwatch" || name === "rv" || name === "flights" || name === "surf" || name === "fairs";
   document.querySelectorAll("[data-thor-travel-btn]").forEach(function (btn) {
     btn.classList.toggle("active", inTravel);
     btn.setAttribute("aria-selected", inTravel ? "true" : "false");
