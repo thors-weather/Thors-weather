@@ -1013,6 +1013,43 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
 .odin-card-count .odin-fest-box{font-size:26px;min-width:72px;padding:6px 10px}
 .odin-card-count .odin-fest-box small{font-size:10px}
 .odin-fest-flash{outline:4px solid #ffd76a !important;outline-offset:3px}
+
+/* ODIN'S RIDE — MAIN PAGE PLAYER (Thor Dec 23 2026): big watch button
+   under the gold countdown banner + ride box on the main page. At each
+   stop time that stop's video plays and STAYS in the player until the
+   next stop; earlier stops stay tappable to rewatch. Hides after
+   Dec 25 (same rule as the countdown banner). */
+.odin-watch-btn{display:block;width:calc(100% - 20px);max-width:880px;margin:12px auto 0;
+ box-sizing:border-box;padding:20px 12px;border:3px solid #7a5c00;border-radius:14px;
+ background:linear-gradient(180deg,#ffd76a,#d4af37);color:#14100a;cursor:pointer;
+ font-family:Arial,sans-serif;font-size:clamp(24px,6.5vw,38px);font-weight:900;
+ letter-spacing:.5px;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.55);
+ -webkit-tap-highlight-color:transparent;animation:odinWatchPulse 1.8s ease-in-out infinite}
+@keyframes odinWatchPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+@media (prefers-reduced-motion:reduce){.odin-watch-btn{animation:none}}
+.odin-ride-box{max-width:880px;margin:12px auto 0;width:calc(100% - 20px);box-sizing:border-box;
+ background:rgba(10,20,35,.92);border:2px solid #d4af37;border-radius:14px;
+ padding:14px 12px 16px;color:#f0f0eb;font-family:Georgia,'Times New Roman',serif;text-align:center}
+.odin-ride-box h2{color:#ffd76a;margin:2px 0 4px;font-size:clamp(24px,6vw,32px);letter-spacing:.5px}
+.odin-ride-status{font-size:clamp(18px,4.6vw,22px);color:#fff;margin:4px 0 2px;line-height:1.35}
+.odin-ride-next{font-size:16px;color:#ffe9a3;margin:2px 0 10px}
+#odinRideMap{height:300px;border:2px solid #d4af37;border-radius:12px;margin:0 0 12px;z-index:1}
+.odin-ride-playerwrap{position:relative;max-width:400px;margin:0 auto}
+#odinRidePlayer{width:100%;aspect-ratio:9/16;max-height:62vh;background:#000;
+ border:2px solid #d4af37;border-radius:12px;display:block}
+.odin-ride-now{font-size:19px;color:#ffd76a;margin:10px 0 2px;font-weight:bold}
+.odin-ride-counts{font-size:14px;color:#9fb4c8;margin:2px 0 8px}
+.odin-ride-tapplay{display:none;width:100%;margin:10px 0 0;padding:16px;border:none;border-radius:10px;
+ background:#d4af37;color:#14100a;font-size:22px;font-weight:bold;cursor:pointer;font-family:Arial,sans-serif}
+#odinRideStops{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow-y:auto;text-align:left}
+#odinRideStops li{padding:9px 8px;border-bottom:1px solid rgba(212,175,55,.18);font-size:16.5px}
+#odinRideStops li .t{color:#9fb4c8;font-size:13.5px}
+#odinRideStops li .c{color:#ffe9a3;font-size:13px;float:right}
+#odinRideStops li.ready{cursor:pointer}
+#odinRideStops li.ready:active{background:rgba(212,175,55,.18)}
+#odinRideStops li.now{background:rgba(212,175,55,.22);border-left:4px solid #ffd76a}
+#odinRideStops li.locked{opacity:.45}
+.odin-ride-note{font-size:13.5px;color:#8fa5ba;margin:10px 0 0;line-height:1.5}
 </style>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -1108,6 +1145,28 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     <span class="odin-fest-tap" id="odinFestTap">Tap to sign up ✉️</span>
   </span>
 </button>
+
+<!-- ODIN'S RIDE — MAIN PAGE PLAYER (Thor Dec 23 2026) -->
+<button type="button" class="odin-watch-btn" id="odinWatchBtn" style="display:none;">
+  🎄 TAP TO WATCH THE RIDE 🎄
+</button>
+<section class="odin-ride-box" id="odinRideBox" style="display:none;" aria-label="Odin's Ride — watch the ride">
+  <h2>✨ ODIN'S RIDE — LIVE ✨</h2>
+  <p class="odin-ride-status" id="odinRideStatus">The ride has not begun…</p>
+  <p class="odin-ride-next" id="odinRideNext"></p>
+  <div id="odinRideMap" aria-hidden="true"></div>
+  <div class="odin-ride-playerwrap">
+    <video id="odinRidePlayer" controls controlsList="nodownload" disablepictureinpicture
+           playsinline preload="metadata"></video>
+  </div>
+  <button type="button" class="odin-ride-tapplay" id="odinRideTapPlay">▶ TAP TO PLAY</button>
+  <p class="odin-ride-now" id="odinRideNow"></p>
+  <p class="odin-ride-counts" id="odinRideCounts"></p>
+  <ol id="odinRideStops"></ol>
+  <p class="odin-ride-note">Each stop plays at its time and stays here until the next stop —
+  tap any stop that has played to watch it again. Missed the start? The Asgard takeoff is stop one on the list.</p>
+</section>
+<!-- END ODIN'S RIDE MAIN PAGE PLAYER -->
 
 
 <!-- APP MODE: fixed bottom tab bar, WeatherBug-style (app only, hidden
@@ -1281,7 +1340,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     </div>
     <button type="submit" id="odinRemindBtn"
       style="width:100%;font-size:22px;font-weight:bold;padding:15px;border:none;border-radius:10px;background:#d4af37;color:#14100a;cursor:pointer;">REMIND ME</button>
-    <p id="odinRemindMsg" style="color:#ffd76a;font-size:17px;min-height:22px;margin:10px 0 0;"></p>
+    <div id="odinRemindMsg" role="status" aria-live="polite" style="display:none;margin:14px 0 0;padding:16px;border-radius:12px;font-size:19px;line-height:1.45;"></div>
     <p style="color:#cfe0f2;font-size:14px;margin:4px 0 0;">One email. No spam. Want off the list? Reply to the email or write battlethorr@gmail.com and we delete your address.</p>
   </form>
 </div>
@@ -1292,13 +1351,57 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
   // thorsweather.com, vercel.app and in the app WebView alike).
   var ENDPOINT="https://formsubmit.co/ajax/b283e32733cb69387339bc01cf5de887";
   var CLASSIC="https://formsubmit.co/b283e32733cb69387339bc01cf5de887";
-  function done(msg,btn,when){
-    msg.textContent="\u26a1 You're in! One email, "+when.toLowerCase()+".";
-    btn.disabled=true; btn.textContent="YOU'RE IN \u26a1"; f.reset();
+  var busy=false, dotsTimer=null;
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function whenWords(when){
+    return /20 minutes/.test(when)
+      ? "20 minutes before he rides \u2014 Dec 23, 11:40 PM Central"
+      : "the day before \u2014 Dec 23";
+  }
+  function show(msg,html,kind){
+    msg.style.display="block";
+    if(kind==="ok"){msg.style.background="#14532d";msg.style.border="3px solid #4ade80";msg.style.color="#ffffff";}
+    else if(kind==="err"){msg.style.background="#5b1616";msg.style.border="3px solid #f87171";msg.style.color="#ffffff";}
+    else{msg.style.background="rgba(212,175,55,0.22)";msg.style.border="3px solid #d4af37";msg.style.color="#ffe9a3";}
+    msg.innerHTML=html;
+  }
+  function stopDots(){if(dotsTimer){clearInterval(dotsTimer);dotsTimer=null;}}
+  function sending(msg,note){
+    var n=0;
+    function draw(){
+      n=(n%3)+1;
+      show(msg,"<b style=\"font-size:23px;\">\u23f3 SENDING"+Array(n+1).join(".")+"</b><br>"+
+        esc(note||"Hang on \u2014 do not tap again. If this takes more than a few seconds, we try a second way on our own."),"wait");
+    }
+    draw(); stopDots(); dotsTimer=setInterval(draw,500);
+  }
+  function done(msg,btn,email,when){
+    stopDots(); busy=false;
+    // Big banner that STAYS. No f.reset(): the email stays on screen
+    // so nobody wonders whether it went through.
+    show(msg,"<b style=\"font-size:28px;\">\u26a1 YOU'RE IN!</b><br>"+
+      "<b>You have been successfully entered.</b><br>"+
+      "One email to <b>"+esc(email)+"</b>, "+esc(whenWords(when))+".<br>"+
+      "<small>That is it \u2014 you do not need to do anything else.</small>","ok");
+    btn.disabled=true; btn.textContent="YOU'RE IN \u26a1";
+    btn.style.background="#4ade80"; btn.style.cursor="default";
+    var inp=document.getElementById("odinRemindEmail");
+    if(inp){inp.value=email; inp.disabled=true;}
+    Array.prototype.forEach.call(f.querySelectorAll('input[name="odinRemindWhen"]'),function(r){r.disabled=true;});
+    try{msg.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
+  }
+  function fail(msg,btn){
+    stopDots(); busy=false;
+    show(msg,"<b style=\"font-size:24px;\">\u274c DID NOT GO THROUGH</b><br>"+
+      "Your email is still in the box above \u2014 nothing was lost.<br>"+
+      "<b>Tap REMIND ME again.</b> If it still fails, check your signal and try once more.","err");
+    btn.disabled=false; btn.textContent="REMIND ME";
+    try{msg.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   }
   function classicPost(email,when,msg,btn){
     // No-CORS fallback: plain form POST into a hidden frame, so the
-    // signup still goes straight through if fetch is blocked.
+    // signup still goes straight through if fetch is blocked/slow.
+    sending(msg,"First way was slow \u2014 trying the second way now. Hang on, do not tap again.");
     var fr=document.createElement("iframe");
     fr.style.display="none"; fr.name="odinRemindFrame";
     document.body.appendChild(fr);
@@ -1312,41 +1415,59 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
       i.type="hidden"; i.name=k; i.value=fields[k]; cf.appendChild(i);
     }
     document.body.appendChild(cf);
-    var settled=false;
+    var settled=false, submitted=false;
     fr.onload=function(){
-      if(settled) return; settled=true;
-      done(msg,btn,when);
+      // Ignore the blank first load of the empty frame; only the
+      // load that answers our POST counts as success.
+      if(!submitted||settled) return; settled=true;
+      done(msg,btn,email,when);
       setTimeout(function(){fr.remove();cf.remove();},500);
     };
     setTimeout(function(){
       if(settled) return; settled=true;
-      btn.disabled=false; btn.textContent="REMIND ME";
-      msg.textContent="Did not go through. Tap REMIND ME again.";
+      fail(msg,btn);
       fr.remove(); cf.remove();
     },12000);
+    submitted=true;
     cf.submit();
   }
   f.addEventListener("submit",function(e){
     e.preventDefault();
+    if(busy) return;
     var email=document.getElementById("odinRemindEmail").value.trim();
     var when=(f.querySelector('input[name="odinRemindWhen"]:checked')||{}).value||"Day before (Dec 23)";
     var msg=document.getElementById("odinRemindMsg"), btn=document.getElementById("odinRemindBtn");
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent="That email looks off \u2014 check it and try again.";return;}
-    btn.disabled=true; btn.textContent="SENDING\u2026"; msg.textContent="";
-    fetch(ENDPOINT,{method:"POST",
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+      show(msg,"<b style=\"font-size:22px;\">\u274c THAT EMAIL LOOKS OFF</b><br>Check it and tap REMIND ME again.","err");
+      return;
+    }
+    busy=true;
+    btn.disabled=true; btn.textContent="SENDING\u2026";
+    sending(msg);
+    var settled=false;
+    function toClassic(){ if(settled) return; settled=true; classicPost(email,when,msg,btn); }
+    // 8-second fetch timeout -> classic fallback, so it can never
+    // sit "thinking" forever with no answer.
+    var timer=setTimeout(toClassic,8000);
+    var opts={method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
       body:JSON.stringify({_subject:"Odin's Ride reminder signup",email:email,_replyto:email,
-        remind_when:when,_template:"table",_captcha:"false",_url:location.href,_honey:""})})
+        remind_when:when,_template:"table",_captcha:"false",_url:location.href,_honey:""})};
+    var ctrl=null;
+    if(window.AbortController){ctrl=new AbortController();opts.signal=ctrl.signal;
+      setTimeout(function(){try{ctrl.abort();}catch(e){}},8000);}
+    fetch(ENDPOINT,opts)
     .then(function(r){return r.json();})
     .then(function(d){
+      if(settled) return;
       var ok=d&&(d.success===true||d.success==="true");
       // Before Thor's one-time activation click, FormSubmit holds the
       // signup and delivers it once activated \u2014 still received.
       var held=d&&/activ/i.test(d.message||"");
-      if(ok||held){ done(msg,btn,when); }
-      else { classicPost(email,when,msg,btn); }
+      if(ok||held){ settled=true; clearTimeout(timer); done(msg,btn,email,when); }
+      else { clearTimeout(timer); toClassic(); }
     })
-    .catch(function(){ classicPost(email,when,msg,btn); });
+    .catch(function(){ clearTimeout(timer); toClassic(); });
   });
 })();
 </script>
@@ -3032,7 +3153,7 @@ document.addEventListener("click", function(e){
       the card says when weather opens, never guessed numbers. -->
  <div class="card" id="fairsCard" data-thor-tab="fairs" style="display:none;background:rgba(10,20,35,0.65);border:1px solid rgba(201,162,39,0.55);">
   <h2 style="color:#ffc93c;margin:0 0 4px;font-size:34px;">🏰 FAIRS</h2>
-  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Renaissance, Viking, pirate, steampunk, and Celtic fairs — dates, town, and the weekend weather when it is close enough to call.</p>
+  <p style="color:#dfe9f5;margin:0 0 14px;font-size:18px;">Renaissance, Viking, pirate, steampunk, and Celtic fairs — dates, town, weekend weather, and a grounds finder on each fair to hunt a booth, act, or clan by name.</p>
   <label for="fairsSearchInput" style="display:block;color:#fff;font-weight:bold;margin-bottom:6px;font-size:18px;">ZIP, town, state, or fair name — a ZIP shows your state only</label>
   <input id="fairsSearchInput" type="text" autocomplete="off" placeholder="Example: 75651, Texas, California, Tampa"
     style="width:100%;box-sizing:border-box;padding:16px;font-size:20px;border-radius:14px;border:none;background:#fff;color:#111;">
@@ -3069,6 +3190,18 @@ document.addEventListener("click", function(e){
   .fair-filter{display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:999px;border:2px solid #ffc93c;background:transparent;color:#ffc93c;font-weight:bold;font-size:17px;cursor:pointer;min-height:52px;}
   .fair-filter.on{background:#ffc93c;color:#111;}
   .fair-badge{display:inline-block;margin:0 6px 6px 0;padding:4px 12px;border-radius:999px;border:1px solid #ffc93c;color:#ffd76a;font-size:14px;font-weight:bold;}
+  .fair-grounds-btn{width:100%;margin:14px 0 4px;padding:16px;font-size:19px;font-weight:bold;border:none;border-radius:14px;background:#ffc93c;color:#111;cursor:pointer;min-height:58px;}
+  .fair-grounds{margin-top:14px;padding:16px;border:2px solid rgba(255,201,60,.75);border-radius:16px;background:rgba(5,12,24,.82);}
+  .fair-grounds h4{color:#ffc93c;font-size:25px;margin:0 0 6px;}
+  .fair-zone{display:inline-block;margin:0 7px 8px 0;padding:11px 14px;border-radius:999px;border:2px solid #ffc93c;background:transparent;color:#ffd76a;font-weight:bold;font-size:16px;cursor:pointer;min-height:48px;}
+  .fair-zone.on{background:#ffc93c;color:#111;}
+  .fair-booth-input{width:100%;box-sizing:border-box;padding:15px;font-size:18px;border-radius:12px;border:none;background:#fff;color:#111;}
+  .fair-find-btn{width:100%;margin:10px 0;padding:15px;font-size:18px;font-weight:bold;border:none;border-radius:13px;background:#ffc93c;color:#111;cursor:pointer;min-height:54px;}
+  .fair-map-svg{width:100%;height:auto;display:block;border-radius:14px;border:2px solid #8a6d1f;background:#e8d9ae;}
+  .fair-result{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border:1px solid rgba(255,201,60,.7);border-radius:12px;background:rgba(255,201,60,.10);color:#fff;font-size:17px;cursor:pointer;}
+  .fair-addbooth{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,201,60,.45);}
+  .fair-addbooth label{display:block;color:#fff;font-weight:bold;margin:12px 0 6px;}
+  .fair-addbooth input,.fair-addbooth select{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:14px;font-size:17px;border-radius:12px;border:none;background:#fff;color:#111;}
  </style>
  <script>
  (function(){
@@ -3076,7 +3209,7 @@ document.addEventListener("click", function(e){
      Plain facts only; link out for tickets/details. Re-check
      monthly; past fairs drop off on their own. */
   var FAIRS=[
-   {name:"Yule Viking Festival",types:["viking"],start:"2026-12-19",end:"2026-12-20",dates:"Dec 19–20, 2026 · last weekend",town:"Gladewater",state:"TX",lat:32.54,lon:-94.95,url:"https://uppsala-events.com/pages/yule-viking-festival-2024",note:"Last weekend of the festival"},
+   {name:"Yule Viking Festival",types:["viking"],start:"2026-12-19",end:"2026-12-20",dates:"Dec 19–20, 2026 · last weekend",town:"Gladewater",state:"TX",lat:32.54,lon:-94.95,url:"https://uppsala-events.com/pages/yule-viking-festival-2024",note:"Last weekend of the festival",cost:"Adult $19 · youth 7–15 $7 · 6 & under free, before taxes/fees",addr:"14200 County Road 3104, Gladewater, TX 75647"},
    {name:"Texas Viking Festival",types:["viking"],start:"2026-12-19",end:"2026-12-20",dates:"Dec 19–20, 2026 · 10 AM–9 PM",town:"Paige",state:"TX",lat:30.23,lon:-97.10,url:"https://www.texasvikingfestival.com/",note:"Valkyrie Ranch, near Bastrop"},
    {name:"Faire of Champions",types:["ren","viking","pirate"],start:"2027-01-02",end:"2027-01-31",dates:"Jan 2–31, 2027 · weekends",town:"Palestine",state:"TX",lat:31.76,lon:-95.63,url:"https://medievalagenda.com/event/faire-of-champions/2027-01-02/",note:"Pirate weekend Jan 9–10 · Viking weekend Jan 23–24"},
    {name:"Kerrville Renaissance Festival",types:["ren"],start:"2027-01-16",end:"2027-01-31",dates:"Jan 16–31, 2027 · weekends",town:"Kerrville",state:"TX",lat:30.05,lon:-99.14,url:"https://gorenfest.com/faires/texas/",note:""},
@@ -3092,7 +3225,7 @@ document.addEventListener("click", function(e){
    {name:"Whitestown Viking Fest",types:["viking"],start:"2027-04-23",end:"2027-04-25",dates:"Apr 23–25, 2027",town:"Whitestown",state:"IN",lat:39.99,lon:-86.35,url:"https://whitestown.in.gov/wp-content/uploads/2026/09/2027-Viking-Fest-Vendor-Handbook.pdf",note:""},
    {name:"Great Northern Viking Festival",types:["viking"],start:"2027-06-12",end:"2027-06-13",dates:"Jun 12–13, 2027",town:"Mankato",state:"MN",lat:44.16,lon:-93.99,url:"https://greatnorthernvikingfestival.com/viking-festival",note:""},
    {name:"Vista Viking Festival",types:["viking"],start:"2027-09-18",end:"2027-09-19",dates:"Sep 18–19, 2027",town:"Vista",state:"CA",lat:33.20,lon:-117.24,url:"https://vistavikingfestival.com/",note:""},
-   {name:"Texas Renaissance Festival",types:["ren"],start:"2027-10-09",end:"2027-11-28",dates:"Oct 9–Nov 28, 2027 · weekends",town:"Todd Mission",state:"TX",lat:30.26,lon:-95.99,url:"https://larplay.com/blogs/guides/fall-renaissance-festivals",note:""},
+   {name:"Texas Renaissance Festival",types:["ren"],start:"2027-10-09",end:"2027-11-28",dates:"Oct 9–Nov 28, 2027 · weekends",town:"Todd Mission",state:"TX",lat:30.26,lon:-95.99,url:"https://www.texrenfest.com/vendors",note:"New Market Village",addr:"21778 FM 1774, Todd Mission, TX 77363"},
    {name:"The Great Dickens Christmas Fair",types:["steam"],start:"2026-12-19",end:"2026-12-20",dates:"Dec 19–20, 2026 · final weekend",town:"Daly City",state:"CA",lat:37.69,lon:-122.47,url:"https://dickensfair.com/media-info/",note:"Victorian London at the Cow Palace"},
    {name:"Acadiana Renaissance Faire",types:["ren","pirate","viking"],start:"2027-01-02",end:"2027-01-31",dates:"Jan 2–31, 2027 · weekends",town:"Ville Platte",state:"LA",lat:30.69,lon:-92.27,url:"https://www.acadianarenaissancefaire.com/event-details/acadiana-renaissance-faire-teat-2027-01-17-10-00",note:"Pirates weekend Jan 9–10"},
    {name:"Treasure Coast Renaissance Festival",types:["ren","pirate","viking"],start:"2027-01-09",end:"2027-02-14",dates:"Jan 9–Feb 14, 2027 · weekends",town:"Vero Beach",state:"FL",lat:27.64,lon:-80.40,url:"https://treasurecoastrenaissancefestival.com/",note:"Pirate Invasion Jan 16–17 · Viking weekend Feb 6–7"},
@@ -3244,6 +3377,22 @@ document.addEventListener("click", function(e){
   ];
   var LABEL={all:"ALL",ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK",celtic:"☘️ CELTIC"};
   var BADGE={ren:"⚔️ REN",viking:"🛡️ VIKING",pirate:"🏴‍☠️ PIRATE",steam:"⚙️ STEAMPUNK",celtic:"☘️ CELTIC"};
+  /* Checked booth / act / clan listings only (Thor, Dec 18 2026).
+     Schema: {fair:"exact fair name",kind:"booth|act|clan|food",name:"",what:"one plain line",
+     booth:"booth number / lane if checked",zone:"artisans|food|stages|clans|games|info",
+     url:"their own link out"}. Nothing shows until a send is checked by hand.
+     Never copy a fair's own grounds-map art or vendor list. */
+  var FAIR_BOOTHs=[];
+  var FAIR_ZONES={
+    info:{label:"ℹ️ INFO",x:500,y:610,walk:"From the front gate, stay on the main lane. Info is the first stop — ask there for the fair's own map and today's booth list."},
+    artisans:{label:"🛍️ BOOTHS / ARTISANS",x:205,y:405,walk:"From the front gate, follow the main lane in, then take the left-hand artisan lanes. Look for the booth sign and number."},
+    food:{label:"🍗 FOOD + DRINK",x:795,y:405,walk:"From the front gate, follow the main lane in, then take the right-hand food lanes."},
+    stages:{label:"🎭 ACTS / STAGES",x:500,y:190,walk:"From the front gate, follow the main lane straight back toward the stages. Check the show board for times."},
+    clans:{label:"🛡️ CLANS / CAMPS",x:205,y:185,walk:"From the front gate, follow the main lane in, then head left and back toward the clan camps."},
+    games:{label:"🏹 GAMES",x:795,y:185,walk:"From the front gate, follow the main lane in, then head right and back toward the games."},
+    help:{label:"✚ FIRST AID / RESTROOMS",x:795,y:610,walk:"From the front gate, stay near the main lane and look for first aid / restroom signs. Ask Info if you cannot spot them."}
+  };
+  var openGrounds=null, groundsZone="info";
   var inp=document.getElementById("fairsSearchInput"),
       btn=document.getElementById("fairsSearchBtn"),
       status=document.getElementById("fairsStatus"),
@@ -3313,6 +3462,113 @@ document.addEventListener("click", function(e){
       el.innerHTML="🌦️ Weather did not load — tap again in a bit. No guessing here.";
     });
   }
+  function boothsFor(f){return FAIR_BOOTHs.filter(function(b){return b.fair===f.name;});}
+  function groundsSvg(zoneKey){
+    var z=FAIR_ZONES[zoneKey]||FAIR_ZONES.info;
+    var pts=[[500,735],[500,650],[500,545]];
+    if(z.x<500)pts.push([355,500],[z.x+55,z.y+45]);
+    else if(z.x>500)pts.push([645,500],[z.x-55,z.y+45]);
+    else pts.push([500,390],[500,z.y+55]);
+    pts.push([z.x,z.y]);
+    var feet="",i;
+    for(i=0;i<pts.length-1;i++){
+      var a=pts[i],b=pts[i+1],steps=3,j;
+      for(j=1;j<=steps;j++){
+        var t=j/(steps+1),x=a[0]+(b[0]-a[0])*t+(j%2?13:-13),y=a[1]+(b[1]-a[1])*t;
+        feet+='<text x="'+Math.round(x)+'" y="'+Math.round(y)+'" font-size="34" text-anchor="middle">👣</text>';
+      }
+    }
+    function zoneBox(key,x,y,w,label,fill){
+      var on=key===zoneKey;
+      return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="92" rx="22" fill="'+fill+'" stroke="'+(on?"#b3001b":"#7a5b12")+'" stroke-width="'+(on?8:3)+'"/>'+
+      '<text x="'+(x+w/2)+'" y="'+(y+56)+'" font-size="27" font-weight="bold" text-anchor="middle" fill="#2b1d05">'+label+'</text></g>';
+    }
+    return '<svg class="fair-map-svg" viewBox="0 0 1000 780" role="img" aria-label="Simple fair grounds finder map with footprint trail from the front gate">'+
+      '<rect x="18" y="18" width="964" height="744" rx="42" fill="#ead9a8" stroke="#8a6d1f" stroke-width="6"/>'+
+      '<path d="M500 745 C500 620 500 520 500 150 M500 520 C360 500 250 470 205 405 M500 520 C640 500 750 470 795 405 M500 330 C360 300 255 250 205 190 M500 330 C640 300 745 250 795 190" fill="none" stroke="#b99b5f" stroke-width="42" stroke-linecap="round"/>'+
+      '<path d="M500 745 C500 620 500 520 500 150 M500 520 C360 500 250 470 205 405 M500 520 C640 500 750 470 795 405 M500 330 C360 300 255 250 205 190 M500 330 C640 300 745 250 795 190" fill="none" stroke="#fff3cf" stroke-width="5" stroke-dasharray="14 14"/>'+
+      zoneBox("clans",70,120,270,"CLANS / CAMPS","#c9d6a3")+
+      zoneBox("stages",365,105,270,"ACTS / STAGES","#f2c879")+
+      zoneBox("games",660,120,270,"GAMES","#c7b7e6")+
+      zoneBox("artisans",55,350,300,"BOOTHS / ARTISANS","#f0a868")+
+      zoneBox("food",645,350,300,"FOOD + DRINK","#a8d08d")+
+      zoneBox("info",365,555,270,"INFO","#9fc7e8")+
+      zoneBox("help",645,555,300,"FIRST AID / WC","#f3b8c6")+
+      '<circle cx="'+z.x+'" cy="'+z.y+'" r="25" fill="#b3001b" stroke="#fff" stroke-width="6"/><text x="'+z.x+'" y="'+(z.y+10)+'" font-size="30" text-anchor="middle">📍</text>'+
+      feet+
+      '<rect x="385" y="690" width="230" height="58" rx="16" fill="#3b2a10"/><text x="500" y="728" font-size="29" font-weight="bold" text-anchor="middle" fill="#ffd76a">FRONT GATE</text>'+
+      '<text x="500" y="68" font-size="34" font-weight="bold" text-anchor="middle" fill="#4a3208">FAIR GROUNDS FINDER</text>'+
+      '</svg>';
+  }
+  function groundsPanel(f){
+    if(openGrounds!==f.name)return "";
+    var mine=boothsFor(f);
+    var zones=Object.keys(FAIR_ZONES).map(function(k){
+      return '<button type="button" class="fair-zone'+(groundsZone===k?" on":"")+'" data-fair-zone="'+k+'">'+FAIR_ZONES[k].label+'</button>';
+    }).join("");
+    var official=f.mapUrl?('<p class="sf-line"><a target="_blank" rel="noopener" href="'+esc(f.mapUrl)+'">Open the fair’s own grounds map</a></p>')
+      :'<p class="sf-line">This is our simple finder map — not the fair’s own map. For the exact booth spot, use the fair’s own map at the gate or Info.</p>';
+    return '<div class="fair-grounds" data-grounds-panel="'+esc(f.name)+'">'+
+      '<h4>🗺️ Inside '+esc(f.name)+'</h4>'+
+      '<p class="sf-line">Type an artisan, vendor, act, or clan name. We show checked listings at this fair and walk you there with footprints from the front gate.</p>'+
+      '<label style="display:block;color:#fff;font-weight:bold;margin:12px 0 6px;">Find a booth / act / clan'+
+      '<input class="fair-booth-input" data-booth-search type="text" autocomplete="off" placeholder="Example: leather, blacksmith, clan name"></label>'+
+      '<button type="button" class="fair-find-btn" data-booth-find>👣 FIND IT</button>'+
+      '<div data-booth-results aria-live="polite"><p class="sf-line">'+(mine.length?(mine.length+" checked listing"+(mine.length===1?"":"s")+" at this fair. Type a name above."):"No booths, acts, or clans checked in at this fair yet. Tap a place below for the footprint walk, or add yours at the bottom.")+'</p></div>'+
+      '<p style="margin:12px 0 6px;">'+zones+'</p>'+
+      '<div data-grounds-map>'+groundsSvg(groundsZone)+'</div>'+
+      '<p class="sf-line" data-grounds-walk><b>👣 Walk:</b> '+esc(FAIR_ZONES[groundsZone].walk)+'</p>'+official+
+      '<form class="fair-addbooth" data-add-booth-form data-fair-name="'+esc(f.name)+'">'+
+      '<h4 style="font-size:23px;">ADD YOUR BOOTH / ACT / CLAN</h4>'+
+      '<p class="sf-line">Free listing. Send it, we check it, then it shows on this fair. No money runs through Thor — your link just goes out.</p>'+
+      '<label>Booth / act / clan name *<input name="booth_name" required maxlength="120" placeholder="Example: Thor’s Leather"></label>'+
+      '<label>What kind?<select name="booth_kind"><option value="booth">Booth / artisan / vendor</option><option value="act">Act / stage show</option><option value="clan">Clan / camp</option><option value="food">Food + drink</option><option value="shop">Online shop</option></select></label>'+
+      '<label>Booth number, lane, or nearest landmark<input name="booth_spot" maxlength="160" placeholder="Example: Booth 214, by the arena"></label>'+
+      '<label>What do you sell or do?<input name="booth_what" maxlength="160" placeholder="One plain line"></label>'+
+      '<label>Your link<input name="booth_url" type="url" maxlength="300" placeholder="https://…"></label>'+
+      '<label>Your email<input name="booth_email" type="email" maxlength="160" autocomplete="email" placeholder="So we can check it with you"></label>'+
+      '<input name="booth_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;">'+
+      '<button type="submit" class="fair-find-btn">SEND TO THOR</button>'+
+      '<p class="sf-line" data-add-booth-msg aria-live="polite"></p></form></div>';
+  }
+  function wireGrounds(f){
+    var panel=list.querySelector("[data-grounds-panel]");
+    if(!panel)return;
+    function setZone(k,walk){
+      groundsZone=k;
+      panel.querySelector("[data-grounds-map]").innerHTML=groundsSvg(k);
+      panel.querySelector("[data-grounds-walk]").innerHTML="<b>👣 Walk:</b> "+esc(walk||FAIR_ZONES[k].walk);
+      panel.querySelectorAll("[data-fair-zone]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-fair-zone")===k);});
+    }
+    panel.querySelectorAll("[data-fair-zone]").forEach(function(b){
+      b.addEventListener("click",function(){setZone(b.getAttribute("data-fair-zone"));});
+    });
+    var input=panel.querySelector("[data-booth-search]"),out=panel.querySelector("[data-booth-results]");
+    function find(){
+      var q=(input.value||"").trim().toLowerCase(),mine=boothsFor(f);
+      if(!q){out.innerHTML='<p class="sf-line">Type a name first — or tap BOOTHS / ARTISANS below and follow the footprints.</p>';return;}
+      var hits=mine.filter(function(b){return (b.name+" "+(b.what||"")+" "+(b.booth||"")+" "+b.kind).toLowerCase().indexOf(q)>=0;});
+      if(!hits.length){
+        out.innerHTML='<p class="sf-line">No checked listing for <b>'+esc(q)+'</b> at this fair yet. We will not fake a spot. Ask at Info for today’s booth list — footprints below walk you to Info.</p>';
+        setZone("info");return;
+      }
+      out.innerHTML=hits.map(function(b,i){
+        return '<button type="button" class="fair-result" data-booth-hit="'+i+'"><b>'+esc(b.name)+'</b> · '+esc(b.kind)+
+          (b.booth?("<br>📍 "+esc(b.booth)):"")+(b.what?("<br>"+esc(b.what)):"")+
+          (b.url?('<br><span style="color:#ffd76a;">Tap for footprint walk · link on their page</span>'):'<br><span style="color:#ffd76a;">Tap for footprint walk</span>')+'</button>';
+      }).join("");
+      out.querySelectorAll("[data-booth-hit]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          var b=hits[+btn.getAttribute("data-booth-hit")];
+          var zone=FAIR_ZONES[b.zone]?b.zone:(b.kind==="act"?"stages":b.kind==="clan"?"clans":b.kind==="food"?"food":"artisans");
+          setZone(zone,"From the front gate, follow the footprints to "+FAIR_ZONES[zone].label.replace(/^\S+\s/,"")+". Look for "+b.name+(b.booth?(" — "+b.booth):"")+".");
+          if(b.url)out.innerHTML+='<p class="sf-line"><a target="_blank" rel="noopener" href="'+esc(b.url)+'">Open '+esc(b.name)+' link</a></p>';
+        });
+      });
+    }
+    panel.querySelector("[data-booth-find]").addEventListener("click",find);
+    input.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();find();}});
+  }
   function renderFilters(){
     var up=upcoming().filter(function(f){return !stateFilter||f.state===stateFilter;});
     filt.innerHTML=["all","ren","viking","pirate","steam","celtic"].map(function(k){
@@ -3342,14 +3598,31 @@ document.addEventListener("click", function(e){
       var badges=f.types.map(function(t){return '<span class="fair-badge">'+BADGE[t]+'</span>';}).join("");
       var dist=center?'<p class="sf-line">📍 About <b>'+Math.round(f._mi)+' miles</b> from '+esc(centerLabel)+'</p>':"";
       var note=f.note?'<p class="sf-line">'+esc(f.note)+'</p>':"";
-      var dir="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(f.name+" "+f.town+" "+f.state);
+      var dir="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(f.addr||(f.name+" "+f.town+" "+f.state));
+      var cost='<p class="sf-line">🎟️ <b>Cost:</b> '+esc(f.cost||"check the tickets page")+'</p>';
+      var addr=f.addr?'<p class="sf-line">📍 '+esc(f.addr)+'</p>':"";
+      var open=openGrounds===f.name;
       return '<div class="sf-call"><h3 style="font-size:26px;">'+esc(f.name)+'</h3>'+
         '<p style="margin:0 0 8px;">'+badges+'</p>'+
         '<p class="sf-line">📅 <b>'+esc(f.dates)+'</b></p>'+
-        '<p class="sf-line">🏰 '+esc(f.town)+", "+esc(f.state)+'</p>'+dist+note+wxLine(f)+
+        '<p class="sf-line">🏰 '+esc(f.town)+", "+esc(f.state)+'</p>'+addr+dist+note+cost+wxLine(f)+
+        '<button type="button" class="fair-grounds-btn" data-grounds-toggle="'+esc(f.name)+'" aria-expanded="'+(open?"true":"false")+'">'+(open?"✕ CLOSE GROUNDS MAP":"🗺️ GROUNDS MAP + FIND A BOOTH 👣")+'</button>'+
+        groundsPanel(f)+
         '<div class="sf-links"><a target="_blank" rel="noopener" href="'+esc(f.url)+'">Check dates + tickets</a>'+
         '<a target="_blank" rel="noopener" href="'+esc(dir)+'">Directions</a></div></div>';
     }).join("");
+    list.querySelectorAll("[data-grounds-toggle]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var name=b.getAttribute("data-grounds-toggle");
+        openGrounds=(openGrounds===name)?null:name;
+        if(openGrounds)groundsZone="info";
+        render();
+        var panel=list.querySelector("[data-grounds-panel]");
+        if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+    });
+    var openFair=rows.filter(function(f){return f.name===openGrounds;})[0];
+    if(openFair)wireGrounds(openFair);
     rows.forEach(function(f){
       var daysOut=Math.round((parseD(f.start)-today())/86400000);
       if(daysOut<=10&&parseD(f.end)>=today())fetchWx(f);
@@ -3437,6 +3710,42 @@ document.addEventListener("click", function(e){
  })();
  </script>
 
+
+ <script>
+ (function(){
+  var ENDPOINT="https://formsubmit.co/ajax/b283e32733cb69387339bc01cf5de887";
+  var CLASSIC="https://formsubmit.co/b283e32733cb69387339bc01cf5de887";
+  document.addEventListener("submit",function(e){
+   var f=e.target;
+   if(!f||!f.hasAttribute||!f.hasAttribute("data-add-booth-form"))return;
+   e.preventDefault();
+   function val(n){var el=f.querySelector('[name="'+n+'"]');return el?el.value.trim():"";}
+   var btn=f.querySelector('button[type="submit"]'),msg=f.querySelector("[data-add-booth-msg]");
+   var email=val("booth_email");
+   var data={_subject:"Add my booth — Thor's Weather FAIRS",fair_name:f.getAttribute("data-fair-name"),
+     booth_name:val("booth_name"),booth_kind:val("booth_kind"),booth_spot:val("booth_spot"),
+     booth_what:val("booth_what"),booth_url:val("booth_url"),email:email,
+     _template:"table",_captcha:"false",_url:location.href,_honey:val("booth_honey")};
+   if(email)data._replyto=email;
+   function done(){msg.textContent="✓ Got it! We'll check it, then it shows on this fair.";btn.disabled=true;btn.textContent="SENT ✓";f.reset();}
+   if(data._honey){done();return;}
+   btn.disabled=true;btn.textContent="SENDING…";msg.textContent="";
+   function classic(){
+    var fr=document.createElement("iframe");fr.style.display="none";fr.name="addBoothFrame";document.body.appendChild(fr);
+    var cf=document.createElement("form");cf.method="POST";cf.action=CLASSIC;cf.target="addBoothFrame";cf.style.display="none";
+    for(var k in data){var i=document.createElement("input");i.type="hidden";i.name=k;i.value=data[k];cf.appendChild(i);}
+    document.body.appendChild(cf);var settled=false;
+    fr.onload=function(){if(settled)return;settled=true;done();setTimeout(function(){fr.remove();cf.remove();},500);};
+    setTimeout(function(){if(settled)return;settled=true;btn.disabled=false;btn.textContent="SEND TO THOR";msg.textContent="Did not go through. Tap SEND TO THOR again.";fr.remove();cf.remove();},12000);
+    cf.submit();
+   }
+   fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)})
+   .then(function(r){return r.json();})
+   .then(function(d){if(d&&(d.success===true||d.success==="true"||/activ/i.test(d.message||"")))done();else classic();})
+   .catch(function(){classic();});
+  });
+ })();
+ </script>
 
  <!-- WEATHER CAMS (Thor, Dec 17 2026): public cams only. Every tap
       goes straight to a cam picture or the owner's cam page — no
@@ -8943,6 +9252,243 @@ window.thorRenderHunt = function (place, data) {
 })();
 </script>
 <!-- END ODIN FESTIVE COUNTDOWN -->
+
+<script>
+/* ODIN'S RIDE — MAIN PAGE PLAYER (Thor Dec 23 2026).
+   - Big "TAP TO WATCH THE RIDE" button under the gold countdown banner.
+   - At each stop's time, that stop's video loads in the player, plays,
+     and STAYS there (last frame) until the next stop's time. A visitor
+     who comes in late lands on the current stop — nothing is missed.
+   - Any stop whose time has passed stays tappable in the list to
+     rewatch. When the next stop's time hits, the player rotates to it.
+   - Counting: there is NO counter endpoint in this repo (FormSubmit is
+     the email signup only — sending a play count there would spam
+     Thor's inbox), so plays / watch-starts are counted per stop in
+     this device's localStorage and shown on the page. Counts are
+     per-device until a real counter endpoint exists.
+   - No download: controlsList="nodownload", picture-in-picture off,
+     right-click / long-press save blocked on the player.
+   - ?test=1 compresses the ride: departure + one stop every 8 seconds,
+     all stops unlocked, so Thor can click through it any time.
+   - Whole feature hides after Dec 25 (Dec 26 06:00 UTC), same rule as
+     the countdown banner. All times Central (CST = UTC-6). */
+(function () {
+  var TEST = /[?&]test=1/.test(location.search);
+  var HIDE = Date.UTC(2026, 11, 26, 6, 0, 0);
+  var DEPART = Date.UTC(2026, 11, 24, 5, 30, 0); // 11:30 PM CST Dec 23
+  // [name, file, UTC time, lat, lon, Central label]
+  var STOPS = [
+    ["Asgard — the takeoff", "00-asgard.mp4", Date.UTC(2026,11,24,5,30), 70.0, -19.0, "11:30 PM Dec 23"],
+    ["Christmas Island", "01-christmas-island.mp4", Date.UTC(2026,11,24,6,3), 1.9, -157.4, "12:03 AM"],
+    ["Auckland, New Zealand", "02-auckland.mp4", Date.UTC(2026,11,24,6,26), -36.8, 174.8, "12:26 AM"],
+    ["Sydney, Australia", "03-sydney.mp4", Date.UTC(2026,11,24,8,24), -33.9, 151.2, "2:24 AM"],
+    ["Tokyo, Japan", "04-tokyo.mp4", Date.UTC(2026,11,24,9,21), 35.7, 139.7, "3:21 AM"],
+    ["Beijing, China", "05-beijing.mp4", Date.UTC(2026,11,24,11,18), 39.9, 116.4, "5:18 AM"],
+    ["Bangkok, Thailand", "06-bangkok.mp4", Date.UTC(2026,11,24,12,37), 13.8, 100.5, "6:37 AM"],
+    ["Dhaka, Bangladesh", "07-dhaka.mp4", Date.UTC(2026,11,24,13,28), 23.8, 90.4, "7:28 AM"],
+    ["Delhi, India", "08-delhi.mp4", Date.UTC(2026,11,24,14,34), 28.6, 77.2, "8:34 AM"],
+    ["Karachi, Pakistan", "09-karachi.mp4", Date.UTC(2026,11,24,15,25), 24.9, 67.0, "9:25 AM"],
+    ["Dubai, UAE", "10-dubai.mp4", Date.UTC(2026,11,24,16,23), 25.2, 55.3, "10:23 AM"],
+    ["Riyadh, Saudi Arabia", "11-riyadh.mp4", Date.UTC(2026,11,24,17,6), 24.7, 46.7, "11:06 AM"],
+    ["Moscow, Russia", "12-moscow.mp4", Date.UTC(2026,11,24,17,52), 55.8, 37.6, "11:52 AM"],
+    ["Cairo, Egypt", "13-cairo.mp4", Date.UTC(2026,11,24,18,24), 30.0, 31.2, "12:24 PM"],
+    ["Istanbul, Türkiye", "14-istanbul.mp4", Date.UTC(2026,11,24,18,35), 41.0, 28.9, "12:35 PM"],
+    ["Johannesburg, South Africa", "15-johannesburg.mp4", Date.UTC(2026,11,24,18,40), -26.2, 28.0, "12:40 PM"],
+    ["Athens, Greece", "16-athens.mp4", Date.UTC(2026,11,24,19,1), 38.0, 23.7, "1:01 PM"],
+    ["Berlin, Germany", "17-berlin.mp4", Date.UTC(2026,11,24,19,53), 52.5, 13.4, "1:53 PM"],
+    ["Paris, France", "18-paris.mp4", Date.UTC(2026,11,24,20,48), 48.9, 2.4, "2:48 PM"],
+    ["London, England", "19-london.mp4", Date.UTC(2026,11,24,21,0), 51.5, -0.1, "3:00 PM"],
+    ["Reykjavík, Iceland", "20-reykjavik.mp4", Date.UTC(2026,11,24,22,49), 64.1, -21.9, "4:49 PM"],
+    ["São Paulo, Brazil", "21-sao-paulo.mp4", Date.UTC(2026,11,25,0,53), -23.6, -46.6, "6:53 PM"],
+    ["Buenos Aires, Argentina", "22-buenos-aires.mp4", Date.UTC(2026,11,25,1,52), -34.6, -58.4, "7:52 PM"],
+    ["Santiago, Chile", "23-santiago.mp4", Date.UTC(2026,11,25,2,53), -33.4, -70.7, "8:53 PM"],
+    ["New York City, USA", "24-new-york.mp4", Date.UTC(2026,11,25,3,10), 40.7, -74.0, "9:10 PM"],
+    ["Toronto, Canada", "25-toronto.mp4", Date.UTC(2026,11,25,3,37), 43.7, -79.4, "9:37 PM"],
+    ["Chicago, USA", "26-chicago.mp4", Date.UTC(2026,11,25,4,18), 41.9, -87.6, "10:18 PM"],
+    ["Texas, USA", "27-texas.mp4", Date.UTC(2026,11,25,4,52), 32.7, -94.5, "10:52 PM"],
+    ["Mexico City, Mexico", "28-mexico-city.mp4", Date.UTC(2026,11,25,5,15), 19.4, -99.1, "11:15 PM"],
+    ["Denver, USA", "29-denver.mp4", Date.UTC(2026,11,25,5,45), 39.7, -105.0, "11:45 PM"],
+    ["Los Angeles, USA", "30-los-angeles.mp4", Date.UTC(2026,11,25,6,51), 34.1, -118.2, "12:51 AM Dec 25"],
+    ["Anchorage, Alaska, USA", "31-anchorage.mp4", Date.UTC(2026,11,25,9,29), 61.2, -149.9, "3:29 AM Dec 25"],
+    ["Honolulu, Hawaii, USA", "32-honolulu.mp4", Date.UTC(2026,11,25,10,9), 21.3, -157.8, "4:09 AM Dec 25"]
+  ];
+  var btn = document.getElementById("odinWatchBtn");
+  var box = document.getElementById("odinRideBox");
+  if (!btn || !box) return;
+  if (!TEST && Date.now() >= HIDE) { btn.style.display = "none"; box.style.display = "none"; return; }
+  btn.style.display = "block"; box.style.display = "block";
+
+  var statusEl = document.getElementById("odinRideStatus");
+  var nextEl = document.getElementById("odinRideNext");
+  var nowEl = document.getElementById("odinRideNow");
+  var countsEl = document.getElementById("odinRideCounts");
+  var listEl = document.getElementById("odinRideStops");
+  var tapPlayBtn = document.getElementById("odinRideTapPlay");
+  var video = document.getElementById("odinRidePlayer");
+
+  /* test mode: shift the whole schedule so departure is "now" */
+  var t0 = Date.now();
+  function stopTime(i) {
+    if (TEST) return t0 + i * 8000;
+    return STOPS[i][2];
+  }
+  function currentIdx(now) {
+    var idx = -1;
+    for (var i = 0; i < STOPS.length; i++) { if (now >= stopTime(i)) idx = i; else break; }
+    return idx;
+  }
+
+  /* ---- counting (per-device localStorage; no endpoint in repo) ---- */
+  var CKEY = "odinRideCountsV1";
+  var counts = {};
+  try { counts = JSON.parse(localStorage.getItem(CKEY) || "{}") || {}; } catch (e) { counts = {}; }
+  function bump(i, kind) {
+    var k = STOPS[i][1];
+    if (!counts[k]) counts[k] = { plays: 0, watches: 0 };
+    counts[k][kind]++;
+    try { localStorage.setItem(CKEY, JSON.stringify(counts)); } catch (e) {}
+    renderCounts();
+  }
+  function totals() {
+    var p = 0, w = 0;
+    for (var k in counts) { p += counts[k].plays || 0; w += counts[k].watches || 0; }
+    return [p, w];
+  }
+  function renderCounts() {
+    var t = totals();
+    countsEl.textContent = "Plays tapped: " + t[0] + " · Watches started: " + t[1] + " (counted on this device)";
+    Array.prototype.forEach.call(listEl.children, function (li) {
+      var i = +li.getAttribute("data-i");
+      var c = counts[STOPS[i][1]];
+      var cel = li.querySelector(".c");
+      if (cel) cel.textContent = c ? ("▶ " + c.plays + " · 👁 " + c.watches) : "";
+    });
+  }
+
+  /* ---- stop list ---- */
+  STOPS.forEach(function (s, i) {
+    var li = document.createElement("li");
+    li.setAttribute("data-i", i);
+    li.innerHTML = "";
+    var name = document.createElement("span"); name.textContent = s[0];
+    var t = document.createElement("span"); t.className = "t"; t.textContent = " — " + s[5] + " Central";
+    var c = document.createElement("span"); c.className = "c";
+    li.appendChild(name); li.appendChild(t); li.appendChild(c);
+    li.addEventListener("click", function () {
+      if (!unlocked(i)) return;
+      bump(i, "plays");
+      loadStop(i, true);
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    listEl.appendChild(li);
+  });
+  function unlocked(i) { return TEST || Date.now() >= stopTime(i); }
+
+  /* ---- player ---- */
+  var loadedIdx = -1, watchCountedFor = -1;
+  video.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  video.addEventListener("playing", function () {
+    tapPlayBtn.style.display = "none";
+    if (loadedIdx >= 0 && watchCountedFor !== loadedIdx) { watchCountedFor = loadedIdx; bump(loadedIdx, "watches"); }
+  });
+  function tryPlay() {
+    var p = video.play();
+    if (p && p.catch) p.catch(function () { tapPlayBtn.style.display = "block"; });
+  }
+  tapPlayBtn.addEventListener("click", function () { tryPlay(); });
+  function loadStop(i, autoplay) {
+    loadedIdx = i; watchCountedFor = -1;
+    var src = "odin-segments/" + STOPS[i][1];
+    if (video.getAttribute("src") !== src) video.setAttribute("src", src);
+    video.load();
+    nowEl.textContent = "Now showing: " + STOPS[i][0] + " — " + STOPS[i][5] + " Central";
+    tapPlayBtn.style.display = "none";
+    Array.prototype.forEach.call(listEl.children, function (li) {
+      li.classList.toggle("now", +li.getAttribute("data-i") === i);
+    });
+    if (autoplay) tryPlay();
+  }
+
+  btn.addEventListener("click", function () {
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    var idx = currentIdx(Date.now());
+    if (idx < 0) idx = 0; // before departure: the Asgard takeoff is the preview
+    if (loadedIdx !== idx) loadStop(idx, false);
+    bump(idx, "plays");
+    setTimeout(tryPlay, 350);
+  });
+
+  /* ---- tracker map (same look as odins-ride.html) ---- */
+  var marker = null, trail = null;
+  try {
+    if (window.L) {
+      var map = L.map("odinRideMap", { worldCopyJump: true }).setView([25, 0], 2);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 18, attribution: "Esri, Maxar, Earthstar Geographics"
+      }).addTo(map);
+      var dot = L.divIcon({ className: "", html: '<div style="background:#ffd76a;border:3px solid #7a5c00;border-radius:50%;width:16px;height:16px;box-shadow:0 0 18px 6px rgba(255,215,106,.65);"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+      marker = L.marker([STOPS[0][3], STOPS[0][4]], { icon: dot }).addTo(map);
+      trail = L.polyline([], { color: "#ffd76a", weight: 2, opacity: 0.7 }).addTo(map);
+      setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 600);
+    }
+  } catch (e) { marker = null; }
+
+  /* ---- schedule tick ---- */
+  function fmtLeft(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+    return (h > 0 ? h + "h " : "") + m + "m " + ss + "s";
+  }
+  function tick() {
+    var now = Date.now();
+    if (!TEST && now >= HIDE) { btn.style.display = "none"; box.style.display = "none"; return; }
+    var idx = currentIdx(now);
+    /* unlock states + check marks */
+    Array.prototype.forEach.call(listEl.children, function (li) {
+      var i = +li.getAttribute("data-i");
+      var un = unlocked(i);
+      li.classList.toggle("ready", un);
+      li.classList.toggle("locked", !un);
+      var name = li.firstChild;
+      if (name) name.textContent = (un ? "✓ " : "🔒 ") + STOPS[i][0];
+    });
+    if (idx < 0) {
+      statusEl.textContent = "🐎 Odin leaves Asgard at 11:30 PM Central tonight — the takeoff video is ready below.";
+      nextEl.textContent = "First stop: Christmas Island, 12:03 AM Central · takeoff in " + fmtLeft(stopTime(0) - now);
+      if (loadedIdx !== 0) loadStop(0, false);
+      return;
+    }
+    var s = STOPS[idx];
+    statusEl.textContent = "🎁 Just visited: " + s[0];
+    var nxt = STOPS[idx + 1];
+    nextEl.textContent = nxt ? ("Next stop: " + nxt[0] + " at " + nxt[5] + " Central · in " + fmtLeft(stopTime(idx + 1) - now))
+                             : "🌅 That was the last stop — the ride is complete. Every stop stays above to watch again.";
+    /* rotate: a new stop's time has come — it takes the player */
+    if (loadedIdx !== idx) loadStop(idx, true);
+    /* map: marker lerps from current stop toward the next */
+    if (marker) {
+      var lat = s[3], lon = s[4];
+      if (nxt) {
+        var f = Math.min(1, Math.max(0, (now - stopTime(idx)) / (stopTime(idx + 1) - stopTime(idx))));
+        lat = s[3] + (nxt[3] - s[3]) * f;
+        var dl = nxt[4] - s[4]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
+        lon = s[4] + dl * f; if (lon > 180) lon -= 360; if (lon < -180) lon += 360;
+      }
+      marker.setLatLng([lat, lon]);
+      var pts = [];
+      for (var i = 0; i <= idx; i++) pts.push([STOPS[i][3], STOPS[i][4]]);
+      pts.push([lat, lon]);
+      trail.setLatLngs(pts);
+    }
+    renderCounts();
+  }
+  renderCounts();
+  tick();
+  setInterval(tick, TEST ? 500 : 5000);
+})();
+</script>
+<!-- END ODIN'S RIDE MAIN PAGE PLAYER -->
+
 </body>
 </html>
  

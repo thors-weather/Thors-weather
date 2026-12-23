@@ -102,7 +102,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
     </div>
     <button type="submit" id="odinRemindBtn"
       style="width:100%;font-size:22px;font-weight:bold;padding:15px;border:none;border-radius:10px;background:#d4af37;color:#14100a;cursor:pointer;">REMIND ME</button>
-    <p id="odinRemindMsg" style="color:#ffd76a;font-size:17px;min-height:22px;margin:10px 0 0;"></p>
+    <div id="odinRemindMsg" role="status" aria-live="polite" style="display:none;margin:14px 0 0;padding:16px;border-radius:12px;font-size:19px;line-height:1.45;"></div>
     <p style="color:#cfe0f2;font-size:14px;margin:4px 0 0;">One email. No spam. Want off the list? Reply to the email or write battlethorr@gmail.com and we delete your address.</p>
   </form>
 </div>
@@ -113,13 +113,57 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
   // thorsweather.com, vercel.app and in the app WebView alike).
   var ENDPOINT="https://formsubmit.co/ajax/b283e32733cb69387339bc01cf5de887";
   var CLASSIC="https://formsubmit.co/b283e32733cb69387339bc01cf5de887";
-  function done(msg,btn,when){
-    msg.textContent="\u26a1 You're in! One email, "+when.toLowerCase()+".";
-    btn.disabled=true; btn.textContent="YOU'RE IN \u26a1"; f.reset();
+  var busy=false, dotsTimer=null;
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function whenWords(when){
+    return /20 minutes/.test(when)
+      ? "20 minutes before he rides \u2014 Dec 23, 11:40 PM Central"
+      : "the day before \u2014 Dec 23";
+  }
+  function show(msg,html,kind){
+    msg.style.display="block";
+    if(kind==="ok"){msg.style.background="#14532d";msg.style.border="3px solid #4ade80";msg.style.color="#ffffff";}
+    else if(kind==="err"){msg.style.background="#5b1616";msg.style.border="3px solid #f87171";msg.style.color="#ffffff";}
+    else{msg.style.background="rgba(212,175,55,0.22)";msg.style.border="3px solid #d4af37";msg.style.color="#ffe9a3";}
+    msg.innerHTML=html;
+  }
+  function stopDots(){if(dotsTimer){clearInterval(dotsTimer);dotsTimer=null;}}
+  function sending(msg,note){
+    var n=0;
+    function draw(){
+      n=(n%3)+1;
+      show(msg,"<b style=\"font-size:23px;\">\u23f3 SENDING"+Array(n+1).join(".")+"</b><br>"+
+        esc(note||"Hang on \u2014 do not tap again. If this takes more than a few seconds, we try a second way on our own."),"wait");
+    }
+    draw(); stopDots(); dotsTimer=setInterval(draw,500);
+  }
+  function done(msg,btn,email,when){
+    stopDots(); busy=false;
+    // Big banner that STAYS. No f.reset(): the email stays on screen
+    // so nobody wonders whether it went through.
+    show(msg,"<b style=\"font-size:28px;\">\u26a1 YOU'RE IN!</b><br>"+
+      "<b>You have been successfully entered.</b><br>"+
+      "One email to <b>"+esc(email)+"</b>, "+esc(whenWords(when))+".<br>"+
+      "<small>That is it \u2014 you do not need to do anything else.</small>","ok");
+    btn.disabled=true; btn.textContent="YOU'RE IN \u26a1";
+    btn.style.background="#4ade80"; btn.style.cursor="default";
+    var inp=document.getElementById("odinRemindEmail");
+    if(inp){inp.value=email; inp.disabled=true;}
+    Array.prototype.forEach.call(f.querySelectorAll('input[name="odinRemindWhen"]'),function(r){r.disabled=true;});
+    try{msg.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
+  }
+  function fail(msg,btn){
+    stopDots(); busy=false;
+    show(msg,"<b style=\"font-size:24px;\">\u274c DID NOT GO THROUGH</b><br>"+
+      "Your email is still in the box above \u2014 nothing was lost.<br>"+
+      "<b>Tap REMIND ME again.</b> If it still fails, check your signal and try once more.","err");
+    btn.disabled=false; btn.textContent="REMIND ME";
+    try{msg.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   }
   function classicPost(email,when,msg,btn){
     // No-CORS fallback: plain form POST into a hidden frame, so the
-    // signup still goes straight through if fetch is blocked.
+    // signup still goes straight through if fetch is blocked/slow.
+    sending(msg,"First way was slow \u2014 trying the second way now. Hang on, do not tap again.");
     var fr=document.createElement("iframe");
     fr.style.display="none"; fr.name="odinRemindFrame";
     document.body.appendChild(fr);
@@ -133,41 +177,59 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
       i.type="hidden"; i.name=k; i.value=fields[k]; cf.appendChild(i);
     }
     document.body.appendChild(cf);
-    var settled=false;
+    var settled=false, submitted=false;
     fr.onload=function(){
-      if(settled) return; settled=true;
-      done(msg,btn,when);
+      // Ignore the blank first load of the empty frame; only the
+      // load that answers our POST counts as success.
+      if(!submitted||settled) return; settled=true;
+      done(msg,btn,email,when);
       setTimeout(function(){fr.remove();cf.remove();},500);
     };
     setTimeout(function(){
       if(settled) return; settled=true;
-      btn.disabled=false; btn.textContent="REMIND ME";
-      msg.textContent="Did not go through. Tap REMIND ME again.";
+      fail(msg,btn);
       fr.remove(); cf.remove();
     },12000);
+    submitted=true;
     cf.submit();
   }
   f.addEventListener("submit",function(e){
     e.preventDefault();
+    if(busy) return;
     var email=document.getElementById("odinRemindEmail").value.trim();
     var when=(f.querySelector('input[name="odinRemindWhen"]:checked')||{}).value||"Day before (Dec 23)";
     var msg=document.getElementById("odinRemindMsg"), btn=document.getElementById("odinRemindBtn");
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent="That email looks off \u2014 check it and try again.";return;}
-    btn.disabled=true; btn.textContent="SENDING\u2026"; msg.textContent="";
-    fetch(ENDPOINT,{method:"POST",
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+      show(msg,"<b style=\"font-size:22px;\">\u274c THAT EMAIL LOOKS OFF</b><br>Check it and tap REMIND ME again.","err");
+      return;
+    }
+    busy=true;
+    btn.disabled=true; btn.textContent="SENDING\u2026";
+    sending(msg);
+    var settled=false;
+    function toClassic(){ if(settled) return; settled=true; classicPost(email,when,msg,btn); }
+    // 8-second fetch timeout -> classic fallback, so it can never
+    // sit "thinking" forever with no answer.
+    var timer=setTimeout(toClassic,8000);
+    var opts={method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
       body:JSON.stringify({_subject:"Odin's Ride reminder signup",email:email,_replyto:email,
-        remind_when:when,_template:"table",_captcha:"false",_url:location.href,_honey:""})})
+        remind_when:when,_template:"table",_captcha:"false",_url:location.href,_honey:""})};
+    var ctrl=null;
+    if(window.AbortController){ctrl=new AbortController();opts.signal=ctrl.signal;
+      setTimeout(function(){try{ctrl.abort();}catch(e){}},8000);}
+    fetch(ENDPOINT,opts)
     .then(function(r){return r.json();})
     .then(function(d){
+      if(settled) return;
       var ok=d&&(d.success===true||d.success==="true");
       // Before Thor's one-time activation click, FormSubmit holds the
       // signup and delivers it once activated \u2014 still received.
       var held=d&&/activ/i.test(d.message||"");
-      if(ok||held){ done(msg,btn,when); }
-      else { classicPost(email,when,msg,btn); }
+      if(ok||held){ settled=true; clearTimeout(timer); done(msg,btn,email,when); }
+      else { clearTimeout(timer); toClassic(); }
     })
-    .catch(function(){ classicPost(email,when,msg,btn); });
+    .catch(function(){ clearTimeout(timer); toClassic(); });
   });
 })();
 </script>
