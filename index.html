@@ -1035,6 +1035,13 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
 .odin-ride-next{font-size:16px;color:#ffe9a3;margin:2px 0 10px}
 #odinRideMap{height:300px;border:2px solid #d4af37;border-radius:12px;margin:0 0 12px;z-index:1}
 .odin-ride-playerwrap{position:relative;max-width:400px;margin:0 auto}
+.odin-ride-pre{display:none;text-align:center;background:#0a1522;border:2px solid #d4af37;
+ border-radius:12px;padding:18px 10px 14px}
+.odin-ride-hammer{display:block;margin:0 auto;max-width:62%;max-height:300px;width:auto;height:auto}
+.odin-ride-prelabel{color:#ffe9a3;font-size:16px;font-weight:bold;letter-spacing:2px;margin:10px 0 0}
+.odin-ride-bigcount{color:#ffd76a;font-weight:bold;font-variant-numeric:tabular-nums;
+ font-size:clamp(46px,13vw,74px);line-height:1.1;margin:2px 0 0;text-shadow:0 0 22px rgba(255,215,106,.45)}
+.odin-ride-preline{color:#fff;font-size:17px;margin:4px 0 2px}
 #odinRidePlayer{width:100%;aspect-ratio:9/16;max-height:62vh;background:#000;
  border:2px solid #d4af37;border-radius:12px;display:block}
 .odin-ride-now{font-size:19px;color:#ffd76a;margin:10px 0 2px;font-weight:bold}
@@ -1156,6 +1163,12 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
   <p class="odin-ride-next" id="odinRideNext"></p>
   <div id="odinRideMap" aria-hidden="true"></div>
   <div class="odin-ride-playerwrap">
+    <div class="odin-ride-pre" id="odinRidePre">
+      <img class="odin-ride-hammer" src="a_clean_high_detail_fantasy_styled_icon_illustra.png" alt="Thor's hammer, Mjolnir">
+      <p class="odin-ride-prelabel">⚡ ODIN LEAVES ASGARD IN ⚡</p>
+      <p class="odin-ride-bigcount" id="odinRideBigCount">--:--:--</p>
+      <p class="odin-ride-preline">11:30 PM Central tonight — the takeoff plays right here.</p>
+    </div>
     <video id="odinRidePlayer" controls controlsList="nodownload" disablepictureinpicture
            playsinline preload="metadata"></video>
   </div>
@@ -9268,6 +9281,10 @@ window.thorRenderHunt = function (place, data) {
      per-device until a real counter endpoint exists.
    - No download: controlsList="nodownload", picture-in-picture off,
      right-click / long-press save blocked on the player.
+   - Before departure (11:30 PM CST Dec 23) the player area shows NO
+     video: Thor's hammer (Mjolnir) picture + a BIG live countdown to
+     departure. At 11:30 PM the Asgard segment loads and plays, then
+     the rotation above takes over.
    - ?test=1 compresses the ride: departure + one stop every 8 seconds,
      all stops unlocked, so Thor can click through it any time.
    - Whole feature hides after Dec 25 (Dec 26 06:00 UTC), same rule as
@@ -9325,6 +9342,8 @@ window.thorRenderHunt = function (place, data) {
   var listEl = document.getElementById("odinRideStops");
   var tapPlayBtn = document.getElementById("odinRideTapPlay");
   var video = document.getElementById("odinRidePlayer");
+  var preEl = document.getElementById("odinRidePre");
+  var bigCountEl = document.getElementById("odinRideBigCount");
 
   /* test mode: shift the whole schedule so departure is "now" */
   var t0 = Date.now();
@@ -9397,6 +9416,8 @@ window.thorRenderHunt = function (place, data) {
   }
   tapPlayBtn.addEventListener("click", function () { tryPlay(); });
   function loadStop(i, autoplay) {
+    if (preEl) preEl.style.display = "none";
+    video.style.display = "block";
     loadedIdx = i; watchCountedFor = -1;
     var src = "odin-segments/" + STOPS[i][1];
     if (video.getAttribute("src") !== src) video.setAttribute("src", src);
@@ -9412,7 +9433,7 @@ window.thorRenderHunt = function (place, data) {
   btn.addEventListener("click", function () {
     box.scrollIntoView({ behavior: "smooth", block: "start" });
     var idx = currentIdx(Date.now());
-    if (idx < 0) idx = 0; // before departure: the Asgard takeoff is the preview
+    if (idx < 0) return; // before departure: no video yet — the hammer + countdown is showing
     if (loadedIdx !== idx) loadStop(idx, false);
     bump(idx, "plays");
     setTimeout(tryPlay, 350);
@@ -9439,6 +9460,12 @@ window.thorRenderHunt = function (place, data) {
     var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
     return (h > 0 ? h + "h " : "") + m + "m " + ss + "s";
   }
+  function fmtBig(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return p(h) + ":" + p(m) + ":" + p(ss);
+  }
   function tick() {
     var now = Date.now();
     if (!TEST && now >= HIDE) { btn.style.display = "none"; box.style.display = "none"; return; }
@@ -9453,11 +9480,18 @@ window.thorRenderHunt = function (place, data) {
       if (name) name.textContent = (un ? "✓ " : "🔒 ") + STOPS[i][0];
     });
     if (idx < 0) {
-      statusEl.textContent = "🐎 Odin leaves Asgard at 11:30 PM Central tonight — the takeoff video is ready below.";
+      /* before departure: NO video — Thor's hammer + the big countdown */
+      if (preEl) preEl.style.display = "block";
+      video.style.display = "none";
+      tapPlayBtn.style.display = "none";
+      nowEl.textContent = "";
+      if (bigCountEl) bigCountEl.textContent = fmtBig(stopTime(0) - now);
+      statusEl.textContent = "🐎 Odin leaves Asgard at 11:30 PM Central tonight.";
       nextEl.textContent = "First stop: Christmas Island, 12:03 AM Central · takeoff in " + fmtLeft(stopTime(0) - now);
-      if (loadedIdx !== 0) loadStop(0, false);
       return;
     }
+    if (preEl) preEl.style.display = "none";
+    video.style.display = "block";
     var s = STOPS[idx];
     statusEl.textContent = "🎁 Just visited: " + s[0];
     var nxt = STOPS[idx + 1];
@@ -9484,7 +9518,7 @@ window.thorRenderHunt = function (place, data) {
   }
   renderCounts();
   tick();
-  setInterval(tick, TEST ? 500 : 5000);
+  setInterval(tick, TEST ? 500 : 1000);
 })();
 </script>
 <!-- END ODIN'S RIDE MAIN PAGE PLAYER -->
