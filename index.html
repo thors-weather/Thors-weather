@@ -1175,6 +1175,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
   <button type="button" class="odin-ride-tapplay" id="odinRideTapPlay">▶ TAP TO PLAY</button>
   <p class="odin-ride-now" id="odinRideNow"></p>
   <p class="odin-ride-counts" id="odinRideCounts"></p>
+  <p class="odin-ride-counts" id="odinRideGlobalCounts" style="color:#ffd76a;font-size:16px;"></p>
   <ol id="odinRideStops"></ol>
   <p class="odin-ride-note">Each stop plays at its time and stays here until the next stop —
   tap any stop that has played to watch it again. Missed the start? The Asgard takeoff is stop one on the list.</p>
@@ -9274,11 +9275,10 @@ window.thorRenderHunt = function (place, data) {
      who comes in late lands on the current stop — nothing is missed.
    - Any stop whose time has passed stays tappable in the list to
      rewatch. When the next stop's time hits, the player rotates to it.
-   - Counting: there is NO counter endpoint in this repo (FormSubmit is
-     the email signup only — sending a play count there would spam
-     Thor's inbox), so plays / watch-starts are counted per stop in
-     this device's localStorage and shown on the page. Counts are
-     per-device until a real counter endpoint exists.
+   - Counting: per-device plays / watch-starts in localStorage (shown
+     on the page), PLUS a real all-visitors total via the free Abacus
+     counter API (added Dec 24): every watch-start hits total-plays and
+     that stop's key; the gold line shows the live total for everybody.
    - No download: controlsList="nodownload", picture-in-picture off,
      right-click / long-press save blocked on the player.
    - Before departure (11:30 PM CST Dec 23) the player area shows NO
@@ -9384,6 +9384,35 @@ window.thorRenderHunt = function (place, data) {
     });
   }
 
+  /* ---- global counting (ALL visitors, free Abacus counter API) ----
+     total-plays counts every watch-start on every device; per-stop keys
+     match the segment file names. Fails silent: never blocks the video. */
+  var ABACUS = "https://abacus.jasoncameron.dev";
+  var ABNS = "thorsweather-ride-dec24";
+  var globalEl = document.getElementById("odinRideGlobalCounts");
+  var globalTotal = null, lastGlobalFetch = 0;
+  function renderGlobal() {
+    if (globalEl) globalEl.textContent = (globalTotal === null)
+      ? "🌍 Counting watches from everybody…"
+      : "🌍 Ride watched " + globalTotal + " times so far — by everybody, everywhere";
+  }
+  function fetchGlobal() {
+    lastGlobalFetch = Date.now();
+    try {
+      fetch(ABACUS + "/get/" + ABNS + "/total-plays").then(function (r) { return r.json(); }).then(function (d) {
+        if (d && typeof d.value === "number") { globalTotal = d.value; renderGlobal(); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function hitGlobal(i) {
+    try {
+      fetch(ABACUS + "/hit/" + ABNS + "/total-plays").then(function (r) { return r.json(); }).then(function (d) {
+        if (d && typeof d.value === "number") { globalTotal = d.value; renderGlobal(); }
+      }).catch(function () {});
+      fetch(ABACUS + "/hit/" + ABNS + "/" + STOPS[i][1].replace(/\.mp4$/, "")).catch(function () {});
+    } catch (e) {}
+  }
+
   /* ---- stop list ---- */
   STOPS.forEach(function (s, i) {
     var li = document.createElement("li");
@@ -9408,7 +9437,7 @@ window.thorRenderHunt = function (place, data) {
   video.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   video.addEventListener("playing", function () {
     tapPlayBtn.style.display = "none";
-    if (loadedIdx >= 0 && watchCountedFor !== loadedIdx) { watchCountedFor = loadedIdx; bump(loadedIdx, "watches"); }
+    if (loadedIdx >= 0 && watchCountedFor !== loadedIdx) { watchCountedFor = loadedIdx; bump(loadedIdx, "watches"); hitGlobal(loadedIdx); }
   });
   function tryPlay() {
     var p = video.play();
@@ -9469,6 +9498,7 @@ window.thorRenderHunt = function (place, data) {
   function tick() {
     var now = Date.now();
     if (!TEST && now >= HIDE) { btn.style.display = "none"; box.style.display = "none"; return; }
+    if (now - lastGlobalFetch > 30000) fetchGlobal();
     var idx = currentIdx(now);
     /* unlock states + check marks */
     Array.prototype.forEach.call(listEl.children, function (li) {
@@ -9517,6 +9547,8 @@ window.thorRenderHunt = function (place, data) {
     renderCounts();
   }
   renderCounts();
+  renderGlobal();
+  fetchGlobal();
   tick();
   setInterval(tick, TEST ? 500 : 1000);
 })();
