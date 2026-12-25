@@ -1017,8 +1017,10 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
 /* ODIN'S RIDE — MAIN PAGE PLAYER (Thor Dec 23 2026): big watch button
    under the gold countdown banner + ride box on the main page. At each
    stop time that stop's video plays and STAYS in the player until the
-   next stop; earlier stops stay tappable to rewatch. Hides after
-   Dec 25 (same rule as the countdown banner). */
+   next stop; earlier stops stay tappable to rewatch.
+   REPLAY (Thor Dec 25 2026): the ride is over — the box moved to the
+   bottom of the page as a small festive "Odin's Ride Replay" box and
+   stays up; all stops unlocked, no schedule or rotation. */
 .odin-watch-btn{display:block;width:calc(100% - 20px);max-width:880px;margin:12px auto 0;
  box-sizing:border-box;padding:20px 12px;border:3px solid #7a5c00;border-radius:14px;
  background:linear-gradient(180deg,#ffd76a,#d4af37);color:#14100a;cursor:pointer;
@@ -1028,7 +1030,8 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
 @keyframes odinWatchPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
 @media (prefers-reduced-motion:reduce){.odin-watch-btn{animation:none}}
 .odin-ride-box{max-width:880px;margin:12px auto 0;width:calc(100% - 20px);box-sizing:border-box;
- background:rgba(10,20,35,.92);border:2px solid #d4af37;border-radius:14px;
+ background:rgba(10,20,35,.92);border:3px solid #d4af37;border-radius:14px;
+ box-shadow:0 0 24px rgba(212,175,55,.25),0 8px 22px rgba(0,0,0,.5);
  padding:14px 12px 16px;color:#f0f0eb;font-family:Georgia,'Times New Roman',serif;text-align:center}
 .odin-ride-box h2{color:#ffd76a;margin:2px 0 4px;font-size:clamp(24px,6vw,32px);letter-spacing:.5px}
 .odin-ride-status{font-size:clamp(18px,4.6vw,22px);color:#fff;margin:4px 0 2px;line-height:1.35}
@@ -1153,34 +1156,7 @@ body.odin-banner-on .thor-tabbar{top:var(--odinBannerH,64px)}
   </span>
 </button>
 
-<!-- ODIN'S RIDE — MAIN PAGE PLAYER (Thor Dec 23 2026) -->
-<button type="button" class="odin-watch-btn" id="odinWatchBtn" style="display:none;">
-  🎄 TAP TO WATCH THE RIDE 🎄
-</button>
-<section class="odin-ride-box" id="odinRideBox" style="display:none;" aria-label="Odin's Ride — watch the ride">
-  <h2>✨ ODIN'S RIDE — LIVE ✨</h2>
-  <p class="odin-ride-status" id="odinRideStatus">The ride has not begun…</p>
-  <p class="odin-ride-next" id="odinRideNext"></p>
-  <div id="odinRideMap" aria-hidden="true"></div>
-  <div class="odin-ride-playerwrap">
-    <div class="odin-ride-pre" id="odinRidePre">
-      <img class="odin-ride-hammer" src="a_clean_high_detail_fantasy_styled_icon_illustra.png" alt="Thor's hammer, Mjolnir">
-      <p class="odin-ride-prelabel">⚡ ODIN LEAVES ASGARD IN ⚡</p>
-      <p class="odin-ride-bigcount" id="odinRideBigCount">--:--:--</p>
-      <p class="odin-ride-preline">11:30 PM Central tonight — the takeoff plays right here.</p>
-    </div>
-    <video id="odinRidePlayer" controls controlsList="nodownload" disablepictureinpicture
-           playsinline preload="metadata"></video>
-  </div>
-  <button type="button" class="odin-ride-tapplay" id="odinRideTapPlay">▶ TAP TO PLAY</button>
-  <p class="odin-ride-now" id="odinRideNow"></p>
-  <p class="odin-ride-counts" id="odinRideCounts"></p>
-  <p class="odin-ride-counts" id="odinRideGlobalCounts" style="color:#ffd76a;font-size:16px;"></p>
-  <ol id="odinRideStops"></ol>
-  <p class="odin-ride-note">Each stop plays at its time and stays here until the next stop —
-  tap any stop that has played to watch it again. Missed the start? The Asgard takeoff is stop one on the list.</p>
-</section>
-<!-- END ODIN'S RIDE MAIN PAGE PLAYER -->
+
 
 
 <!-- APP MODE: fixed bottom tab bar, WeatherBug-style (app only, hidden
@@ -4769,6 +4745,38 @@ document.addEventListener("DOMContentLoaded", function() {
 })();
 </script>
 </main>
+
+<!-- ODIN'S RIDE REPLAY (Thor Dec 25 2026): the ride is over — the player
+     moved to the bottom of the page as a small festive replay box.
+     All stops unlocked; no schedule, no rotation. -->
+<button type="button" class="odin-watch-btn" id="odinWatchBtn" style="display:none;font-size:clamp(19px,5vw,26px);padding:14px 12px;">
+  ❄ TAP TO WATCH THE REPLAY ❄
+</button>
+<section class="odin-ride-box" id="odinRideBox" style="display:none;" aria-label="Odin's Ride Replay">
+  <div class="odin-fest-lights" aria-hidden="true"></div>
+  <h2>❄ Odin's Ride Replay ❄</h2>
+  <p class="odin-ride-status" id="odinRideStatus">The ride is complete — every stop is here to watch again.</p>
+  <p class="odin-ride-next" id="odinRideNext"></p>
+  <div id="odinRideMap" aria-hidden="true"></div>
+  <div class="odin-ride-playerwrap">
+    <div class="odin-ride-pre" id="odinRidePre">
+      <img class="odin-ride-hammer" src="a_clean_high_detail_fantasy_styled_icon_illustra.png" alt="Thor's hammer, Mjolnir">
+      <p class="odin-ride-prelabel">⚡ ODIN LEAVES ASGARD IN ⚡</p>
+      <p class="odin-ride-bigcount" id="odinRideBigCount">--:--:--</p>
+      <p class="odin-ride-preline">11:30 PM Central tonight — the takeoff plays right here.</p>
+    </div>
+    <video id="odinRidePlayer" controls controlsList="nodownload" disablepictureinpicture
+           playsinline preload="metadata"></video>
+  </div>
+  <button type="button" class="odin-ride-tapplay" id="odinRideTapPlay">▶ TAP TO PLAY</button>
+  <p class="odin-ride-now" id="odinRideNow"></p>
+  <p class="odin-ride-counts" id="odinRideCounts"></p>
+  <p class="odin-ride-counts" id="odinRideGlobalCounts" style="color:#ffd76a;font-size:16px;"></p>
+  <ol id="odinRideStops"></ol>
+  <p class="odin-ride-note">The First Annual Odin's Ride, Dec 24. Tap any stop on the list to watch it again —
+  the Asgard takeoff is stop one on the list.</p>
+</section>
+<!-- END ODIN'S RIDE REPLAY -->
 <div id="lightning-warning"
      role="status"
      aria-live="polite"
@@ -9290,11 +9298,14 @@ window.thorRenderHunt = function (place, data) {
      the rotation above takes over.
    - ?test=1 compresses the ride: departure + one stop every 8 seconds,
      all stops unlocked, so Thor can click through it any time.
-   - Whole feature hides after Dec 25 (Dec 26 06:00 UTC), same rule as
-     the countdown banner. All times Central (CST = UTC-6). */
+   - REPLAY MODE (Thor Dec 25 2026): once the last stop's time has
+     passed, the ride is over — the box lives at the bottom of the page
+     as "Odin's Ride Replay", stays up (no hide-after date), every stop
+     is unlocked and tappable, and the schedule tick never forces the
+     player anywhere. The counters keep counting replays.
+     All times Central (CST = UTC-6). */
 (function () {
   var TEST = /[?&]test=1/.test(location.search);
-  var HIDE = Date.UTC(2026, 11, 26, 6, 0, 0);
   var DEPART = Date.UTC(2026, 11, 24, 5, 30, 0); // 11:30 PM CST Dec 23
   // [name, file, UTC time, lat, lon, Central label]
   var STOPS = [
@@ -9332,10 +9343,12 @@ window.thorRenderHunt = function (place, data) {
     ["Anchorage, Alaska, USA", "31-anchorage.mp4", Date.UTC(2026,11,25,9,29), 61.2, -149.9, "3:29 AM Dec 25"],
     ["Honolulu, Hawaii, USA", "32-honolulu.mp4", Date.UTC(2026,11,25,10,9), 21.3, -157.8, "4:09 AM Dec 25"]
   ];
+  /* replay mode once the last stop's time has passed (not in test mode,
+     where the schedule is compressed into the present) */
+  var REPLAY = !TEST && Date.now() > STOPS[STOPS.length - 1][2];
   var btn = document.getElementById("odinWatchBtn");
   var box = document.getElementById("odinRideBox");
   if (!btn || !box) return;
-  if (!TEST && Date.now() >= HIDE) { btn.style.display = "none"; box.style.display = "none"; return; }
   btn.style.display = "block"; box.style.display = "block";
 
   var statusEl = document.getElementById("odinRideStatus");
@@ -9438,7 +9451,7 @@ window.thorRenderHunt = function (place, data) {
     });
     listEl.appendChild(li);
   });
-  function unlocked(i) { return TEST || Date.now() >= stopTime(i); }
+  function unlocked(i) { return REPLAY || TEST || Date.now() >= stopTime(i); }
 
   /* ---- player ---- */
   var loadedIdx = -1, watchCountedFor = -1;
@@ -9453,8 +9466,10 @@ window.thorRenderHunt = function (place, data) {
     if (p && p.catch) p.catch(function () { tapPlayBtn.style.display = "block"; });
   }
   tapPlayBtn.addEventListener("click", function () { tryPlay(); });
-  /* when a replay finishes, rejoin the live ride at the current stop */
+  /* when a replay finishes, rejoin the live ride at the current stop
+     (replay mode: no live ride to rejoin — the finished stop just stays) */
   video.addEventListener("ended", function () {
+    if (REPLAY) return;
     if (followLive) return;
     followLive = true;
     var idx = currentIdx(Date.now());
@@ -9477,6 +9492,7 @@ window.thorRenderHunt = function (place, data) {
 
   btn.addEventListener("click", function () {
     box.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (REPLAY) { bump(0, "plays"); loadStop(0, true); return; } // replay: start at the takeoff
     followLive = true;
     var idx = currentIdx(Date.now());
     if (idx < 0) return; // before departure: no video yet — the hammer + countdown is showing
@@ -9514,7 +9530,6 @@ window.thorRenderHunt = function (place, data) {
   }
   function tick() {
     var now = Date.now();
-    if (!TEST && now >= HIDE) { btn.style.display = "none"; box.style.display = "none"; return; }
     if (now - lastGlobalFetch > 30000) fetchGlobal();
     var idx = currentIdx(now);
     /* unlock states + check marks */
@@ -9526,6 +9541,25 @@ window.thorRenderHunt = function (place, data) {
       var name = li.firstChild;
       if (name) name.textContent = (un ? "✓ " : "🔒 ") + STOPS[i][0];
     });
+    if (REPLAY) {
+      /* replay mode: no schedule and no rotation — the takeoff sits
+         loaded ready, every stop stays tappable, the map shows the
+         full finished trail, and the counters keep counting replays */
+      if (preEl) preEl.style.display = "none";
+      video.style.display = "block";
+      statusEl.textContent = "🎄 The First Annual Odin's Ride is complete.";
+      nextEl.textContent = "Every stop is on the list below — tap any stop to watch it again.";
+      if (loadedIdx === -1) loadStop(0, false);
+      if (marker) {
+        var lastStop = STOPS[STOPS.length - 1];
+        marker.setLatLng([lastStop[3], lastStop[4]]);
+        var rpts = [];
+        for (var j = 0; j < STOPS.length; j++) rpts.push([STOPS[j][3], STOPS[j][4]]);
+        trail.setLatLngs(rpts);
+      }
+      renderCounts();
+      return;
+    }
     if (idx < 0) {
       /* before departure: NO video — Thor's hammer + the big countdown */
       if (preEl) preEl.style.display = "block";
